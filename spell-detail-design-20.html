@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>대마법사 키우기 · 마법 상세 팝업 벤치마킹 20선 & 리스트 DPS 비교</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;800;900&family=Jua&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #070b18;
+    --line: rgba(148, 185, 255, 0.22);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --gold: #fde047;
+    --myth: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Gothic A1', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #172347 0%, #070b18 55%, #040710 100%);
+    color: var(--text); min-height: 100vh; padding-bottom: 96px;
+  }
+  .tn { font-variant-numeric: tabular-nums; }
+  button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; }
+
+  /* HERO */
+  .hero { max-width: 1380px; margin: 0 auto; padding: 26px 18px 14px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+    background: rgba(253,224,71,0.14); border: 1px solid rgba(253,224,71,0.45);
+    color: #fde047; font-family: 'Jua', sans-serif; font-size: 12.5px; margin-bottom: 8px;
+  }
+  .hero h1 { font-family: 'Jua', sans-serif; font-size: clamp(22px, 3.4vw, 34px); color: #fff; margin-bottom: 6px; }
+  .hero h1 span { color: #fde047; }
+  .hero p { font-size: 13.5px; color: #cbd5e1; line-height: 1.55; max-width: 900px; }
+
+  /* BONUS: LIST DPS BEFORE/AFTER COMPARISON BOX */
+  .dps-cmp {
+    max-width: 1380px; margin: 14px auto 0; padding: 0 18px;
+  }
+  .dps-box {
+    background: linear-gradient(135deg, rgba(20,30,62,0.95), rgba(11,16,34,0.98));
+    border: 1.6px solid rgba(56,189,248,0.42); border-radius: 20px; padding: 16px 18px;
+    display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: center;
+  }
+  @media (max-width: 920px) { .dps-box { grid-template-columns: 1fr; } }
+  .dps-txt h2 { font-family: 'Jua', sans-serif; font-size: 18px; color: #7dd3fc; margin-bottom: 6px; }
+  .dps-txt p { font-size: 13px; color: #cbd5e1; line-height: 1.55; margin-bottom: 8px; }
+  .dps-txt ul { padding-left: 16px; font-size: 12.5px; color: #e2e8f0; line-height: 1.55; }
+  .dps-txt b { color: #fde047; }
+  .dps-vis {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  .mini-ph {
+    background: #0b1124; border: 1.4px solid rgba(148,185,255,0.24); border-radius: 15px; padding: 10px 8px;
+  }
+  .mini-ph.rec { border-color: #4ade80; box-shadow: 0 0 16px rgba(74,222,128,0.16); }
+  .mp-lbl { text-align: center; font-family: 'Jua', sans-serif; font-size: 11.5px; margin-bottom: 11px; color: #94a3b8; }
+  .mini-ph.rec .mp-lbl { color: #4ade80; }
+  .mp-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+  .c2-tile {
+    position: relative; padding: 13px 4px 5px; border-radius: 12px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    border: 2px solid #fb7185;
+    background: linear-gradient(170deg, #9f1248 0%, #270933 82%);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.16), 0 4px 10px rgba(225,29,72,0.35);
+  }
+  .c2-tile.lg { border-color: #fbbf24; background: linear-gradient(170deg, #9a4d09 0%, #271308 82%); box-shadow: inset 0 0 0 2px rgba(255,255,255,0.16), 0 4px 10px rgba(245,158,11,0.35); }
+  .c2-cr {
+    position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
+    padding: 1px 7px; border-radius: 99px; font-family: 'Jua', sans-serif; font-size: 8.5px; color: #0b1120;
+    background: linear-gradient(180deg, #fff7c2, #fb7185); border: 1.4px solid #fff; white-space: nowrap;
+  }
+  .c2-tile.lg .c2-cr { background: linear-gradient(180deg, #fff7c2, #fbbf24); }
+  .c2-ic {
+    position: relative; width: 46px; height: 46px; border-radius: 10px; overflow: hidden;
+    background: radial-gradient(circle, rgba(251,113,133,0.6), #070b18 78%); border: 1.6px solid #ffe4e6;
+  }
+  .c2-tile.lg .c2-ic { background: radial-gradient(circle, rgba(251,191,36,0.6), #070b18 78%); border-color: #fef08a; }
+  .c2-ic img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: lighten; }
+  .c2-lv { position: absolute; right: 2px; bottom: 1px; font-family: 'Jua', sans-serif; font-size: 9px; color: #fde047; text-shadow: 0 1px 2px #000; }
+  .c2-nm { font-family: 'Jua', sans-serif; font-size: 10.5px; color: #fff; }
+  .c2-dps { font-size: 9px; font-weight: 900; color: #fde68a; }
+  .c2-bar { width: 90%; height: 13px; border-radius: 99px; background: rgba(4,8,20,0.9); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .c2-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #0284c7; }
+  .c2-bar span { position: relative; z-index: 1; font-size: 9px; font-weight: 900; color: #fff; }
+
+  /* STICKY FILTER BAR */
+  .ctrl-bar {
+    position: sticky; top: 0; z-index: 40; margin-top: 16px;
+    background: rgba(7,11,24,0.92); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    padding: 10px 16px;
+  }
+  .ctrl-in { max-width: 1380px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .f-grp { display: flex; gap: 6px; flex-wrap: wrap; }
+  .f-btn {
+    padding: 6px 12px; border-radius: 999px; font-family: 'Jua', sans-serif; font-size: 12.5px;
+    background: rgba(15,23,46,0.92); border: 1.4px solid rgba(148,185,255,0.28); color: #cbd5e1;
+    transition: all .14s;
+  }
+  .f-btn.on { background: linear-gradient(180deg, #38bdf8, #0284c7); border-color: #bae6fd; color: #fff; }
+
+  /* 2-COL SHOWCASE GRID */
+  .grid-wrap {
+    max-width: 1380px; margin: 18px auto 0; padding: 0 16px;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px;
+  }
+  @media (max-width: 960px) { .grid-wrap { grid-template-columns: 1fr; gap: 16px; } }
+  .c-card {
+    background: linear-gradient(180deg, rgba(19,28,56,0.94), rgba(10,15,32,0.98));
+    border: 1.6px solid rgba(148,185,255,0.24); border-radius: 22px; overflow: hidden;
+    display: flex; flex-direction: column;
+    box-shadow: 0 16px 38px rgba(0,0,0,0.44);
+    transition: border-color .16s, box-shadow .16s;
+  }
+  .c-card.hidden { display: none; }
+  .c-card.picked { border-color: #fde047; box-shadow: 0 0 0 2px rgba(253,224,71,0.45), 0 18px 46px rgba(245,158,11,0.25); }
+  .c-hdr {
+    padding: 13px 16px 11px; background: rgba(8,13,28,0.68);
+    border-bottom: 1px solid rgba(148,185,255,0.16);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  }
+  .c-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .c-num { padding: 2px 8px; border-radius: 7px; font-family: 'Jua', sans-serif; font-size: 12px; background: linear-gradient(180deg, #fde047, #f59e0b); color: #241100; }
+  .c-bench { padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 800; background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.35); color: #bae6fd; }
+  .c-fit { padding: 2px 8px; border-radius: 7px; font-size: 10.5px; font-weight: 800; }
+  .c-fit.top { background: rgba(74,222,128,0.18); border: 1px solid rgba(74,222,128,0.45); color: #86efac; }
+  .c-fit.high { background: rgba(192,132,252,0.18); border: 1px solid rgba(192,132,252,0.42); color: #e9d5ff; }
+  .c-fit.mid { background: rgba(251,191,36,0.16); border: 1px solid rgba(251,191,36,0.4); color: #fde68a; }
+  .c-title { font-family: 'Jua', sans-serif; font-size: 18px; color: #fff; margin-top: 4px; }
+  .pick-btn {
+    flex: none; padding: 6px 11px; border-radius: 10px;
+    background: rgba(30,41,70,0.92); border: 1.4px solid rgba(148,185,255,0.34);
+    color: #e2e8f0; font-family: 'Jua', sans-serif; font-size: 12px; white-space: nowrap;
+  }
+  .c-card.picked .pick-btn { background: linear-gradient(180deg, #fde047, #f59e0b); border-color: #fef08a; color: #241100; }
+
+  /* STAGE — Real Mobile Popup Canvas (344px wide inside dark dimmed backdrop!) */
+  .c-stage {
+    padding: 18px 14px;
+    background: radial-gradient(circle at 50% 25%, rgba(28,38,76,0.72), rgba(5,8,18,0.96));
+    display: flex; align-items: center; justify-content: center;
+    min-height: 360px;
+  }
+  .c-foot {
+    padding: 11px 16px 14px; font-size: 12.5px; color: #cbd5e1; line-height: 1.5;
+    border-top: 1px solid rgba(148,185,255,0.12);
+  }
+  .c-foot b { color: #fde68a; }
+
+  /* PICK TRAY */
+  .pick-tray {
+    position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 50;
+    width: min(780px, calc(100% - 24px));
+    padding: 10px 14px; border-radius: 16px;
+    background: rgba(11,18,40,0.96); backdrop-filter: blur(12px);
+    border: 1.8px solid rgba(253,224,71,0.65); box-shadow: 0 12px 34px rgba(0,0,0,0.72);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .pt-l { font-family: 'Jua', sans-serif; font-size: 13.5px; color: #f8fafc; }
+  .pt-l b { color: #fde047; }
+  .pt-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+  .pt-chip { padding: 3px 9px; border-radius: 999px; font-family: 'Jua', sans-serif; font-size: 11.5px; background: rgba(253,224,71,0.18); border: 1px solid #fde047; color: #fef08a; }
+
+  /* =========================================================
+     SHARED MODAL PRIMITIVES (344px real mobile modal scale!)
+     ========================================================= */
+  .dm { width: 100%; max-width: 344px; position: relative; font-size: 12.5px; }
+  .dm img.sp-img { width: 100%; height: 100%; object-fit: cover; display: block; mix-blend-mode: lighten; filter: saturate(1.45) brightness(1.15); }
+  .x-btn {
+    width: 28px; height: 28px; border-radius: 8px; flex: none;
+    background: rgba(30,41,68,0.85); border: 1px solid rgba(148,185,255,0.28);
+    color: #cbd5e1; font-size: 13px; font-weight: 900;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .ico-mini {
+    height: 28px; padding: 0 8px; border-radius: 8px; font-family: 'Jua', sans-serif; font-size: 11px;
+    display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
+  }
+  .ico-mini.play { background: rgba(14,116,144,0.45); border: 1px solid #38bdf8; color: #e0f2fe; }
+  .ico-mini.wish { background: rgba(126,34,206,0.42); border: 1px solid #c084fc; color: #f3e8ff; }
+  .bar {
+    position: relative; width: 100%; height: 16px; border-radius: 99px;
+    background: rgba(5,9,22,0.92); border: 1px solid rgba(148,185,255,0.24);
+    overflow: hidden; display: flex; align-items: center; justify-content: center;
+  }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #0284c7, #38bdf8); }
+  .bar.ok i { background: linear-gradient(90deg, #16a34a, #4ade80); }
+  .bar span { position: relative; z-index: 1; font-family: 'Jua', sans-serif; font-size: 10.5px; color: #fff; text-shadow: 0 1px 2px #000; }
+  .cta-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn {
+    height: 40px; border-radius: 12px; font-family: 'Jua', sans-serif; font-size: 13.5px;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+  }
+  .btn.grn { background: linear-gradient(180deg, #4ade80, #16a34a); color: #052e16; box-shadow: 0 3px 0 #14532d; }
+  .btn.gld { background: linear-gradient(180deg, #fde047, #f59e0b); color: #241100; box-shadow: 0 3px 0 #92400e; }
+  .btn.cyn { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; box-shadow: 0 3px 0 #075985; }
+  .btn.prp { background: linear-gradient(180deg, #c084fc, #7e22ce); color: #fff; box-shadow: 0 3px 0 #4c1d95; }
+  .btn.dim { background: rgba(30,41,59,0.9); border: 1px solid rgba(148,163,184,0.28); color: #94a3b8; }
+
+  /* =========================================================
+     20 INDIVIDUAL MODAL STYLES (m01 ~ m20)
+     ========================================================= */
+
+  /* 01. 레전드 오브 슬라임 — 초미니멀 2줄 */
+  .m01 {
+    background: linear-gradient(180deg, #1b274b, #101730); border: 2px solid #fb7185; border-radius: 20px;
+    padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    box-shadow: 0 16px 36px rgba(0,0,0,0.65);
+  }
+  .m01-top { display: flex; align-items: center; gap: 10px; }
+  .m01-ic { width: 54px; height: 54px; border-radius: 14px; border: 2px solid #fb7185; background: radial-gradient(circle, rgba(251,113,133,0.6), #1a0924 78%); overflow: hidden; flex: none; }
+  .m01-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .m01-chip { padding: 8px 10px; border-radius: 11px; background: rgba(7,12,28,0.8); border: 1px solid rgba(148,185,255,0.2); display: flex; justify-content: space-between; align-items: center; }
+  .m01-chip span { font-size: 11px; color: #94a3b8; font-weight: 800; }
+  .m01-chip b { font-family: 'Jua', sans-serif; font-size: 15px; color: #fde047; }
+  .m01-own { padding: 7px 11px; border-radius: 10px; background: rgba(22,163,74,0.14); border: 1px solid rgba(74,222,128,0.34); display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: #bbf7d0; }
+
+  /* 02. 버섯커 키우기 — 아케이드 크레스트 1문장 */
+  .m02 {
+    margin-top: 10px; background: linear-gradient(180deg, #2d1646 0%, #151936 55%, #0e1429 100%);
+    border: 2.5px solid #fb7185; border-bottom-width: 5px; border-radius: 22px;
+    padding: 20px 14px 14px; display: flex; flex-direction: column; gap: 10px;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.14), 0 14px 32px rgba(225,29,72,0.35);
+  }
+  .m02-crest {
+    position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+    padding: 3px 16px; border-radius: 99px; font-family: 'Jua', sans-serif; font-size: 13px; color: #1f0a1d;
+    background: linear-gradient(180deg, #fff7c2, #fb7185); border: 2px solid #fff;
+    box-shadow: 0 3px 10px rgba(225,29,72,0.65); white-space: nowrap;
+  }
+  .m02-desc {
+    padding: 10px 12px; border-radius: 13px; background: rgba(7,10,24,0.75);
+    border: 1.4px solid rgba(253,224,71,0.32); font-size: 13px; line-height: 1.5; color: #f8fafc; text-align: center;
+  }
+  .m02-desc b { color: #fde047; font-family: 'Jua', sans-serif; font-size: 15px; }
+  .m02-desc em { font-style: normal; color: #7dd3fc; font-weight: 900; }
+
+  /* 03. 궁수의 전설 2 — 컬러 헤더 & 2x2 타일 */
+  .m03 {
+    background: #101830; border: 2px solid #fb7185; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 14px 32px rgba(0,0,0,0.62);
+  }
+  .m03-hdr {
+    padding: 11px 14px; background: linear-gradient(90deg, #9f1248, #be123c 60%, #7e22ce);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .m03-body { padding: 13px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .m03-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .m03-tile {
+    padding: 8px 10px; border-radius: 11px; background: #091024; border: 1.4px solid rgba(148,185,255,0.2);
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .m03-tile small { font-size: 10.5px; color: #94a3b8; font-weight: 800; }
+  .m03-tile strong { font-family: 'Jua', sans-serif; font-size: 15.5px; color: #fff; }
+  .m03-tile strong em { font-style: normal; font-size: 11px; color: #4ade80; margin-left: 3px; }
+
+  /* 04. 카피바라 Go! — 동화 양피지 한눈 카드 */
+  .m04 {
+    background: linear-gradient(180deg, #faf3e0, #efe4c8); color: #2b2118;
+    border: 3px solid #9c7b52; border-radius: 22px; padding: 15px;
+    display: flex; flex-direction: column; gap: 10px;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.55), 0 14px 30px rgba(0,0,0,0.55);
+  }
+  .m04-story {
+    padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.72);
+    border: 1.5px solid #d4bfa0; font-size: 13px; line-height: 1.52; color: #3b2d1f;
+  }
+  .m04-story b { color: #be123c; font-family: 'Jua', sans-serif; font-size: 15px; }
+  .m04-story em { font-style: normal; color: #0369a1; font-weight: 900; }
+  .m04-awk {
+    padding: 6px 10px; border-radius: 10px; background: rgba(245,158,11,0.16);
+    border: 1px dashed #d97706; font-size: 11.5px; font-weight: 800; color: #92400e;
+  }
+
+  /* 05. 브롤스타즈 — 볼드 아케이드 */
+  .m05 {
+    background: #172554; border: 3px solid #000; border-radius: 18px; padding: 13px;
+    display: flex; flex-direction: column; gap: 10px;
+    box-shadow: 0 6px 0 #000, inset 0 2px 0 rgba(255,255,255,0.22);
+  }
+  .m05-stat {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .m05-box {
+    padding: 9px 10px; border-radius: 12px; background: #0f172a; border: 2.2px solid #000;
+    box-shadow: 0 3px 0 #000;
+  }
+  .m05-box small { display: block; font-size: 10px; font-weight: 900; color: #93c5fd; }
+  .m05-box strong { font-family: 'Jua', sans-serif; font-size: 20px; color: #fde047; text-shadow: 0 2px 0 #000; }
+  .m05 .btn { border: 2.2px solid #000; box-shadow: 0 4px 0 #000; }
+
+  /* 06. 슬레이어 키우기 — 다크 네온 2행 화살표 */
+  .m06 {
+    background: linear-gradient(180deg, #11182d, #070b16); border: 1.8px solid #fb7185; border-radius: 14px;
+    padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    box-shadow: 0 0 22px rgba(251,113,133,0.28);
+  }
+  .m06-line {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 11px; border-radius: 9px; background: rgba(15,23,46,0.9);
+    border-left: 3px solid #fb7185; font-size: 12px;
+  }
+  .m06-line b { font-family: 'Jua', sans-serif; font-size: 14px; color: #fff; }
+  .m06-line em { font-style: normal; color: #4ade80; font-family: 'Jua', sans-serif; font-size: 14px; }
+  .m06-dots { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 9px; background: rgba(253,224,71,0.08); border: 1px solid rgba(253,224,71,0.28); font-size: 11px; color: #fde68a; }
+  .m06-dot { width: 9px; height: 9px; border-radius: 50%; background: #334155; border: 1px solid #fde047; flex: none; }
+  .m06-dot.next { background: #fde047; box-shadow: 0 0 8px #fde047; }
+
+  /* 07. 세븐나이츠 키우기 — 2탭 분리형 (INTERACTIVE!) */
+  .m07 {
+    background: linear-gradient(180deg, #192242, #0d1328); border: 2px solid #fb7185; border-radius: 18px;
+    padding: 13px; display: flex; flex-direction: column; gap: 10px;
+    box-shadow: inset 0 0 0 1.5px rgba(253,224,71,0.22), 0 14px 32px rgba(0,0,0,0.65);
+  }
+  .m07-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; background: #070b18; padding: 3px; border-radius: 10px; }
+  .m07-tab { padding: 6px; border-radius: 8px; font-family: 'Jua', sans-serif; font-size: 12px; color: #94a3b8; }
+  .m07-tab.on { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; }
+  .m07-pane { display: none; flex-direction: column; gap: 7px; min-height: 98px; }
+  .m07-pane.on { display: flex; }
+  .m07-row { display: flex; justify-content: space-between; padding: 6px 10px; border-radius: 8px; background: rgba(7,12,28,0.82); font-size: 12px; }
+
+  /* 08. 소울 스트라이크 — 장착 vs 보유 2박스 */
+  .m08 {
+    background: linear-gradient(180deg, #1e1638, #0d1024); border: 2px solid #c084fc; border-radius: 20px;
+    padding: 14px; display: flex; flex-direction: column; gap: 9px;
+    box-shadow: 0 0 24px rgba(192,132,252,0.3);
+  }
+  .m08-box {
+    padding: 9px 11px; border-radius: 12px; background: rgba(8,10,24,0.85);
+    border: 1.3px solid rgba(192,132,252,0.34);
+  }
+  .m08-box.own { border-color: rgba(74,222,128,0.4); background: rgba(12,32,24,0.6); }
+  .m08-box h4 { font-family: 'Jua', sans-serif; font-size: 11px; color: #c084fc; margin-bottom: 4px; }
+  .m08-box.own h4 { color: #4ade80; }
+
+  /* 09. 블레이드 키우기 — 하단 컴팩트 바텀시트 */
+  .m09-wrap {
+    width: 100%; max-width: 344px; height: 324px; border-radius: 18px; overflow: hidden;
+    border: 1.5px solid rgba(148,185,255,0.28); position: relative;
+    background: radial-gradient(circle at 50% 35%, #243b6b, #0e162e 70%);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .m09-arena {
+    padding: 12px; text-align: center; color: #bae6fd; font-family: 'Jua', sans-serif; font-size: 12px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 22px;
+  }
+  .m09-sheet {
+    background: linear-gradient(180deg, #1a2448, #0c1226); border-top: 2.5px solid #fb7185;
+    border-radius: 20px 20px 0 0; padding: 12px 13px 13px;
+    display: flex; flex-direction: column; gap: 8px;
+    box-shadow: 0 -10px 26px rgba(0,0,0,0.68);
+  }
+
+  /* 10. 메이플스토리 키우기 — 클래식 RPG 툴팁 */
+  .m10 {
+    background: rgba(10,16,32,0.96); border: 1.8px solid #60a5fa; border-radius: 10px;
+    padding: 13px; display: flex; flex-direction: column; gap: 8px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12), 0 14px 30px rgba(0,0,0,0.7);
+  }
+  .m10-hr { border: none; border-top: 1px dashed rgba(148,185,255,0.34); }
+
+  /* 11. 클래시 로얄 — 좌측 실물 카드 + 2x2 */
+  .m11 {
+    background: linear-gradient(180deg, #1d2b53, #111936); border: 2.4px solid #38bdf8; border-radius: 20px;
+    padding: 13px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .m11-top { display: flex; gap: 11px; align-items: center; }
+  .m11-mini {
+    width: 78px; flex: none; padding: 11px 4px 5px; border-radius: 11px; position: relative;
+    background: linear-gradient(170deg, #9f1248, #270933); border: 2px solid #fb7185;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .m11-mini .c2-cr { font-size: 8px; padding: 1px 6px; }
+
+  /* 12. 쿠키런: 킹덤 — 라이브 이펙트 미리보기 창 */
+  .m12 {
+    background: linear-gradient(180deg, #271b48, #14122b); border: 2.5px solid #f9a8d4; border-radius: 24px;
+    padding: 12px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .m12-stage {
+    height: 92px; border-radius: 16px; position: relative; overflow: hidden;
+    background: radial-gradient(circle at 50% 50%, rgba(251,113,133,0.55), rgba(88,28,135,0.65) 55%, #0c0920 100%);
+    border: 1.6px solid rgba(253,224,71,0.5);
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+  }
+  .m12-play {
+    padding: 6px 14px; border-radius: 99px; background: linear-gradient(180deg, #fde047, #f59e0b);
+    color: #241100; font-family: 'Jua', sans-serif; font-size: 12.5px; box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+  }
+
+  /* 13. 운빨존많겜 — 각성 3단계 타임라인 중심 */
+  .m13 {
+    background: linear-gradient(180deg, #1b2444, #0d1328); border: 2px solid #fde047; border-radius: 18px;
+    padding: 13px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .m13-tl { display: flex; flex-direction: column; gap: 5px; }
+  .m13-step {
+    display: flex; align-items: center; gap: 8px; padding: 6px 9px; border-radius: 9px;
+    background: rgba(7,12,26,0.85); border: 1px solid rgba(148,163,184,0.2); font-size: 11.5px; color: #94a3b8;
+  }
+  .m13-step.next { border-color: #fde047; background: rgba(245,158,11,0.14); color: #fef08a; }
+  .m13-lv { padding: 2px 6px; border-radius: 6px; font-family: 'Jua', sans-serif; font-size: 10.5px; background: #1e293b; color: #cbd5e1; flex: none; }
+  .m13-step.next .m13-lv { background: #fde047; color: #241100; }
+
+  /* 14. 홀로그램 대형 카드형 모달 */
+  .m14 {
+    background: linear-gradient(155deg, #881337 0%, #3b0764 46%, #0f172a 100%);
+    border: 2.6px solid #fde047; border-radius: 22px; padding: 14px;
+    display: flex; flex-direction: column; align-items: center; gap: 9px; text-align: center;
+    box-shadow: inset 0 0 26px rgba(251,113,133,0.4), 0 16px 36px rgba(225,29,72,0.4);
+  }
+  .m14-art {
+    width: 96px; height: 96px; border-radius: 50%; overflow: hidden;
+    border: 2.6px solid #fde047; background: radial-gradient(circle, rgba(251,113,133,0.75), #190726 78%);
+    box-shadow: 0 0 24px rgba(251,113,133,0.75);
+  }
+
+  /* 15. 붕괴: 스타레일 — 글래스 히어로 숫자 */
+  .m15 {
+    background: rgba(16,24,48,0.82); backdrop-filter: blur(14px);
+    border: 1.5px solid rgba(255,255,255,0.25); border-radius: 22px; padding: 15px;
+    display: flex; flex-direction: column; gap: 10px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+  }
+  .m15-hero {
+    padding: 10px 12px; border-radius: 14px;
+    background: linear-gradient(120deg, rgba(251,113,133,0.22), rgba(56,189,248,0.12));
+    border: 1px solid rgba(251,113,133,0.45);
+    display: flex; align-items: baseline; justify-content: space-between;
+  }
+  .m15-hero strong { font-family: 'Jua', sans-serif; font-size: 26px; color: #fff; }
+  .m15-hero span { font-size: 12px; color: #4ade80; font-weight: 900; }
+
+  /* 16. AFK: 새로운 여정 — 고딕 골드 아치 */
+  .m16 {
+    background: linear-gradient(180deg, #1e1933, #0e0c1b); border: 2px solid #d4af37;
+    border-radius: 26px 26px 14px 14px; padding: 14px; display: flex; flex-direction: column; gap: 9px;
+    box-shadow: inset 0 0 0 2px rgba(212,175,55,0.2), 0 16px 34px rgba(0,0,0,0.7);
+  }
+  .m16-arch {
+    width: 64px; height: 64px; margin: 0 auto; border-radius: 32px 32px 10px 10px; overflow: hidden;
+    border: 2px solid #fde047; background: radial-gradient(circle, rgba(251,113,133,0.68), #140822 80%);
+  }
+
+  /* 17. 하스스톤 — 고대 마도서 & 중앙 신화 보석 */
+  .m17 {
+    background: linear-gradient(180deg, #2d2138, #161020); border: 2.5px solid #a8875a;
+    border-radius: 18px; padding: 13px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .m17-win {
+    width: 100%; height: 82px; border-radius: 42px 42px 8px 8px; border: 2px solid #fb7185;
+    background: radial-gradient(circle at 50% 45%, rgba(251,113,133,0.58), #0d0818 82%);
+    display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .m17-orb {
+    position: absolute; bottom: -10px; width: 42px; height: 42px; border-radius: 50%;
+    border: 2px solid #fde047; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: 'Jua', sans-serif; font-size: 11px; color: #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.7);
+  }
+  .m17-orb.l { left: 10px; background: linear-gradient(180deg, #dc2626, #7f1d1d); }
+  .m17-orb.r { right: 10px; background: linear-gradient(180deg, #0284c7, #0c4a6e); }
+  .m17-gem {
+    width: 18px; height: 18px; margin-top: -16px; transform: rotate(45deg); z-index: 3;
+    background: radial-gradient(circle at 30% 30%, #fff, #fb7185 55%, #881337);
+    border: 2px solid #fde047; border-radius: 3px; box-shadow: 0 0 12px rgba(251,113,133,0.9);
+  }
+
+  /* 18. 원신 — 아코디언 접힘/펼침 (INTERACTIVE!) */
+  .m18 {
+    background: linear-gradient(180deg, #1a2340, #0f152a); border: 1.8px solid #fb7185; border-radius: 18px;
+    padding: 14px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .m18-tog {
+    width: 100%; padding: 7px 10px; border-radius: 10px;
+    background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.34);
+    font-family: 'Jua', sans-serif; font-size: 12px; color: #7dd3fc;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .m18-more { display: none; flex-direction: column; gap: 5px; padding: 8px 10px; border-radius: 10px; background: rgba(7,12,26,0.85); font-size: 11.5px; color: #cbd5e1; }
+  .m18-more.open { display: flex; }
+
+  /* 19. 로스트아크 — 룬 각인 3버튼 전환 (INTERACTIVE!) */
+  .m19 {
+    background: linear-gradient(180deg, #171a26, #0a0c14); border: 2px solid #c9a252; border-radius: 14px;
+    padding: 14px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .m19-runes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .m19-rune {
+    padding: 7px 4px; border-radius: 10px; background: #111522; border: 1.4px solid rgba(201,162,82,0.34);
+    font-family: 'Jua', sans-serif; font-size: 11.5px; color: #94a3b8; text-align: center;
+  }
+  .m19-rune.on { background: rgba(201,162,82,0.22); border-color: #fde047; color: #fde047; }
+  .m19-rdesc { padding: 7px 10px; border-radius: 9px; background: rgba(253,224,71,0.08); border: 1px solid rgba(253,224,71,0.26); font-size: 12px; color: #fef08a; text-align: center; font-weight: 800; }
+
+  /* 20. 대마법사 키우기 오리지널 — 시안 02 패밀리 미니멀 */
+  .m20 {
+    margin-top: 10px; background: linear-gradient(180deg, #21163b 0%, #121a36 55%, #0c1226 100%);
+    border: 2.2px solid #fb7185; border-radius: 20px; padding: 19px 14px 14px;
+    display: flex; flex-direction: column; gap: 9px;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.12), 0 16px 36px rgba(225,29,72,0.34);
+  }
+  .m20-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 11px; border-radius: 11px; background: rgba(7,12,26,0.82);
+    border: 1px solid rgba(148,185,255,0.18); font-size: 12px;
+  }
+  .m20-row b { font-family: 'Jua', sans-serif; font-size: 14px; color: #fff; }
+  .m20-row em { font-style: normal; font-family: 'Jua', sans-serif; font-size: 13px; color: #4ade80; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-badge">🔍 대마법사 키우기 · 마법서 리스트 &amp; 상세 팝업 UI 벤치마킹</div>
+  <h1>마법 상세 팝업 <span>벤치마킹 20선</span> + 리스트 <code>초당 %</code> 검증</h1>
+  <p>
+    실제 흥행 게임 20종의 스킬 상세 팝업을 <b>우리 게임의 실제 신화 마법(은하 대심판)</b>과 실제 모바일 팝업 크기(344px)로 그대로 구현했습니다.
+    복잡했던 5행 표 + 4버튼 구조를 확 줄인 시안들을 비교해 보시고, 마음에 드는 번호(또는 조합)를 골라주세요!
+  </p>
+</header>
+
+<!-- BONUS: LIST DPS QUESTION ANSWER WITH VISUAL BEFORE/AFTER -->
+<section class="dps-cmp">
+  <div class="dps-box">
+    <div class="dps-txt">
+      <h2>❓ Q. 다른 게임도 리스트 카드에 "초당 몇%"가 있나요?</h2>
+      <p><b>👉 아니요! 상용 방치형 RPG 거의 전부 리스트(4열 카드)에 <code>초당 %</code>를 안 적습니다.</b></p>
+      <ul>
+        <li><b>《버섯커 키우기》 · 《레전드 오브 슬라임》 · 《슬레이어 키우기》 · 《세븐나이츠 키우기》</b> 모두 4열 카드에는 딱 <b>등급 크레스트 · 아이콘 · 레벨(Lv.2) · 조각 바(1/2)</b>만 넣습니다.</li>
+        <li>이미 <b>등급 색상 + 높은 순 정렬</b>만으로 강한 마법이 한눈에 구분되기 때문에, 리스트에서 <code>초당 688%</code>를 빼면 카드가 훨씬 시원하고 세련돼집니다!</li>
+      </ul>
+    </div>
+    <div class="dps-vis">
+      <div class="mini-ph">
+        <div class="mp-lbl">현재 카드 (초당 % 포함)</div>
+        <div class="mp-row">
+          <div class="c2-tile"><span class="c2-cr">👑 신화</span><div class="c2-ic"><img src="data:image/webp;base64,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" /><span class="c2-lv">Lv.2</span></div><span class="c2-nm">은하 대심판</span><span class="c2-dps tn">초당 688%</span><div class="c2-bar"><i style="width:50%"></i><span>1/2</span></div></div>
+          <div class="c2-tile lg"><span class="c2-cr">✦ 전설</span><div class="c2-ic"><img src="data:image/webp;base64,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" /><span class="c2-lv">Lv.3</span></div><span class="c2-nm">화룡의 숨결</span><span class="c2-dps tn">초당 558%</span><div class="c2-bar"><i style="width:67%"></i><span>2/3</span></div></div>
+        </div>
+      </div>
+      <div class="mini-ph rec">
+        <div class="mp-lbl">✅ 상용 정석 (초당 % 제거 · 추천!)</div>
+        <div class="mp-row">
+          <div class="c2-tile"><span class="c2-cr">👑 신화</span><div class="c2-ic" style="width:52px;height:52px"><img src="data:image/webp;base64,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" /><span class="c2-lv">Lv.2</span></div><span class="c2-nm">은하 대심판</span><div class="c2-bar"><i style="width:50%"></i><span>1/2</span></div></div>
+          <div class="c2-tile lg"><span class="c2-cr">✦ 전설</span><div class="c2-ic" style="width:52px;height:52px"><img src="data:image/webp;base64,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" /><span class="c2-lv">Lv.3</span></div><span class="c2-nm">화룡의 숨결</span><div class="c2-bar"><i style="width:67%"></i><span>2/3</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FILTER BAR -->
+<div class="ctrl-bar">
+  <div class="ctrl-in">
+    <div class="f-grp">
+      <button class="f-btn on" data-f="all">전체 20종</button>
+      <button class="f-btn" data-f="min">⚡ 초간단 미니멀 (1~5)</button>
+      <button class="f-btn" data-f="std">🎮 방치형 정석 (6~10)</button>
+      <button class="f-btn" data-f="vis">✨ 비주얼·체험 (11~15)</button>
+      <button class="f-btn" data-f="fan">🔮 판타지·특화 (16~20)</button>
+    </div>
+    <span style="font-size:12px;color:#94a3b8;font-weight:800">💡 시안 07·18·19는 내부 탭/아코디언/룬을 직접 눌러볼 수 있습니다!</span>
+  </div>
+</div>
+
+<main class="grid-wrap" id="grid-wrap"></main>
+
+<div class="pick-tray">
+  <div class="pt-l">⭐ 후보 찜 목록: <b id="pick-count">0개 선택됨</b></div>
+  <div class="pt-chips" id="pick-chips"></div>
+</div>
+
+<script>
+const IC_STAR = "data:image/webp;base64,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";
+const CONCEPTS = [{"num": "01", "grp": "min", "grpLbl": "⚡ 초간단 미니멀", "bench": "레전드 오브 슬라임", "title": "초미니멀 2줄 핵심 팝업", "fit": "강력 추천 · 복잡도 -70%", "fitCls": "top", "point": "복잡한 5행 표를 전부 없애고 피해·쿨 2칩 + 보유 공% 1줄 + 버튼 2개만 남김. 체험/찜은 상단 미니 아이콘으로 수납!"}, {"num": "02", "grp": "min", "grpLbl": "⚡ 초간단 미니멀", "bench": "버섯커 키우기", "title": "아케이드 크레스트 1문장 팝업", "fit": "강력 추천 · 시안 02 통일", "fitCls": "top", "point": "방금 고른 시안 02 크레스트 감성 그대로! 표 대신 '공격력의 7,564% 피해(11초)' 1문장 강조 + 3D 입체 2버튼."}, {"num": "03", "grp": "min", "grpLbl": "⚡ 초간단 미니멀", "bench": "궁수의 전설 2 · 탕탕특공대", "title": "컬러 헤더 & 2×2 스탯 타일", "fit": "추천 · 0.3초 스캔", "fitCls": "high", "point": "표(테이블)를 큼직한 4개 스탯 타일(피해·쿨타임·대상·보유공)로 치환. 숫자가 카드처럼 툭 튀어나와 한눈에 읽힘."}, {"num": "04", "grp": "min", "grpLbl": "⚡ 초간단 미니멀", "bench": "카피바라 Go!", "title": "동화 양피지 한눈 카드", "fit": "감성 우수 · 눈 편안함", "fitCls": "high", "point": "어두운 다크 UI에 대비되는 따뜻한 크림 양피지 카드! 굵은 색 숫자 1문단 설명으로 캐주얼·동화 느낌 극대화."}, {"num": "05", "grp": "min", "grpLbl": "⚡ 초간단 미니멀", "bench": "브롤스타즈 (Brawl Stars)", "title": "볼드 아케이드 & 상단 체험 뱃지", "fit": "직관성 최상 · 액션감", "fitCls": "high", "point": "두꺼운 외곽선 + 큼직한 피해/쿨 2대 지표 바 + 아이콘 옆 '▶ 체험' 캡슐 1개로 즉각적인 타격·액션 인상을 줌."}, {"num": "06", "grp": "std", "grpLbl": "🎮 방치형 정석", "bench": "슬레이어 키우기", "title": "다크 네온 2행 화살표 비교", "fit": "추천 · 깔끔한 상승 체감", "fitCls": "high", "point": "5행 표 대신 꼭 필요한 2행(스킬 피해 · 보유 공격력)만 '7,564% → 9,999%' 인라인 화살표로 압축 + 각성 도트 3개."}, {"num": "07", "grp": "std", "grpLbl": "🎮 방치형 정석", "bench": "세븐나이츠 키우기", "title": "2탭 분리형 (기본 / 각성) ★직접클릭", "fit": "강력 추천 · 정보+깔끔 양립", "fitCls": "top", "point": "한 화면에 다 쑤셔넣지 않고 [기본 스펙]과 [각성 3단계]를 2개 탭으로 분리! 기본 화면은 엄청 가볍고 각성도 다 봄."}, {"num": "08", "grp": "std", "grpLbl": "🎮 방치형 정석", "bench": "소울 스트라이크", "title": "장착 vs 보유 2박스 분리형", "fit": "추천 · 역할 구분 명확", "fitCls": "high", "point": "'장착 효과(전투 시전)' 박스와 '보유 효과(안 껴도 적용)' 박스를 상하 2칸으로 명쾌하게 나눠 초보 혼동 0%."}, {"num": "09", "grp": "std", "grpLbl": "🎮 방치형 정석", "bench": "블레이드 키우기", "title": "하단 컴팩트 바텀시트 (전장 노출)", "fit": "실용성 최상 · 1발체험 찰떡", "fitCls": "top", "point": "중앙 전체를 안 가리고 하단 45%만 차지하는 슬림 시트! 위쪽 실시간 전투가 그대로 보여서 ▶ 체험 누를 때 쾌감 최고."}, {"num": "10", "grp": "std", "grpLbl": "🎮 방치형 정석", "bench": "메이플스토리 키우기", "title": "클래식 RPG 슬림 툴팁", "fit": "친숙함 1위 · 한국 RPG 문법", "fitCls": "mid", "point": "국내 게이머 DNA에 각인된 딥블루 점선 툴팁. 군더더기 장식 없이 노란 키워드 강조와 깔끔한 2버튼에 집중."}, {"num": "11", "grp": "vis", "grpLbl": "✨ 비주얼·체험", "bench": "클래시 로얄", "title": "좌측 실물 카드 + 2×2 스탯", "fit": "추천 · 카드 수집 쾌감", "fitCls": "high", "point": "팝업 좌측에 실제 시안 02 마법 카드를 그대로 띄워 '내 카드를 들여다보는' 느낌 완성 + 우측 요약 + 하단 4스탯."}, {"num": "12", "grp": "vis", "grpLbl": "✨ 비주얼·체험", "bench": "쿠키런: 킹덤", "title": "상단 라이브 이펙트 미리보기 창", "fit": "체험 욕구 1위 · 캔디 감성", "fitCls": "high", "point": "상단에 마법 시전 미리보기 미니 뷰어(▶ 탭하면 전장 발사!)를 두고, 아래는 쿨타임+1줄 설명+2버튼으로 확 줄임."}, {"num": "13", "grp": "vis", "grpLbl": "✨ 비주얼·체험", "bench": "운빨존많겜", "title": "각성 3단계 타임라인 중심", "fit": "성장 동기 1위 · 목표 명확", "fitCls": "high", "point": "지루한 숫자 표를 버리고 'Lv.3 → Lv.8 → Lv.15' 3단계 진화 트랙을 주인공으로 배치! 다음 각성까지 뽑고 싶게 만듦."}, {"num": "14", "grp": "vis", "grpLbl": "✨ 비주얼·체험", "bench": "포켓몬 · 수집형 TCG", "title": "홀로그램 대형 카드형 모달", "fit": "수집 만족도 최상", "fitCls": "mid", "point": "팝업 창이 아니라 '거대한 신화 마법 카드 1장'을 손에 들고 보는 연출! 상단 대형 오로라 아트 + 하단 2줄 핵심 스펙."}, {"num": "15", "grp": "vis", "grpLbl": "✨ 비주얼·체험", "bench": "붕괴: 스타레일", "title": "글래스 히어로 숫자 강조형", "fit": "세련미 1위 · 프리미엄", "fitCls": "high", "point": "반투명 유리(Glassmorphism) 위에 가장 중요한 숫자 '7,564%' 하나만 거대하게 띄우고, 나머지는 미니 칩으로 정리."}, {"num": "16", "grp": "fan", "grpLbl": "🔮 판타지·특화", "bench": "AFK: 새로운 여정", "title": "고딕 골드 아치 & 마일스톤", "fit": "고급 판타지 1위", "fitCls": "high", "point": "다크 골드 라인 + 상단 고딕 아치 아이콘 + 간결한 1줄 스펙 + Lv.3/8/15 잠금 해제 목록을 콤팩트하게 정돈."}, {"num": "17", "grp": "fan", "grpLbl": "🔮 판타지·특화", "bench": "하스스톤 (Hearthstone)", "title": "고대 마도서 & 중앙 신화 보석", "fit": "세계관 몰입도 1위", "fitCls": "high", "point": "마도서 아치 창문 + 중앙 진홍 커팅 보석 + 좌우 원형 뱃지(⚔피해 / ⏱쿨타임)로 '진짜 마법 주문서' 감성 구현."}, {"num": "18", "grp": "fan", "grpLbl": "🔮 판타지·특화", "bench": "원신 (Genshin Impact)", "title": "초슬림 요약 + 아코디언 펼침 ★직접클릭", "fit": "강력 추천 · 초보+공략러 둘 다!", "fitCls": "top", "point": "평소엔 핵심 3줄+2버튼만 초깔끔하게 보여주고, '▾ 상세 수치·각성 보기'를 누를 때만 스르륵 펼쳐지는 스마트 구조!"}, {"num": "19", "grp": "fan", "grpLbl": "🔮 판타지·특화", "bench": "로스트아크 · 디아블로", "title": "룬 각인 아이콘 전환형 ★직접클릭", "fit": "인터랙티브 · 공간 절약", "fitCls": "mid", "point": "긴 각성 텍스트를 3개의 빛나는 룬 버튼(Lv.3/8/15)으로 압축! 룬을 누르면 바로 아래 1줄로 깔끔하게 바뀌어 공간 50% 절약."}, {"num": "20", "grp": "fan", "grpLbl": "🔮 판타지·특화", "bench": "대마법사 키우기 오리지널", "title": "시안 02 크레스트 패밀리 미니멀", "fit": "강력 추천 · 완벽한 일체감", "fitCls": "top", "point": "방금 채택한 시안 02(보석 왕관 크레스트) 전용 맞춤 상세창! 상단 '👑 신화' 크레스트 + 우상단 미니(▶/🎯) + 핵심 2행 + 다음 각성 1줄 + 2버튼!"}];
+const picked = new Set();
+
+function renderModal(num) {
+  const img = `<img class="sp-img" src="${IC_STAR}" alt="은하 대심판" />`;
+
+  switch (num) {
+    case '01': return `
+      <div class="dm m01">
+        <div class="m01-top">
+          <div class="m01-ic">${img}</div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:5px"><span style="padding:1px 6px;border-radius:5px;background:#fb7185;color:#1f0a1d;font-family:'Jua',sans-serif;font-size:10px">신화</span><span style="font-size:11px;color:#c084fc;font-weight:800">✨ 마력</span></div>
+            <div style="font-family:'Jua',sans-serif;font-size:17px;color:#fff">은하 대심판 <small style="font-size:12px;color:#fde047">Lv.2</small></div>
+          </div>
+          <button class="ico-mini play">▶ 체험</button>
+          <button class="x-btn">✕</button>
+        </div>
+        <div class="m01-chips tn">
+          <div class="m01-chip"><span>스킬 피해</span><b>7,564%</b></div>
+          <div class="m01-chip"><span>쿨타임</span><b style="color:#7dd3fc">11.0초</b></div>
+        </div>
+        <div class="m01-own tn"><span>보유 공격력 (상시 적용)</span><span>+144% → +216%</span></div>
+        <div class="bar"><i style="width:50%"></i><span class="tn">조각 1 / 2</span></div>
+        <div class="cta-2"><button class="btn grn">장착 (+⚔9.55M)</button><button class="btn gld">강화 (Lv.3)</button></div>
+      </div>`;
+
+    case '02': return `
+      <div class="dm m02">
+        <span class="m02-crest">👑 신화 마법</span>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="m01-ic">${img}</div>
+          <div style="flex:1">
+            <div style="font-family:'Jua',sans-serif;font-size:18px;color:#fff">은하 대심판</div>
+            <div style="font-size:11.5px;color:#fde68a;font-weight:800">✨ 마력 · Lv.2 / 20</div>
+          </div>
+          <button class="ico-mini play">▶</button>
+          <button class="ico-mini wish">🎯</button>
+          <button class="x-btn">✕</button>
+        </div>
+        <div class="m02-desc">하늘의 별빛으로 적 12마리에게 공격력의 <b>7,564%</b> 피해를 입힙니다. <em>(쿨 11.0초)</em></div>
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;padding:0 3px;color:#cbd5e1">
+          <span>보유 공격력 <b style="color:#4ade80">+144%</b></span>
+          <span>Lv.3 각성: <b style="color:#fde047">별빛 8줄기</b></span>
+        </div>
+        <div class="bar"><i style="width:50%"></i><span class="tn">1 / 2</span></div>
+        <div class="cta-2"><button class="btn grn">장착하기</button><button class="btn gld">⬆ 강화</button></div>
+      </div>`;
+
+    case '03': return `
+      <div class="dm m03">
+        <div class="m03-hdr">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="width:36px;height:36px;border-radius:9px;background:rgba(0,0,0,0.4);border:1.5px solid #fff;overflow:hidden">${img}</div>
+            <div><div style="font-family:'Jua',sans-serif;font-size:16px;color:#fff">은하 대심판</div><div style="font-size:10.5px;color:#ffe4e6;font-weight:800">신화 · Lv.2 · ✨ 마력</div></div>
+          </div>
+          <div style="display:flex;gap:5px"><button class="ico-mini play">▶</button><button class="x-btn">✕</button></div>
+        </div>
+        <div class="m03-body">
+          <div class="m03-grid tn">
+            <div class="m03-tile"><small>⚔ 스킬 피해</small><strong>7,564%<em>▲</em></strong></div>
+            <div class="m03-tile"><small>⏱ 쿨타임</small><strong style="color:#7dd3fc">11.0초</strong></div>
+            <div class="m03-tile"><small>🎯 공격 대상</small><strong>전체 12마리</strong></div>
+            <div class="m03-tile"><small>✨ 보유 공격력</small><strong style="color:#4ade80">+144%</strong></div>
+          </div>
+          <div class="bar"><i style="width:50%"></i><span>1 / 2 (다음 Lv.3 각성!)</span></div>
+          <div class="cta-2"><button class="btn grn">장착 (+⚔9.55M)</button><button class="btn prp">🔮 소환 이동</button></div>
+        </div>
+      </div>`;
+
+    case '04': return `
+      <div class="dm m04">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="m01-ic" style="border-color:#be123c">${img}</div>
+          <div style="flex:1">
+            <span style="padding:1px 7px;border-radius:99px;background:#be123c;color:#fff;font-family:'Jua',sans-serif;font-size:10px">👑 신화 · Lv.2</span>
+            <div style="font-family:'Jua',sans-serif;font-size:18px;color:#2b2118;margin-top:2px">은하 대심판</div>
+          </div>
+          <button class="x-btn" style="background:#e5d6b8;border-color:#bfa37a;color:#5c4328">✕</button>
+        </div>
+        <div class="m04-story">전장 전체에 별빛을 쏟아 12마리에게 <b>7,564%</b> 피해를 주고, 보유만으로 공격력이 <em>+144%</em> 상승합니다. (쿨 11초)</div>
+        <div class="m04-awk">🌟 다음 Lv.3 각성: 별빛 8줄기 · 대상 +2마리</div>
+        <div class="bar" style="background:#d4c3a3;border-color:#b59b72"><i style="width:50%"></i><span>1 / 2</span></div>
+        <div class="cta-2"><button class="btn grn">장착하기</button><button class="btn gld">강화하기</button></div>
+      </div>`;
+
+    case '05': return `
+      <div class="dm m05">
+        <div style="display:flex;align-items:center;gap:9px">
+          <div class="m01-ic" style="border:2.5px solid #000">${img}</div>
+          <div style="flex:1">
+            <div style="font-family:'Jua',sans-serif;font-size:18px;color:#fff;text-shadow:0 2px 0 #000">은하 대심판</div>
+            <div style="display:flex;gap:5px;margin-top:2px"><span style="padding:1px 6px;border-radius:6px;background:#fb7185;color:#000;font-family:'Jua',sans-serif;font-size:10px">신화 Lv.2</span><button class="ico-mini play" style="height:20px;font-size:10px;border:1.5px solid #000">▶ 체험!</button></div>
+          </div>
+          <button class="x-btn" style="background:#ef4444;border:2px solid #000;color:#fff">✕</button>
+        </div>
+        <div class="m05-stat tn">
+          <div class="m05-box"><small>⚔ DAMAGE</small><strong>7,564%</strong></div>
+          <div class="m05-box"><small>⏱ COOLDOWN</small><strong style="color:#38bdf8">11.0s</strong></div>
+        </div>
+        <div class="bar" style="border:2px solid #000;height:18px"><i style="width:50%"></i><span>1 / 2 · 보유 공 +144%</span></div>
+        <div class="cta-2"><button class="btn grn">장착!</button><button class="btn gld">강화!</button></div>
+      </div>`;
+
+    case '06': return `
+      <div class="dm m06">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:9px">
+            <div class="m01-ic" style="width:46px;height:46px;border-radius:10px">${img}</div>
+            <div><div style="font-family:'Jua',sans-serif;font-size:16px;color:#fff">은하 대심판 <span style="color:#fb7185;font-size:12px">Lv.2</span></div><div style="font-size:11px;color:#94a3b8">신화 · ✨ 마력 · 쿨 11.0초</div></div>
+          </div>
+          <button class="x-btn">✕</button>
+        </div>
+        <div class="m06-line tn"><span style="color:#94a3b8;font-weight:800">스킬 피해</span><span><b>7,564%</b> → <em>9,999%</em></span></div>
+        <div class="m06-line tn" style="border-left-color:#4ade80"><span style="color:#94a3b8;font-weight:800">보유 공격력</span><span><b>+144%</b> → <em>+216%</em></span></div>
+        <div class="m06-dots"><i class="m06-dot next"></i><i class="m06-dot"></i><i class="m06-dot"></i><span><b>Lv.3 각성:</b> 별빛 8줄기 · 대상 +2</span></div>
+        <div class="bar"><i style="width:50%"></i><span>1 / 2</span></div>
+        <div class="cta-2"><button class="btn grn">장착 (+⚔9.55M)</button><button class="btn cyn">▶ 전장 체험</button></div>
+      </div>`;
+
+    case '07': return `
+      <div class="dm m07" data-m07>
+        <div style="display:flex;align-items:center;gap:9px">
+          <div class="m01-ic" style="width:48px;height:48px">${img}</div>
+          <div style="flex:1"><div style="font-family:'Jua',sans-serif;font-size:16.5px;color:#fff">은하 대심판</div><div style="font-size:11px;color:#fb7185;font-weight:800">신화 · Lv.2/20 · 쿨 11.0초</div></div>
+          <button class="ico-mini play">▶</button>
+          <button class="x-btn">✕</button>
+        </div>
+        <div class="m07-tabs">
+          <button class="m07-tab on" data-t7="info">기본 정보</button>
+          <button class="m07-tab" data-t7="awk">🌟 각성 (3단계)</button>
+        </div>
+        <div class="m07-pane on" data-p7="info">
+          <div class="m07-row tn"><span style="color:#94a3b8">스킬 피해</span><span><b>7,564%</b> <span style="color:#4ade80">(+2,435%)</span></span></div>
+          <div class="m07-row tn"><span style="color:#94a3b8">공격 대상</span><span><b>화면 전체 · 12마리</b></span></div>
+          <div class="m07-row tn"><span style="color:#94a3b8">보유 공격력</span><span style="color:#4ade80"><b>+144% → +216%</b></span></div>
+        </div>
+        <div class="m07-pane" data-p7="awk">
+          <div class="m07-row" style="border:1px solid #fde047"><b style="color:#fde047">Lv.3</b><span>🌟 별빛 8줄기 · 대상 +2마리</span></div>
+          <div class="m07-row"><b style="color:#94a3b8">Lv.8</b><span>✨ 범위 +30% · 쿨타임 -10%</span></div>
+          <div class="m07-row"><b style="color:#94a3b8">Lv.15</b><span>👑 태초 은하 대심판 · 쿨 -20%</span></div>
+        </div>
+        <div class="bar"><i style="width:50%"></i><span>1 / 2</span></div>
+        <div class="cta-2"><button class="btn grn">장착 (+⚔9.55M)</button><button class="btn gld">강화</button></div>
+      </div>`;
+
+    case '08': return `
+      <div class="dm m08">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="m01-ic" style="border-radius:50%;border-color:#fde047">${img}</div>
+          <div style="flex:1"><div style="font-family:'Jua',sans-serif;font-size:17px;color:#fff">은하 대심판</div><div style="font-size:11px;color:#fda4af;font-weight:800">👑 신화 · Lv.2 · ✨ 마력</div></div>
+          <button class="x-btn">✕</button>
+        </div>
+        <div class="m08-box">
+          <h4>⚔ 장착 효과 (전투 중 자동 시전)</h4>
+          <div style="font-size:12.5px;color:#f1f5f9">전장 전체 <b style="color:#fde047">7,564%</b> 피해 · 12마리 · 쿨 <b style="color:#7dd3fc">11.0초</b></div>
+        </div>
+        <div class="m08-box own">
+          <h4>✨ 보유 효과 (장착 안 해도 영구 적용)</h4>
+          <div class="tn" style="font-size:13px;font-weight:900;color:#86efac">모든 공격력 +144% <span style="color:#fde047">→ Lv.3 시 +216%</span></div>
+        </div>
+        <div class="bar"><i style="width:50%"></i><span>1 / 2</span></div>
+        <div class="cta-2"><button class="btn grn">장착 (+⚔9.55M)</button><button class="btn prp">🎯 픽업 찜</button></div>
+      </div>`;
+
+    case '09': return `
+      <div class="dm m09-wrap">
+        <div class="m09-arena">
+          <span style="padding:3px 10px;border-radius:99px;background:rgba(0,0,0,0.5);border:1px solid rgba(125,211,252,0.4)">실시간 전투 화면이 위쪽에 그대로 노출!</span>
+          <button class="ico-mini play" style="height:30px;padding:0 12px;font-size:12px">▶ 지금 전장에 1발 쏴보기</button>
+        </div>
+        <div class="m09-sheet">
+          <div style="display:flex;align-items:center;gap:9px">
+            <div class="m01-ic" style="width:44px;height:44px;border-radius:11px">${img}</div>
+            <div style="flex:1"><div style="font-family:'Jua',sans-serif;font-size:16px;color:#fff">은하 대심판 <span style="color:#fde047;font-size:12px">Lv.2</span></div><div style="font-size:11.5px;color:#cbd5e1">피해 <b style="color:#fde047">7,564%</b> · 쿨 11초 · 보유 <b style="color:#4ade80">+144%</b></div></div>
+            <button class="x-btn">✕</button>
+          </div>
+          <div class="bar"><i style="width:50%"></i><span>1 / 2 · Lv.3 각성: 별빛 8줄기</span></div>
+          <div class="cta-2"><button class="btn grn">장착 (+⚔9.55M)</button><button class="btn gld">강화</button></div>
+        </div>
+      </div>`;
+
+    case '10': return `
+      <div class="dm m10">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="m01-ic" style="width:44px;height:44px;border-radius:8px">${img}</div>
+            <div><div style="font-family:'Jua',sans-serif;font-size:16px;color:#fb7185">[신화] 은하 대심판</div><div style="font-size:11px;color:#93c5fd">Lv.2 / 20 · 액티브 마법</div></div>
+          </div>
+          <button class="x-btn">✕</button>
+        </div>
+        <hr class="m10-hr" />
+        <div style="font-size:12px;line-height:1.6;color:#e2e8f0">
+          • 전장 전체 적 12마리에게 <b style="color:#fde047">7,564%</b> 피해<br/>
+          • 재사용 대기시간 <b style="color:#7dd3fc">11.0초</b> · 보유 공 <b style="color:#4ade80">+144%</b>
+        </div>
+        <hr class="m10-hr" />
+        <div style="font-size:11.5px;color:#fde68a">다음 Lv.3 각성: 피해 9,999% + 별빛 8줄기</div>
+        <div class="bar"><i style="width:50%"></i><span>1 / 2</span></div>
+        <div class="cta-2"><button class="btn grn">장착</button><button class="btn gld">레벨업</button></div>
+      </div>`;
+
+    case '11': return `
+      <div class="dm m11">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-family:'Jua',sans-serif;font-size:16px;color:#fff">은하 대심판</span>
+          <div style="display:flex;gap:5px"><button class="ico-mini play">▶ 체험</button><button class="x-btn">✕</button></div>
+        </div>
+        <div class="m11-top">
+          <div class="m11-mini">
+            <span class="c2-cr">👑 신화</span>
+            <div class="c2-ic" style="width:48px;height:48px">${img}<span class="c2-lv">Lv.2</span></div>
+            <div class="bar" style="height:12px"><i style="width:50%"></i><span style="font-size:8.5px">1/2</span></div>
+          </div>
+          <div style="flex:1;font-size:12px;line-height:1.5;color:#e2e8f0">
+            하늘의 별빛으로 전장 전체를 심판하는 신화 대마법!<br/>
+            <span style="color:#fde047;font-weight:800">🌟 Lv.3: 별빛 8줄기 각성</span>
+          </div>
+        </div>
+        <div class="m03-grid tn">
+          <div class="m03-tile"><small>⚔ 피해</small><strong>7,564%<em>+2,435%</em></strong></div>
+          <div class="m03-tile"><small>⏱ 쿨타임</small><strong style="color:#7dd3fc">11.0초</strong></div>
+        </div>
+        <div class="cta-2"><button class="btn grn">장착 (+⚔9.55M)</button><button class="btn gld">강화</button></div>
+      </div>`;
+
+    case '12': return `
+      <div class="dm m12">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-family:'Jua',sans-serif;font-size:16px;color:#fff">👑 은하 대심판 <small style="color:#fde047">Lv.2</small></span>
+          <button class="x-btn">✕</button>
+        </div>
+        <div class="m12-stage">
+          <div style="width:62px;height:62px;border-radius:14px;overflow:hidden;border:2px solid #fde047">${img}</div>
+          <button class="m12-play">▶ 전장 1발 체험!</button>
+        </div>
+        <div style="display:flex;justify-content:space-around;padding:7px;border-radius:12px;background:rgba(7,10,24,0.75);font-size:12px">
+          <span>⚔ <b style="color:#fde047">7,564%</b></span>
+          <span>⏱ <b style="color:#7dd3fc">11.0초</b></span>
+          <span>✨ 보유 <b style="color:#4ade80">+144%</b></span>
+        </div>
+        <div class="bar"><i style="width:50%"></i><span>1 / 2 · Lv.3 별빛 8줄기</span></div>
+        <div class="cta-2"><button class="btn grn">장착하기</button><button class="btn gld">강화하기</button></div>
+      </div>`;
+
+    case '13': return `
+      <div class="dm m13">
+        <div style="display:flex;align-items:center;gap:9px">
+          <div class="m01-ic" style="width:48px;height:48px">${img}</div>
+          <div style="flex:1"><div style="font-family:'Jua',sans-serif;font-size:16.5px;color:#fff">은하 대심판 <span style="color:#fb7185">Lv.2</span></div><div style="font-size:11.5px;color:#fde68a">피해 7,564% · 쿨 11초 · 보유 +144%</div></div>
+          <button class="x-btn">✕</button>
+        </div>
+        <div class="m13-tl">
+          <div class="m13-step next"><span class="m13-lv">Lv.3</span><span>🌟 별빛 8줄기 · 대상 +2마리 (다음!)</span></div>
+          <div class="m13-step"><span class="m13-lv">Lv.8</span><span>✨ 범위 +30% · 쿨타임 -10%</span></div>
+          <div class="m13-step"><span class="m13-lv">Lv.15</span><span>👑 태초 은하 대심판 · 쿨 -20%</span></div>
+        </div>
+        <div class="bar"><i style="width:50%"></i><span>조각 1 / 2</span></div>
+        <div class="cta-2"><button class="btn grn">장착 (+⚔9.55M)</button><button class="btn prp">🎯 픽업 찜</button></div>
+      </div>`;
+
+    case '14': return `
+      <div class="dm m14">
+        <button class="x-btn" style="position:absolute;right:10px;top:10px">✕</button>
+        <span style="padding:2px 12px;border-radius:99px;background:rgba(253,224,71,0.2);border:1px solid #fde047;font-family:'Jua',sans-serif;font-size:11px;color:#fde047">👑 MYTHIC · Lv.2</span>
+        <div class="m14-art">${img}</div>
+        <div style="font-family:'Jua',sans-serif;font-size:20px;color:#fff">은하 대심판</div>
+        <div style="font-size:12.5px;color:#fde68a">⚔ <b>7,564%</b> 전체 심판 · ⏱ 11.0초 · 보유 <b style="color:#4ade80">+144%</b></div>
+        <div class="bar"><i style="width:50%"></i><span>1 / 2</span></div>
+        <div class="cta-2" style="width:100%"><button class="btn grn">장착</button><button class="btn cyn">▶ 체험</button></div>
+      </div>`;
+
+    case '15': return `
+      <div class="dm m15">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:9px">
+            <div class="m01-ic" style="width:44px;height:44px;border-radius:12px">${img}</div>
+            <div><div style="font-family:'Jua',sans-serif;font-size:16.5px;color:#fff">은하 대심판</div><div style="font-size:11px;color:#94a3b8">신화 · Lv.2/20 · ✨ 마력</div></div>
+          </div>
+          <button class="x-btn">✕</button>
+        </div>
+        <div class="m15-hero tn">
+          <div><div style="font-size:10.5px;color:#fda4af;font-weight:800">스킬 피해량</div><strong>7,564%</strong></div>
+          <span>Lv.3 시 +2,435% ▲</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11px;font-weight:800">
+          <span style="padding:4px 9px;border-radius:99px;background:rgba(255,255,255,0.08)">⏱ 11.0초</span>
+          <span style="padding:4px 9px;border-radius:99px;background:rgba(255,255,255,0.08)">🎯 전체 12마리</span>
+          <span style="padding:4px 9px;border-radius:99px;background:rgba(74,222,128,0.16);color:#86efac">✨ 보유 +144%</span>
+        </div>
+        <div class="bar"><i style="width:50%"></i><span>1 / 2</span></div>
+        <div class="cta-2"><button class="btn grn">장착 (+⚔9.55M)</button><button class="btn gld">강화</button></div>
+      </div>`;
+
+    case '16': return `
+      <div class="dm m16">
+        <button class="x-btn" style="position:absolute;right:10px;top:10px">✕</button>
+        <div class="m16-arch">${img}</div>
+        <div style="text-align:center">
+          <div style="font-family:'Jua',sans-serif;font-size:18px;color:#fde68a">은하 대심판</div>
+          <div style="font-size:11.5px;color:#cbd5e1">신화 Lv.2 · 피해 <b style="color:#fff">7,564%</b> · 쿨 11.0초 · 보유 <b style="color:#4ade80">+144%</b></div>
+        </div>
+        <div style="padding:8px 10px;border-radius:10px;background:rgba(0,0,0,0.45);border:1px solid rgba(212,175,55,0.3);font-size:11.5px;line-height:1.55;color:#e2e8f0">
+          <b style="color:#fde047">Lv.3</b> 별빛 8줄기 · 대상 +2마리<br/>
+          <span style="color:#64748b">Lv.8 범위 +30% · Lv.15 태초 대심판</span>
+        </div>
+        <div class="bar"><i style="width:50%"></i><span>1 / 2</span></div>
+        <div class="cta-2"><button class="btn grn">장착</button><button class="btn gld">강화</button></div>
+      </div>`;
+
+    case '17': return `
+      <div class="dm m17">
+        <button class="x-btn" style="position:absolute;right:10px;top:10px;z-index:4">✕</button>
+        <div class="m17-win">
+          <div style="width:66px;height:66px">${img}</div>
+          <div class="m17-orb l tn"><span>7.5K%</span><small style="font-size:8px">피해</small></div>
+          <div class="m17-orb r tn"><span>11초</span><small style="font-size:8px">쿨</small></div>
+        </div>
+        <div class="m17-gem"></div>
+        <div style="font-family:'Jua',sans-serif;font-size:18px;color:#fef08a">은하 대심판 <small style="font-size:12px;color:#cbd5e1">Lv.2</small></div>
+        <div style="font-size:12px;color:#e2e8f0;text-align:center;line-height:1.45">전장 전체 별빛 심판 · 보유 공격력 <b style="color:#4ade80">+144%</b><br/><span style="color:#fde047;font-size:11px">Lv.3 각성: 별빛 8줄기</span></div>
+        <div class="bar"><i style="width:50%"></i><span>1 / 2</span></div>
+        <div class="cta-2" style="width:100%"><button class="btn grn">장착</button><button class="btn gld">강화</button></div>
+      </div>`;
+
+    case '18': return `
+      <div class="dm m18" data-m18>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="m01-ic" style="width:50px;height:50px">${img}</div>
+          <div style="flex:1"><div style="font-family:'Jua',sans-serif;font-size:17px;color:#fff">은하 대심판 <small style="color:#fde047">Lv.2</small></div><div style="font-size:11.5px;color:#cbd5e1">피해 <b style="color:#fde047">7,564%</b> · 쿨 11초 · 보유 <b style="color:#4ade80">+144%</b></div></div>
+          <button class="x-btn">✕</button>
+        </div>
+        <button class="m18-tog" data-acc18><span>📋 각성 · 레벨업 상세 수치 보기</span><b>▾</b></button>
+        <div class="m18-more" data-more18>
+          <div>• 피해: <b>7,564% → 9,999%</b> (+2,435%)</div>
+          <div>• 대상: <b>12마리 → 14마리</b> · 보유 공 <b>+144% → +216%</b></div>
+          <div style="color:#fde047">• Lv.3 별빛 8줄기 / Lv.8 범위+30% / Lv.15 쿨-20%</div>
+        </div>
+        <div class="bar"><i style="width:50%"></i><span>조각 1 / 2</span></div>
+        <div class="cta-2"><button class="btn grn">장착 (+⚔9.55M)</button><button class="btn gld">강화</button></div>
+      </div>`;
+
+    case '19': return `
+      <div class="dm m19" data-m19>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="m01-ic" style="width:44px;height:44px;border-color:#c9a252">${img}</div>
+            <div><div style="font-family:'Jua',sans-serif;font-size:16px;color:#fef08a">은하 대심판 Lv.2</div><div style="font-size:10.5px;color:#94a3b8">#신화 #화면전체 #마력</div></div>
+          </div>
+          <button class="x-btn">✕</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:7px 10px;border-radius:9px;background:#111522;font-size:12px">
+          <span>⚔ <b style="color:#fff">7,564%</b></span><span>⏱ <b style="color:#7dd3fc">11.0초</b></span><span>✨ 보유 <b style="color:#4ade80">+144%</b></span>
+        </div>
+        <div class="m19-runes">
+          <button class="m19-rune on" data-r19="🌟 Lv.3 각성: 별빛 8줄기 · 대상 +2마리">🌟 Lv.3 룬</button>
+          <button class="m19-rune" data-r19="✨ Lv.8 각성: 공격 범위 +30% · 쿨타임 -10%">✨ Lv.8 룬</button>
+          <button class="m19-rune" data-r19="👑 Lv.15 각성: 태초 은하 대심판 · 쿨타임 -20%">👑 Lv.15 룬</button>
+        </div>
+        <div class="m19-rdesc" data-rd19>🌟 Lv.3 각성: 별빛 8줄기 · 대상 +2마리</div>
+        <div class="cta-2"><button class="btn grn">장착</button><button class="btn gld">강화 (1/2)</button></div>
+      </div>`;
+
+    default: return `
+      <div class="dm m20">
+        <span class="m02-crest">👑 신화</span>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="m01-ic" style="width:52px;height:52px">${img}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-family:'Jua',sans-serif;font-size:17.5px;color:#fff">은하 대심판</div>
+            <div style="font-size:11px;color:#cbd5e1;font-weight:800;white-space:nowrap">✨ 마력 · Lv.2 · 쿨 11초</div>
+          </div>
+          <button class="ico-mini play" title="전장 1발 체험">▶</button>
+          <button class="ico-mini wish" title="픽업 찜하기">🎯</button>
+          <button class="x-btn">✕</button>
+        </div>
+        <div class="m20-row tn"><span style="color:#94a3b8;font-weight:800">⚔ 장착 피해</span><span><b>7,564%</b> → <em>9,999%</em></span></div>
+        <div class="m20-row tn"><span style="color:#94a3b8;font-weight:800">✨ 보유 공격력</span><span><b>+144%</b> → <em>+216%</em></span></div>
+        <div style="padding:7px 10px;border-radius:10px;background:rgba(245,158,11,0.14);border:1px solid rgba(253,224,71,0.45);font-size:11.5px;color:#fef08a;font-weight:800">
+          🌟 다음 Lv.3 각성: 별빛 8줄기 · 대상 +2마리
+        </div>
+        <div class="bar"><i style="width:50%"></i><span>조각 1 / 2</span></div>
+        <div class="cta-2"><button class="btn grn">장착 (+⚔9.55M)</button><button class="btn gld">강화 (Lv.3)</button></div>
+      </div>`;
+  }
+}
+
+function renderAll() {
+  const wrap = document.getElementById('grid-wrap');
+  wrap.innerHTML = CONCEPTS.map(c => `
+    <section class="c-card" data-grp="${c.grp}" id="sec-${c.num}">
+      <div class="c-hdr">
+        <div>
+          <div class="c-meta">
+            <span class="c-num">시안 ${c.num}</span>
+            <span class="c-bench">🎮 ${c.bench}</span>
+            <span class="c-fit ${c.fitCls}">${c.fit}</span>
+          </div>
+          <h2 class="c-title">${c.title}</h2>
+        </div>
+        <button class="pick-btn" data-pick="${c.num}">☆ 후보 찜</button>
+      </div>
+      <div class="c-stage">${renderModal(c.num)}</div>
+      <div class="c-foot"><b>핵심 포인트:</b> ${c.point}</div>
+    </section>
+  `).join('');
+}
+
+function syncTray() {
+  document.getElementById('pick-count').textContent = `${picked.size}개 선택됨`;
+  document.getElementById('pick-chips').innerHTML = [...picked].sort().map(n => {
+    const c = CONCEPTS.find(x => x.num === n);
+    return `<span class="pt-chip">#${n} ${c.bench.split('·')[0].trim()}</span>`;
+  }).join('');
+}
+
+document.addEventListener('click', e => {
+  const f = e.target.closest('[data-f]');
+  if (f) {
+    document.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', b === f));
+    const v = f.dataset.f;
+    document.querySelectorAll('.c-card').forEach(c => c.classList.toggle('hidden', v !== 'all' && c.dataset.grp !== v));
+    return;
+  }
+  const p = e.target.closest('[data-pick]');
+  if (p) {
+    const n = p.dataset.pick;
+    if (picked.has(n)) picked.delete(n); else picked.add(n);
+    const card = p.closest('.c-card');
+    card.classList.toggle('picked', picked.has(n));
+    p.textContent = picked.has(n) ? '★ 후보 찜됨' : '☆ 후보 찜';
+    syncTray();
+    return;
+  }
+  const t7 = e.target.closest('[data-t7]');
+  if (t7) {
+    const box = t7.closest('[data-m07]');
+    box.querySelectorAll('[data-t7]').forEach(b => b.classList.toggle('on', b === t7));
+    box.querySelectorAll('[data-p7]').forEach(p => p.classList.toggle('on', p.dataset.p7 === t7.dataset.t7));
+    return;
+  }
+  const a18 = e.target.closest('[data-acc18]');
+  if (a18) {
+    const box = a18.closest('[data-m18]');
+    const more = box.querySelector('[data-more18]');
+    const open = more.classList.toggle('open');
+    a18.querySelector('b').textContent = open ? '▴' : '▾';
+    return;
+  }
+  const r19 = e.target.closest('[data-r19]');
+  if (r19) {
+    const box = r19.closest('[data-m19]');
+    box.querySelectorAll('[data-r19]').forEach(b => b.classList.toggle('on', b === r19));
+    box.querySelector('[data-rd19]').textContent = r19.dataset.r19;
+  }
+});
+
+renderAll();
+</script>
+</body>
+</html>

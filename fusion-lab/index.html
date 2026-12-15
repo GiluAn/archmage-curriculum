@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f4ee"><title>마법서 UX 비교 | 대마법사 키우기</title>
+<link rel="stylesheet" href="lab.css?v=4"></head>
+<body><main>
+<header class="top"><h1>마법서 UX 비교</h1><nav id="games" aria-label="참고 게임 선택"></nav></header>
+<div class="tools"><div><strong id="scene-title"></strong><span id="scene-name"></span></div><button id="reset" type="button">처음부터</button></div>
+<nav class="mobile" aria-label="화면 전환"><button data-pane="reference" aria-pressed="false">원본 이미지</button><button data-pane="play" aria-pressed="true">마법서 체험</button></nav>
+<div class="columns" data-pane="play">
+<section class="panel ref"><div class="heading"><h2 id="ref-title">참고 게임 화면</h2><button id="enlarge" type="button">크게 보기</button></div>
+<div class="mat source-mat"><img id="original" alt=""></div>
+<div class="foot"><span id="source-note"></span> <a id="source" target="_blank" rel="noopener">출처 보기</a></div></section>
+<section class="panel play"><div class="heading"><h2>대마법사 키우기</h2><span class="heading-note">마법서 체험</span></div>
+<div class="mat play-mat"><div class="book-shell"><header class="book-bar"><img id="book-icon" alt=""><h2>마법서</h2></header><div id="operation"></div></div></div>
+<div class="foot" id="message" role="status" aria-live="polite"></div></section>
+</div></main>
+<dialog id="light"><div><strong id="light-title"></strong><button id="light-close">닫기</button></div><img id="light-image" alt=""></dialog>
+<script src="blade.js?v=4"></script><script src="maple.js?v=4"></script><script src="hero.js?v=4"></script><script src="lab.js?v=4"></script>
+</body></html>

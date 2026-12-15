@@ -1,0 +1,284 @@
+{
+  "category": {
+    "id": "03-pixel-art-vfx-tutorials",
+    "code": "CAT-03",
+    "pillar": "making",
+    "name": "픽셀아트 VFX & 코드 기반 절차적 생성",
+    "short": "픽셀 / 코드 VFX",
+    "desc": "Saint11, Lospec, AdamCYounis, Ansimuz, Penusbmic, Sprite Fusion 등 픽셀 이펙트 및 코드 생성기"
+  },
+  "count": 15,
+  "items": [
+    {
+      "category": "03-pixel-art-vfx-tutorials",
+      "pillar": "making",
+      "title": "Saint11 (Pedro Medeiros) - Pixel Art Tutorials 전체 아카이브",
+      "url": "https://saint11.art/blog/pixel-art-tutorials/",
+      "format": "이미지 튜토리얼",
+      "lang": "EN",
+      "source_name": "Saint11 (Celeste 아티스트)",
+      "summary_ko": "셀레스트(Celeste) 픽셀 아티스트 페드로 메데이로스의 전설적인 GIF 튜토리얼 모음으로 불꽃, 폭발, 연기, 번개, 스파크, 타격감을 4~8프레임으로 해부한다.",
+      "game_apply_ko": "적은 픽셀과 8~12프레임만으로도 압도적 타격감을 내는 '1프레임 백색 섬광 + 2프레임 팽창 + 도넛형 연기 붕괴' 공식의 원전.",
+      "verified_fact": "",
+      "tags": [
+        "Saint11",
+        "픽셀아트",
+        "폭발",
+        "불꽃"
+      ],
+      "id": "VFX-035"
+    },
+    {
+      "category": "03-pixel-art-vfx-tutorials",
+      "pillar": "making",
+      "title": "Saint11 - Pixel Art Beginner's Guide (색조 이동 Hue Shifting 기초)",
+      "url": "https://saint11.art/pixel_art_articles/article1/",
+      "format": "아티클",
+      "lang": "EN",
+      "source_name": "Saint11",
+      "summary_ko": "픽셀 아트에서 단순 명도 조절 대신 밝을수록 노랑/하양 쪽으로, 어두울수록 보라/남색 쪽으로 옮기는 Hue Shifting 팔레트 기법을 설명한다.",
+      "game_apply_ko": "우리 게임의 모든 픽셀/도트 이펙트 팔레트에 Hue Shifting을 적용해 색이 탁해지지 않고 보석처럼 선명하게 보이도록 설계.",
+      "verified_fact": "",
+      "tags": [
+        "HueShifting",
+        "팔레트",
+        "픽셀기초"
+      ],
+      "id": "VFX-036"
+    },
+    {
+      "category": "03-pixel-art-vfx-tutorials",
+      "pillar": "making",
+      "title": "Lospec - Pixel Art Fire Tutorials 디렉토리",
+      "url": "https://lospec.com/pixel-art-tutorials/tags/fire",
+      "format": "큐레이션 디렉토리",
+      "lang": "EN",
+      "source_name": "Lospec",
+      "summary_ko": "픽셀 아트 불꽃 애니메이션, 캠프파이어, 파이어볼, 화염 색상 램프 관련 검증된 커뮤니티 튜토리얼을 모아둔 공식 태그 페이지다.",
+      "game_apply_ko": "화염 팔레트(백색-황색-주황-적색-암적색) 5단 양자화(Quantization)와 픽셀 디더링 최소화 원칙 참고.",
+      "verified_fact": "",
+      "tags": [
+        "Lospec",
+        "화염픽셀",
+        "팔레트램프"
+      ],
+      "id": "VFX-037"
+    },
+    {
+      "category": "03-pixel-art-vfx-tutorials",
+      "pillar": "making",
+      "title": "Lospec - Pixel Art Animation Tutorials 디렉토리",
+      "url": "https://lospec.com/pixel-art-tutorials/tags/animation",
+      "format": "큐레이션 디렉토리",
+      "lang": "EN",
+      "source_name": "Lospec",
+      "summary_ko": "스미어 프레임, 잔상(Afterimage), 폭발 타이밍, 루프 사이클 등 픽셀 애니메이션 기법을 총망라한 커뮤니티 인덱스다.",
+      "game_apply_ko": "고속 투사체 및 번개 타격에 픽셀 스미어와 잔상 트레일을 넣어 저프레임에서도 매끄러운 속도감을 확보.",
+      "verified_fact": "",
+      "tags": [
+        "Lospec",
+        "애니메이션",
+        "스미어"
+      ],
+      "id": "VFX-038"
+    },
+    {
+      "category": "03-pixel-art-vfx-tutorials",
+      "pillar": "making",
+      "title": "Lospec - Pixel Art Magic Tutorials 디렉토리",
+      "url": "https://lospec.com/pixel-art-tutorials/tags/magic",
+      "format": "큐레이션 디렉토리",
+      "lang": "EN",
+      "source_name": "Lospec",
+      "summary_ko": "마법진, 포탈, 마나 입자, 크리스탈, 마법 지팡이 발광 등 판타지 마법 픽셀 이펙트 제작 가이드를 모은 태그 허브다.",
+      "game_apply_ko": "도트 기반 마법진과 룬 입자 표현에서 안티앨리어싱 없이 글로우처럼 보이게 하는 외곽 계단 색 배치법 참고.",
+      "verified_fact": "",
+      "tags": [
+        "Lospec",
+        "마법픽셀",
+        "글로우표현"
+      ],
+      "id": "VFX-039"
+    },
+    {
+      "category": "03-pixel-art-vfx-tutorials",
+      "pillar": "making",
+      "title": "Lospec - Pixel Art Tips & FX Generators 소프트웨어 모음",
+      "url": "https://lospec.com/software/medium:pixel-art/category:fx-generators",
+      "format": "툴 디렉토리",
+      "lang": "EN",
+      "source_name": "Lospec",
+      "summary_ko": "픽셀 아트 VFX를 절차적 파티클/시뮬레이션으로 생성해 스프라이트 시트로 추출할 수 있는 전용 툴들을 비교 정리했다.",
+      "game_apply_ko": "수작업 도트 한계를 넘어 코드 기반 저해상도 버퍼 렌더링으로 고품질 픽셀 이펙트를 자동 생성하는 파이프라인 착안.",
+      "verified_fact": "",
+      "tags": [
+        "FX생성기",
+        "스프라이트시트",
+        "툴비교"
+      ],
+      "id": "VFX-040"
+    },
+    {
+      "category": "03-pixel-art-vfx-tutorials",
+      "pillar": "making",
+      "title": "Pixel Art Class - Animating Fire! (AdamCYounis)",
+      "url": "https://www.youtube.com/watch?v=b0iyDxpECJE",
+      "format": "영상 강의",
+      "lang": "EN",
+      "source_name": "AdamCYounis",
+      "summary_ko": "인기 픽셀 아티스트 AdamCYounis가 불꽃의 상승 파동, 내부 코어 덩어리, 위쪽에서 갈라지는 연기 소멸을 Aseprite로 상세 시연한다.",
+      "game_apply_ko": "파이어볼 꼬리와 화염 장판의 불꽃 덩어리가 매 프레임 유기적으로 상승-분리-소멸하는 루프 알고리즘 설계에 활용.",
+      "verified_fact": "",
+      "tags": [
+        "AdamCYounis",
+        "불꽃애니메이션",
+        "Aseprite"
+      ],
+      "id": "VFX-041"
+    },
+    {
+      "category": "03-pixel-art-vfx-tutorials",
+      "pillar": "making",
+      "title": "Level Up Your Game Art: Pixel Explosions Tutorial (Ansimuz)",
+      "url": "https://www.youtube.com/watch?v=R9oyVwNyHug",
+      "format": "영상 튜토리얼",
+      "lang": "EN",
+      "source_name": "Ansimuz",
+      "summary_ko": "레트로 게임 에셋 거장 Ansimuz가 초기 원형 플래시 -> 뭉게구름 팽창 -> 안쪽부터 파먹히는(Erosion) 도넛형 소멸로 이어지는 폭발 7~9프레임 공식을 설명한다.",
+      "game_apply_ko": "폭발 마지막에 전체 투명도(alpha)만 줄이는 허접한 페이드를 없애고 중심부가 뚫리며 흩어지는 침식 소멸 구현.",
+      "verified_fact": "",
+      "tags": [
+        "Ansimuz",
+        "픽셀폭발",
+        "침식소멸"
+      ],
+      "id": "VFX-042"
+    },
+    {
+      "category": "03-pixel-art-vfx-tutorials",
+      "pillar": "making",
+      "title": "Pixel Art Tutorial: Explosions & VFX (Penusbmic)",
+      "url": "https://www.youtube.com/watch?v=qcI0mVFZd_U",
+      "format": "영상 튜토리얼",
+      "lang": "EN",
+      "source_name": "Penusbmic",
+      "summary_ko": "고퀄리티 액션 픽셀 VFX 작가 Penusbmic이 다크 아웃라인, 극단적 화이트 임팩트 프레임, 파편 궤적을 결합해 묵직한 타격감을 만드는 법을 시연한다.",
+      "game_apply_ko": "메이플/인디 액션풍 특유의 쫀득한 타격감을 위해 임팩트 직전 1프레임 반전/백색 플래시와 잔파편 비산 구조를 도입.",
+      "verified_fact": "",
+      "tags": [
+        "Penusbmic",
+        "타격감",
+        "임팩트프레임"
+      ],
+      "id": "VFX-043"
+    },
+    {
+      "category": "03-pixel-art-vfx-tutorials",
+      "pillar": "making",
+      "title": "Pixel Art Tutorial - Create a Pixel Art Lightning Animation (TutsByKai)",
+      "url": "https://www.youtube.com/watch?v=26cIWFCXwWo",
+      "format": "영상 튜토리얼",
+      "lang": "EN",
+      "source_name": "TutsByKai",
+      "summary_ko": "번개의 꺾임 각도, 분기 줄기, 발광 테두리, 빠른 점멸 프레임 배치를 픽셀 아트로 구현하는 입문-실전 영상이다.",
+      "game_apply_ko": "라이트닝 낙뢰가 떨어질 때 2프레임 풀 브라이트 -> 2프레임 갈라지며 축소 -> 스파크 잔류하는 프레임 시퀀스 참고.",
+      "verified_fact": "",
+      "tags": [
+        "번개픽셀",
+        "점멸",
+        "TutsByKai"
+      ],
+      "id": "VFX-044"
+    },
+    {
+      "category": "03-pixel-art-vfx-tutorials",
+      "pillar": "making",
+      "title": "Sprite Fusion - How to Make (Good) Pixel Art Effects with Claude",
+      "url": "https://www.spritefusion.com/blog/how-to-make-good-pixel-art-effects-with-claude",
+      "format": "기술 블로그",
+      "lang": "EN",
+      "source_name": "Sprite Fusion / Hugo Duprez",
+      "summary_ko": "저해상도(64x64~128x128) 오프스크린 캔버스에 물리 시뮬레이션+노이즈+팔레트 양자화를 결합해 코드만으로 고퀄리티 픽셀 VFX를 만드는 설계법을 공개한다.",
+      "game_apply_ko": "현재 우리 게임에 도입한 pixelfx 스타일의 고품질 절차적 픽셀 렌더링이 왜 단순 Canvas 원 그리기보다 압도적으로 좋은지 이론적 해답을 제공.",
+      "verified_fact": "",
+      "tags": [
+        "코드VFX",
+        "팔레트양자화",
+        "저해상도버퍼",
+        "SpriteFusion"
+      ],
+      "id": "VFX-045"
+    },
+    {
+      "category": "03-pixel-art-vfx-tutorials",
+      "pillar": "making",
+      "title": "Sprite Fusion - Open Source Pixel Art VFX 라이브러리 (Fire / Explosion)",
+      "url": "https://www.spritefusion.com/pixel-art-vfx",
+      "format": "오픈소스 데모",
+      "lang": "EN",
+      "source_name": "Sprite Fusion",
+      "summary_ko": "브라우저에서 화염, 폭발, 마법, 연기 등 오픈소스 픽셀 아트 VFX 프리셋을 실시간 확인하고 스프라이트 시트로 추출할 수 있는 웹 도구다.",
+      "game_apply_ko": "화염/폭발 프리셋의 프레임 수, 픽셀 스케일, 팔레트 5색 구성을 벤치마킹해 우리 마법 모듈 파라미터 튜닝에 활용.",
+      "verified_fact": "",
+      "tags": [
+        "SpriteFusion",
+        "웹데모",
+        "프리셋"
+      ],
+      "id": "VFX-046"
+    },
+    {
+      "category": "03-pixel-art-vfx-tutorials",
+      "pillar": "making",
+      "title": "Sprite Fusion - Fire Pixel Art VFX 전용 페이지",
+      "url": "https://www.spritefusion.com/pixel-art-vfx/fire",
+      "format": "오픈소스 데모",
+      "lang": "EN",
+      "source_name": "Sprite Fusion",
+      "summary_ko": "화염 특화 픽셀 VFX의 색상 단계, 상승 노이즈, 불씨 입자 밀도를 실시간 조절하며 관찰할 수 있는 레퍼런스다.",
+      "game_apply_ko": "파이어볼의 지속 연소 장판과 불꽃 기둥 텍스처 밀도 튜닝 기준.",
+      "verified_fact": "",
+      "tags": [
+        "화염VFX",
+        "실시간프리뷰"
+      ],
+      "id": "VFX-047"
+    },
+    {
+      "category": "03-pixel-art-vfx-tutorials",
+      "pillar": "making",
+      "title": "Sprite Fusion - Explosion Pixel Art VFX 전용 페이지",
+      "url": "https://www.spritefusion.com/pixel-art-vfx/explosion",
+      "format": "오픈소스 데모",
+      "lang": "EN",
+      "source_name": "Sprite Fusion",
+      "summary_ko": "폭발 픽셀 VFX의 충격파 링, 화염구 팽창, 연기 뭉침과 침식 타이밍을 파라미터 단위로 확인할 수 있다.",
+      "game_apply_ko": "등급별 폭발 규모(C 소폭발 -> A 2연 폭발 -> EX 대재앙 충격파) 타이밍 간격 설계에 참고.",
+      "verified_fact": "",
+      "tags": [
+        "폭발VFX",
+        "충격파",
+        "타이밍"
+      ],
+      "id": "VFX-048"
+    },
+    {
+      "category": "03-pixel-art-vfx-tutorials",
+      "pillar": "making",
+      "title": "pixelfx: 244 Pixel Art Effects, and Not One Is an Image (구조 해설)",
+      "url": "https://www.youtube.com/watch?v=yHOHH3gpUtc",
+      "format": "영상 리뷰",
+      "lang": "EN",
+      "source_name": "AI Repos Explained",
+      "summary_ko": "이미지 파일 0장으로 244개 픽셀 VFX를 코드로 그려내는 patch-gg/pixelfx의 아키텍처(저해상도 버퍼, 결정적 RNG, 팔레트 매핑, 레이어 합성)를 해설한다.",
+      "game_apply_ko": "우리가 실제 벤더링한 pixelfx의 고퀄리티 비결(정수 픽셀 스냅, 5~6색 팔레트, 밀도 기반 3단 발광)을 향후 커스텀 마법 제작에도 이식.",
+      "verified_fact": "",
+      "tags": [
+        "pixelfx",
+        "코드기반VFX",
+        "아키텍처"
+      ],
+      "id": "VFX-049"
+    }
+  ]
+}

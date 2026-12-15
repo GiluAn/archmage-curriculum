@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>이펙트 파츠 분해 진단기 - 도형같은 파츠 선택</title>
+  <style>
+    :root {
+      --bg: #080d1a;
+      --card: #11182c;
+      --card-hi: #17223d;
+      --border: rgba(148, 163, 184, 0.22);
+      --accent: #f43f5e;
+      --accent-soft: rgba(244, 63, 94, 0.16);
+      --gold: #fde047;
+      --cyan: #38bdf8;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 112px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(8, 13, 26, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px 10px;
+    }
+    .hdr-top {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .title-wrap p {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .hdr-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: #162038;
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn:hover { background: #1e2c4c; }
+    .btn.active {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.16);
+      color: #e0f2fe;
+    }
+    .toolbar {
+      max-width: 1180px;
+      margin: 10px auto 0;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .toolbar::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: #121a2e;
+      color: #cbd5e1;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.on {
+      border-color: var(--gold);
+      background: rgba(253, 224, 71, 0.14);
+      color: var(--gold);
+    }
+    main {
+      max-width: 1180px;
+      margin: 14px auto 0;
+      padding: 0 12px;
+    }
+    .guide-banner {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.12), rgba(56, 189, 248, 0.10));
+      border: 1px solid rgba(244, 63, 94, 0.30);
+      border-radius: 12px;
+      padding: 10px 13px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+    .guide-banner strong { color: #fda4af; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover { border-color: rgba(148, 163, 184, 0.45); }
+    .card.picked {
+      border-color: var(--accent);
+      background: var(--card-hi);
+      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.25), 0 8px 24px rgba(244, 63, 94, 0.18);
+    }
+    .cv-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #142033;
+      overflow: hidden;
+    }
+    .cv-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .badge-num {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(8, 13, 26, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 7px;
+    }
+    .badge-cat {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(15, 23, 42, 0.84);
+      color: #cbd5e1;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 7px;
+    }
+    .pick-pill {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(8, 13, 26, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .card.picked .pick-pill {
+      background: var(--accent);
+      border-color: #fda4af;
+      color: #ffffff;
+    }
+    .meta {
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .meta-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .meta-desc {
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+    .meta-used {
+      font-size: 11px;
+      color: #7dd3fc;
+      margin-top: 2px;
+    }
+    .sticky-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(10, 15, 30, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .bar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .bar-info {
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .bar-info span { color: #fb7185; font-size: 15px; font-weight: 900; }
+    .bar-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-primary {
+      border: none;
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #fff;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.80);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      background: #11182c;
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+    .modal h2 { margin: 0 0 6px; font-size: 16px; }
+    .modal p { margin: 0 0 10px; font-size: 12.5px; color: var(--muted); }
+    .modal textarea {
+      width: 100%;
+      min-height: 180px;
+      background: #080d1a;
+      color: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      resize: vertical;
+    }
+    .modal-foot {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: #042f2e;
+      font-weight: 800;
+      font-size: 12.5px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-top">
+      <div class="title-wrap">
+        <h1>이펙트 파츠 분해 진단기 (도형같은 파츠 골라내기)</h1>
+        <p>현재 24종 마법에 들어가는 개별 파츠 18개를 하나씩 분리해 두었습니다. 어색하거나 도형처럼 보이는 파츠를 모두 체크해 주세요.</p>
+      </div>
+      <div class="hdr-actions">
+        <button class="btn active" id="btn-bg-meadow">초원 배경</button>
+        <button class="btn" id="btn-bg-dark">다크 배경</button>
+        <a class="btn" href="vfx-codex.html">24종 스튜디오</a>
+      </div>
+    </div>
+    <div class="toolbar" id="cat-strip"></div>
+  </header>
+
+  <main>
+    <div class="guide-banner">
+      <strong>사용 방법:</strong> 아래 18개 카드 중 <strong>"딱 이게 도형같고 거슬린다"</strong> 싶은 파츠를 여러 개 눌러 체크한 뒤, 하단 <strong>[선택 목록 보기 / 복사]</strong>를 눌러 그대로 채팅에 붙여넣어 주시면 됩니다.
+    </div>
+    <div class="grid" id="parts-grid"></div>
+  </main>
+
+  <div class="sticky-bar">
+    <div class="bar-inner">
+      <div class="bar-info">도형같다고 선택한 파츠: <span id="pick-count">0</span>개</div>
+      <div class="bar-btns">
+        <button class="btn" id="btn-clear">선택 초기화</button>
+        <button class="btn-primary" id="btn-export" disabled>선택 목록 보기 / 복사</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="modal-bg">
+    <div class="modal">
+      <h2>선택한 도형감 파츠 목록</h2>
+      <p>아래 내용을 복사해서 채팅에 그대로 붙여넣어 주세요. (필요하면 맨 아래에 한 줄 메모를 덧붙여도 됩니다)</p>
+      <textarea id="export-text"></textarea>
+      <div class="modal-foot">
+        <button class="btn" id="btn-close-modal">닫기</button>
+        <button class="btn-primary" id="btn-copy-now">클립보드 복사</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">복사되었습니다! 채팅에 붙여넣어 주세요.</div>
+
+  <script type="module">
+    import { drawArcaneMagicCircle } from './vfx-spiral/arcane-circle-esm.js';
+
+    const PI = Math.PI;
+    const TAU = Math.PI * 2;
+    const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    function mulberry32(seed) {
+      let a = (seed >>> 0) || 1;
+      return () => {
+        a |= 0; a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // Shared exact primitives extracted from our 4 packs
+    function fillTaperedRibbon(ctx, pts, color, alpha) {
+      if (!pts || pts.length < 2 || alpha <= 0.005) return;
+      const n = pts.length;
+      const lx = new Float32Array(n), ly = new Float32Array(n);
+      const rx = new Float32Array(n), ry = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const p0 = pts[i > 0 ? i - 1 : i], p1 = pts[i < n - 1 ? i + 1 : i];
+        let tx = p1.x - p0.x, ty = p1.y - p0.y;
+        const len = Math.hypot(tx, ty) || 1;
+        tx /= len; ty /= len;
+        const hw = Math.max(0.14, pts[i].w * 0.5);
+        lx[i] = pts[i].x - ty * hw; ly[i] = pts[i].y + tx * hw;
+        rx[i] = pts[i].x + ty * hw; ry[i] = pts[i].y - tx * hw;
+      }
+      ctx.save();
+      ctx.globalAlpha = clamp(alpha, 0, 1);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(lx[0], ly[0]);
+      for (let i = 1; i < n; i++) ctx.lineTo(lx[i], ly[i]);
+      for (let i = n - 1; i >= 0; i--) ctx.lineTo(rx[i], ry[i]);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawArcRibbon(ctx, cx, cy, rx, ry, rot, a0, sweep, peakW, cols, alpha, segs = 22) {
+      const ca = Math.cos(rot), sa = Math.sin(rot);
+      const oPts = [], mPts = [], cPts = [];
+      for (let i = 0; i <= segs; i++) {
+        const u = i / segs;
+        const a = a0 + sweep * u;
+        const x0 = Math.cos(a) * rx, y0 = Math.sin(a) * ry;
+        const px = cx + x0 * ca - y0 * sa;
+        const py = cy + x0 * sa + y0 * ca;
+        const w = peakW * Math.pow(Math.sin(u * PI), 0.72) * (0.42 + 0.58 * u);
+        oPts.push({ x: px, y: py, w: w * 1.38 });
+        mPts.push({ x: px, y: py, w });
+        cPts.push({ x: px, y: py, w: w * 0.44 });
+      }
+      if (cols.deep) fillTaperedRibbon(ctx, oPts, cols.deep, alpha * 0.65);
+      fillTaperedRibbon(ctx, mPts, cols.mid, alpha * 0.94);
+      fillTaperedRibbon(ctx, cPts, cols.core, alpha * 0.94);
+    }
+
+    function buildFractalArc(x0, y0, x1, y1, disp, depth, rand) {
+      let pts = [{ x: x0, y: y0 }, { x: x1, y: y1 }];
+      let d = disp;
+      for (let lv = 0; lv < depth; lv++) {
+        const next = [pts[0]];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = pts[i], b = pts[i + 1];
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len, ny = dx / len;
+          const off = (rand() - 0.5) * 2 * d;
+          next.push({ x: (a.x + b.x) * 0.5 + nx * off, y: (a.y + b.y) * 0.5 + ny * off });
+          next.push(b);
+        }
+        pts = next;
+        d *= 0.53;
+      }
+      return pts;
+    }
+
+    // Offscreen cloud puff demo
+    const puffCv = document.createElement('canvas');
+    puffCv.width = 160; puffCv.height = 160;
+    const pctx = puffCv.getContext('2d');
+
+    function drawSinglePuff(mainCtx, cx, cy, r, erode, pal) {
+      const half = 80;
+      pctx.clearRect(0, 0, 160, 160);
+      function blob(ox, oy, rad) {
+        pctx.beginPath();
+        pctx.arc(ox, oy, rad * 0.86, 0, TAU);
+        pctx.arc(ox + rad * 0.36, oy - rad * 0.12, rad * 0.56, 0, TAU);
+        pctx.arc(ox - rad * 0.34, oy + rad * 0.10, rad * 0.50, 0, TAU);
+        pctx.fill();
+      }
+      pctx.save();
+      pctx.globalCompositeOperation = 'source-over';
+      pctx.fillStyle = pal.dark;
+      blob(half, half, r);
+      pctx.globalCompositeOperation = 'source-atop';
+      pctx.fillStyle = pal.mid;
+      blob(half - r * 0.14, half - r * 0.18, r * 0.84);
+      pctx.fillStyle = pal.rim;
+      blob(half + r * 0.42, half + r * 0.25, r * 0.72);
+      if (erode > 0.02) {
+        pctx.globalCompositeOperation = 'destination-out';
+        pctx.fillStyle = '#000';
+        pctx.beginPath();
+        pctx.arc(half + r * lerp(0.55, 0.18, erode), half + r * lerp(0.25, 0.08, erode), r * lerp(0.18, 1.12, erode), 0, TAU);
+        pctx.fill();
+      }
+      pctx.restore();
+      mainCtx.drawImage(puffCv, cx - half, cy - half);
+    }
+
+    // =========================================================================
+    // 18 ISOLATED VFX PARTS CATALOG
+    // =========================================================================
+    const PARTS = [
+      {
+        id: 'P01', cat: '바닥/링',
+        name: '바닥 마법진 (동심원 + 룬 문자)',
+        desc: '적/캐릭터 발밑에 깔리는 흰색 선 동심원과 회전 룬 문자 장판',
+        used: '화염/빙결/번개/마력 전 마법 공통',
+        draw(ctx, w, h, t) {
+          drawArcaneMagicCircle(ctx, { x: w * 0.5, y: h * 0.56, radius: 74, squash: 0.46, element: 'blackhole', grade: 4, open: 1, fade: 0.96, time: t, unit: 1 });
+        },
+      },
+      {
+        id: 'P02', cat: '바닥/링',
+        name: '바닥 충격파 링 (타원 선 테두리)',
+        desc: '착탄 시 바깥으로 퍼져 나가는 깔끔한 선형 타원 / 물결 링',
+        used: '운석 낙하, 태양 폭발, 마력 방벽, 은하 대심판 등',
+        draw(ctx, w, h, t) {
+          const cx = w * 0.5, cy = h * 0.56;
+          for (let k = 0; k < 2; k++) {
+            const u = (t * 0.65 + k * 0.5) % 1;
+            const r = lerp(18, 92, u);
+            const a = 1 - u;
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(1, 0.48);
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.beginPath();
+            for (let i = 0; i <= 48; i++) {
+              const ang = (i / 48) * TAU;
+              const wave = 1 + Math.sin(ang * 7 + t * 3) * 0.06;
+              const px = Math.cos(ang) * r * wave, py = Math.sin(ang) * r * wave;
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.globalAlpha = a * 0.65;
+            ctx.strokeStyle = k === 0 ? '#38c8ff' : '#ffb830';
+            ctx.lineWidth = 5;
+            ctx.stroke();
+            ctx.globalAlpha = a * 0.95;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+            ctx.restore();
+          }
+        },
+      },
+      {
+        id: 'P03', cat: '바닥/링',
+        name: '바닥 어두운 대조 원판 (그림자 장판)',
+        desc: '밝은 초원 위 가독성을 위해 이펙트 아래에 까는 어두운 타원 그림자',
+        used: '운석 분화구, 빙결 성역, 뇌신 천벌, 은하 대심판 등',
+        draw(ctx, w, h, t) {
+          const cx = w * 0.5, cy = h * 0.56;
+          const r = 84 + Math.sin(t * 2) * 5;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(1, 0.48);
+          const g = ctx.createRadialGradient(0, 0, r * 0.08, 0, 0, r);
+          g.addColorStop(0, 'rgba(18, 10, 44, 0.80)');
+          g.addColorStop(0.55, 'rgba(46, 22, 108, 0.36)');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+          ctx.restore();
+        },
+      },
+      {
+        id: 'P04', cat: '선/리본/빔',
+        name: '매끈한 곡선 리본 / 궤도 링 (외곽선+단색 띠)',
+        desc: '일러스트 벡터처럼 경계가 또렷하고 매끈하게 휘어진 띠 / 회전 링',
+        used: '태양 폭발 코로나 링, 마력 지뢰 링, 비전 구체 고리, 화염 아크',
+        draw(ctx, w, h, t) {
+          const cx = w * 0.5, cy = h * 0.52;
+          drawArcRibbon(ctx, cx, cy, 74, 42, -0.35 + t * 0.6, 0, PI * 1.65, 11, { deep: '#8e380c', mid: '#ffaa24', core: '#fffbe6' }, 0.96, 24);
+          drawArcRibbon(ctx, cx, cy, 86, 36, 0.48 - t * 0.5, 0.5, PI * 1.45, 8.5, { deep: '#163890', mid: '#38c8ff', core: '#ffffff' }, 0.92, 22);
+        },
+      },
+      {
+        id: 'P05', cat: '선/리본/빔',
+        name: '빔을 감싸는 타원 고리 + 3D 나선 꼬임 선',
+        desc: '레이저 줄기를 따라 미끄러지는 타원 링과 꽈배기처럼 감긴 2줄 나선 띠',
+        used: '아케인 빔 (에픽), 절대영도 빙하 (전설)',
+        draw(ctx, w, h, t) {
+          const x0 = 36, x1 = w - 36, cy = h * 0.52;
+          const dist = x1 - x0;
+          for (let hIdx = 0; hIdx < 2; hIdx++) {
+            const pts = [];
+            for (let j = 0; j <= 36; j++) {
+              const f = j / 36;
+              const ph = f * PI * 4.5 - t * 6 + hIdx * PI;
+              pts.push({ x: x0 + dist * f, y: cy + Math.cos(ph) * 28, w: 6.5 * Math.sin(clamp(f, 0.05, 0.95) * PI) });
+            }
+            fillTaperedRibbon(ctx, pts, hIdx === 0 ? '#5ad8ff' : '#b26eff', 0.92);
+          }
+          for (let r = 0; r < 4; r++) {
+            const rf = (t * 0.9 + r * 0.25) % 1;
+            const rx = x0 + dist * rf;
+            ctx.save();
+            ctx.globalAlpha = Math.sin(rf * PI) * 0.92;
+            ctx.strokeStyle = r % 2 === 0 ? '#72ecff' : '#d294ff';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(rx, cy, 9, 32, 0, 0, TAU);
+            ctx.stroke();
+            ctx.restore();
+          }
+        },
+      },
+      {
+        id: 'P06', cat: '선/리본/빔',
+        name: '꺾인 지그재그 번개 선 (프랙탈 직선)',
+        desc: '짧은 직선 조각들이 각지게 꺾이며 이어지는 전격 아크 선',
+        used: '정전기 스파크, 마력 지뢰, 연쇄 번개, 뇌신 천벌강림',
+        draw(ctx, w, h, t) {
+          const rand = mulberry32(100 + Math.floor(t * 10) * 17);
+          const pts = buildFractalArc(36, h * 0.52, w - 36, h * 0.52, 26, 4, rand);
+          ctx.save();
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+          ctx.strokeStyle = 'rgba(42,148,255,0.65)';
+          ctx.lineWidth = 10;
+          ctx.stroke();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.restore();
+        },
+      },
+      {
+        id: 'P07', cat: '선/리본/빔',
+        name: '3색 줄무늬 직선 빔 / 수직 빛기둥',
+        desc: '어두운 테두리 + 채도 중간색 + 흰 중앙선이 깔끔하게 겹쳐진 띠형 빔/기둥',
+        used: '아케인 빔, 은하 대심판 빛기둥, 영원한 동토 빛기둥',
+        draw(ctx, w, h, t) {
+          const x0 = 36, x1 = w - 36, cy = h * 0.52;
+          const pts = (ww) => {
+            const arr = [];
+            for (let j = 0; j <= 20; j++) {
+              const f = j / 20;
+              const boil = 1 + Math.sin(f * 14 - t * 14) * 0.08;
+              arr.push({ x: lerp(x0, x1, f), y: cy, w: ww * boil * lerp(0.55, 1.05, Math.sin(clamp(f * 0.9 + 0.05, 0.05, 0.95) * PI)) });
+            }
+            return arr;
+          };
+          fillTaperedRibbon(ctx, pts(36), '#261066', 0.78);
+          fillTaperedRibbon(ctx, pts(24), '#8b44ff', 0.94);
+          fillTaperedRibbon(ctx, pts(14), '#7eeeff', 0.95);
+          fillTaperedRibbon(ctx, pts(7), '#ffffff', 0.98);
+        },
+      },
+      {
+        id: 'P08', cat: '선/리본/빔',
+        name: '발사체 꼬리 줄무늬 띠 (테이퍼드 트레일)',
+        desc: '날아가는 탄환 뒤에 길게 늘어지는 매끈한 삼각 테이퍼 꼬리 띠',
+        used: '비전 구체, 화염 연발, 사역마 유도탄, 혜성 폭우',
+        draw(ctx, w, h, t) {
+          const cy = h * 0.52;
+          const headX = 72 + ((t * 140) % (w - 110));
+          const len = 125;
+          const o = [], iPts = [];
+          for (let s = 0; s <= 18; s++) {
+            const f = s / 18;
+            const px = headX - f * len;
+            const py = cy + Math.sin(f * 6 - t * 10) * 6 * f;
+            const tp = Math.pow(1 - f, 0.85);
+            o.push({ x: px, y: py, w: 18 * tp });
+            iPts.push({ x: px, y: py, w: 7 * tp });
+          }
+          fillTaperedRibbon(ctx, o, '#5e28cc', 0.72);
+          fillTaperedRibbon(ctx, iPts, '#8ef2ff', 0.94);
+        },
+      },
+      {
+        id: 'P09', cat: '구체/연기/입자',
+        name: '동글동글 원형 뭉게연기 (3원 블롭 + 초승달 소멸)',
+        desc: '원 3개를 겹쳐 만들고 동그란 구멍으로 파먹으며 사라지는 카툰 연기 구름',
+        used: '화염구, 운석 낙하, 화룡의 숨결, 마력 지뢰, 비전 구체',
+        draw(ctx, w, h, t) {
+          const u = (t * 0.55) % 1;
+          const pal = { dark: '#3d1e28', mid: '#8a3c36', rim: '#ff8a2a' };
+          drawSinglePuff(ctx, w * 0.36, h * 0.54, 34, clamp((u - 0.15) / 0.85, 0, 1), pal);
+          drawSinglePuff(ctx, w * 0.64, h * 0.48, 30, clamp(((u + 0.45) % 1 - 0.15) / 0.85, 0, 1), { dark: '#23164a', mid: '#5c3c9e', rim: '#c48eff' });
+        },
+      },
+      {
+        id: 'P10', cat: '구체/연기/입자',
+        name: '동그란 유리 방벽 돔 (비눗방울 원형)',
+        desc: '완벽한 원형 테두리와 상단 흰 곡선 광택이 들어간 보호막 구형 돔',
+        used: '마력 방벽 (레어), 빙결 성역진 (에픽)',
+        draw(ctx, w, h, t) {
+          const cx = w * 0.5, cy = h * 0.52, R = 52 + Math.sin(t * 3) * 2;
+          ctx.save();
+          const dg = ctx.createRadialGradient(cx - R * 0.22, cy - R * 0.28, R * 0.18, cx, cy, R);
+          dg.addColorStop(0, 'rgba(180,255,244,0.05)');
+          dg.addColorStop(0.58, 'rgba(66,226,198,0.16)');
+          dg.addColorStop(0.84, 'rgba(146,102,255,0.48)');
+          dg.addColorStop(0.95, 'rgba(176,255,242,0.88)');
+          dg.addColorStop(1, 'rgba(120,245,255,0)');
+          ctx.fillStyle = dg;
+          ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
+          ctx.strokeStyle = 'rgba(240,255,252,0.88)';
+          ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(cx, cy, R * 0.84, -PI * 0.84, -PI * 0.30); ctx.stroke();
+          ctx.restore();
+        },
+      },
+      {
+        id: 'P11', cat: '구체/연기/입자',
+        name: '검은 중심 구체 / 동그란 코어 구슬',
+        desc: '가운데가 까맣고 테두리가 빛나는 완벽한 원/타원형 에너지 구체',
+        used: '비전 구체, 은하 대심판 중심, 아케인 빔 발사구, 태양 폭발',
+        draw(ctx, w, h, t) {
+          const cx = w * 0.5, cy = h * 0.52, r = 28;
+          const g = ctx.createRadialGradient(cx - 5, cy - 5, 2, cx, cy, r);
+          g.addColorStop(0, '#09041c');
+          g.addColorStop(0.56, '#2d146a');
+          g.addColorStop(0.84, '#8b4aff');
+          g.addColorStop(0.96, '#8cf0ff');
+          g.addColorStop(1, 'rgba(130,235,255,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
+          ctx.strokeStyle = 'rgba(230,252,255,0.9)';
+          ctx.lineWidth = 3; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(cx, cy, r * 0.74, -PI * 0.82 + Math.sin(t) * 0.1, -PI * 0.24); ctx.stroke();
+        },
+      },
+      {
+        id: 'P12', cat: '구체/연기/입자',
+        name: '동그란 흰색/컬러 보케 광점 (원형 입자)',
+        desc: '주변에 흩날리는 둥근 빛방울 / 동그라미 파티클',
+        used: '전 속성 24종 스파크, 별가루, 치유 빛방울, 불씨',
+        draw(ctx, w, h, t) {
+          const rand = mulberry32(77);
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < 18; i++) {
+            const x = 40 + rand() * (w - 80) + Math.sin(t * 2 + i) * 8;
+            const y = 30 + rand() * (h - 60) + Math.cos(t * 2.4 + i) * 8;
+            const r = 4 + rand() * 8;
+            const g = ctx.createRadialGradient(x, y, 0.5, x, y, r * 2.2);
+            g.addColorStop(0, '#ffffff');
+            g.addColorStop(0.45, i % 3 === 0 ? '#66e8ff' : i % 3 === 1 ? '#ffd858' : '#c68aff');
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(x, y, r * 2.2, 0, TAU); ctx.fill();
+          }
+          ctx.restore();
+        },
+      },
+      {
+        id: 'P13', cat: '구체/연기/입자',
+        name: '사역마 정령 구슬 (동그란 몸체 + 눈)',
+        desc: '캐릭터 주변에 떠서 유도탄을 쏘는 동그란 보라빛 정령',
+        used: '사역마 군단 (전설)',
+        draw(ctx, w, h, t) {
+          const coords = [[w * 0.38, h * 0.44], [w * 0.56, h * 0.56], [w * 0.64, h * 0.36]];
+          coords.forEach(([x, y], idx) => {
+            const fy = y + Math.sin(t * 6 + idx * 2) * 5;
+            const r = 16;
+            const bg = ctx.createRadialGradient(x - 4, fy - 4, 2, x, fy, r * 1.1);
+            bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.36, '#d8f8ff');
+            bg.addColorStop(0.74, '#9a58ff'); bg.addColorStop(1, '#341878');
+            ctx.fillStyle = bg;
+            ctx.beginPath(); ctx.arc(x, fy, r, 0, TAU); ctx.fill();
+            ctx.fillStyle = '#241054';
+            ctx.beginPath();
+            ctx.ellipse(x + 2, fy - 1, 2.2, 3.2, 0, 0, TAU);
+            ctx.ellipse(x + 8, fy - 1, 2.2, 3.2, 0, 0, TAU);
+            ctx.fill();
+          });
+        },
+      },
+      {
+        id: 'P14', cat: '얼음/바위/천공',
+        name: '각진 다면체 얼음 수정 / 뾰족 기둥',
+        desc: '삼각/오각 다각형 면으로 이루어진 유리-얼음 조각 및 솟아오르는 빙정',
+        used: '빙결 파편, 서리 가시, 서리 폭풍, 절대영도 빙하, 영원한 동토',
+        draw(ctx, w, h, t) {
+          const cx = w * 0.5, baseY = h * 0.78;
+          const spires = [[-36, 56, -0.22], [0, 88, 0.04], [34, 62, 0.24]];
+          spires.forEach(([ox, sh, tilt]) => {
+            ctx.save();
+            ctx.translate(cx + ox, baseY);
+            ctx.rotate(tilt + Math.sin(t * 2 + ox) * 0.03);
+            const hw = sh * 0.22;
+            const gL = ctx.createLinearGradient(-hw, 0, 0, -sh);
+            gL.addColorStop(0, 'rgba(30,104,196,0.88)'); gL.addColorStop(1, 'rgba(218,248,255,0.96)');
+            ctx.fillStyle = gL;
+            ctx.beginPath(); ctx.moveTo(-hw, 0); ctx.lineTo(-hw * 0.65, -sh * 0.62); ctx.lineTo(0, -sh); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+            const gR = ctx.createLinearGradient(0, 0, hw, -sh);
+            gR.addColorStop(0, 'rgba(18,70,154,0.85)'); gR.addColorStop(1, 'rgba(128,224,255,0.92)');
+            ctx.fillStyle = gR;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -sh); ctx.lineTo(hw * 0.68, -sh * 0.58); ctx.lineTo(hw, 0); ctx.closePath(); ctx.fill();
+            ctx.restore();
+          });
+        },
+      },
+      {
+        id: 'P15', cat: '얼음/바위/천공',
+        name: '다각형 운석 / 용암 바위 덩어리',
+        desc: '각진 다각형 화산암 실루엣과 표면에 그어진 주황 용암 틈새',
+        used: '운석 낙하 (레어), 혜성 폭우 (에픽), 종말의 홍염성 (신화)',
+        draw(ctx, w, h, t) {
+          const cx = w * 0.5, cy = h * 0.52, r = 34;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(t * 0.7);
+          const pts = [];
+          for (let i = 0; i < 9; i++) {
+            const a = (i / 9) * TAU;
+            const rr = r * (0.82 + ((i * 37) % 10) * 0.03);
+            pts.push([Math.cos(a) * rr, Math.sin(a) * rr]);
+          }
+          ctx.fillStyle = '#3a1a18';
+          ctx.beginPath();
+          pts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#ff6e1c'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-18, -8); ctx.quadraticCurveTo(0, 6, 18, -6);
+          ctx.moveTo(-6, 18); ctx.quadraticCurveTo(4, 2, 10, -16);
+          ctx.stroke();
+          ctx.strokeStyle = '#fff2a6'; ctx.lineWidth = 1.4; ctx.stroke();
+          ctx.restore();
+        },
+      },
+      {
+        id: 'P16', cat: '얼음/바위/천공',
+        name: '상공 납작한 타원 포털 / 나선 은하 소용돌이',
+        desc: '하늘 위에 떠 있는 납작하게 찌그러진 나선형 원판 / 블랙홀 포털',
+        used: '은하 대심판 (신화), 종말의 홍염성 (신화)',
+        draw(ctx, w, h, t) {
+          const cx = w * 0.5, cy = h * 0.52, r = 74, sq = 0.44;
+          ctx.save();
+          ctx.translate(cx, cy); ctx.scale(1, sq);
+          const ng = ctx.createRadialGradient(0, 0, 8, 0, 0, r * 1.15);
+          ng.addColorStop(0, '#070318'); ng.addColorStop(0.45, 'rgba(92,46,214,0.72)'); ng.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = ng; ctx.beginPath(); ctx.arc(0, 0, r * 1.15, 0, TAU); ctx.fill();
+          ctx.restore();
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          for (let a = 0; a < 7; a++) {
+            const baseA = t * 1.6 + (a / 7) * TAU;
+            const pts = [];
+            for (let s = 0; s <= 22; s++) {
+              const f = s / 22;
+              const rad = lerp(r * 0.22, r * 1.12, f);
+              const ang = baseA + f * 2.6;
+              pts.push({ x: cx + Math.cos(ang) * rad, y: cy + Math.sin(ang) * rad * sq, w: 7 * Math.sin(f * PI) });
+            }
+            fillTaperedRibbon(ctx, pts, a % 2 === 0 ? '#76e8ff' : '#d294ff', 0.72);
+          }
+          ctx.restore();
+          ctx.save(); ctx.translate(cx, cy); ctx.scale(1, sq);
+          ctx.fillStyle = '#050214'; ctx.beginPath(); ctx.arc(0, 0, r * 0.25, 0, TAU); ctx.fill();
+          ctx.restore();
+        },
+      },
+      {
+        id: 'P17', cat: '얼음/바위/천공',
+        name: '초승달 / 활모양 충격파 아크',
+        desc: '앞쪽으로 둥글게 휘어 날아가는 초승달 형태의 매끈한 파동 아크',
+        used: '마력 방벽 충격파, 운석 전면 공기역학 활모양 충격파',
+        draw(ctx, w, h, t) {
+          const cx = w * 0.46 + Math.sin(t * 2.4) * 18, cy = h * 0.52;
+          drawArcRibbon(ctx, cx, cy, 42, 62, 0, -PI * 0.44, PI * 0.88, 13, { deep: '#0e4440', mid: '#2ce0a8', core: '#ffffff' }, 0.96, 20);
+          drawArcRibbon(ctx, cx - 14, cy, 34, 48, 0, -PI * 0.36, PI * 0.72, 6.5, { deep: '#24125a', mid: '#8e48ff', core: '#e8d4ff' }, 0.82, 16);
+        },
+      },
+      {
+        id: 'P18', cat: '얼음/바위/천공',
+        name: '깔때기형 원뿔 / 다중 나선 회오리 기둥',
+        desc: '아래는 좁고 위로 넓어지는 원뿔형 토네이도와 감겨 올라가는 띠들',
+        used: '마력 회오리 (고급), 화염구 Lv.15 토네이도, 종말의 홍염성 기둥',
+        draw(ctx, w, h, t) {
+          const cx = w * 0.5, gy = h * 0.84, ch = 104, bR = 22, tR = 54;
+          const fg = ctx.createLinearGradient(cx, gy, cx, gy - ch);
+          fg.addColorStop(0, 'rgba(26,210,166,0.68)'); fg.addColorStop(0.6, 'rgba(130,68,255,0.44)'); fg.addColorStop(1, 'rgba(130,68,255,0)');
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.moveTo(cx - bR, gy); ctx.lineTo(cx - tR, gy - ch); ctx.lineTo(cx + tR, gy - ch); ctx.lineTo(cx + bR, gy);
+          ctx.closePath(); ctx.fill();
+          for (let s = 0; s < 3; s++) {
+            const pts = [];
+            for (let j = 0; j <= 32; j++) {
+              const f = j / 32;
+              const ang = t * 5 + (s / 3) * TAU + f * PI * 3.4;
+              const rr = lerp(bR, tR, f);
+              pts.push({ x: cx + Math.cos(ang) * rr, y: gy - f * ch + Math.sin(ang) * rr * 0.3, w: 6.5 * Math.sin(clamp(f, 0.05, 0.95) * PI) });
+            }
+            fillTaperedRibbon(ctx, pts, s % 2 === 0 ? '#2ce0a8' : '#a864ff', 0.9);
+          }
+        },
+      },
+    ];
+
+    const CATS = ['전체', '바닥/링', '선/리본/빔', '구체/연기/입자', '얼음/바위/천공'];
+    let curCat = '전체';
+    let darkBg = false;
+    const picked = new Set();
+    const cardMap = new Map();
+
+    // Load meadow background
+    const meadowImg = new Image();
+    meadowImg.src = 'art-preview/bg-meadow.webp';
+
+    const catStrip = document.getElementById('cat-strip');
+    const grid = document.getElementById('parts-grid');
+    const pickCountEl = document.getElementById('pick-count');
+    const btnExport = document.getElementById('btn-export');
+    const btnClear = document.getElementById('btn-clear');
+    const modalBg = document.getElementById('modal-bg');
+    const exportText = document.getElementById('export-text');
+    const toast = document.getElementById('toast');
+
+    function renderCats() {
+      catStrip.innerHTML = '';
+      CATS.forEach((c) => {
+        const b = document.createElement('button');
+        const cnt = c === '전체' ? PARTS.length : PARTS.filter((p) => p.cat === c).length;
+        b.className = 'chip' + (curCat === c ? ' on' : '');
+        b.textContent = `${c} (${cnt})`;
+        b.onclick = () => { curCat = c; renderCats(); applyFilter(); };
+        catStrip.appendChild(b);
+      });
+    }
+
+    function applyFilter() {
+      PARTS.forEach((p) => {
+        const el = cardMap.get(p.id)?.card;
+        if (el) el.style.display = (curCat === '전체' || p.cat === curCat) ? 'flex' : 'none';
+      });
+    }
+
+    function updateSummary() {
+      pickCountEl.textContent = String(picked.size);
+      btnExport.disabled = picked.size === 0;
+    }
+
+    function buildGrid() {
+      grid.innerHTML = '';
+      PARTS.forEach((p) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="cv-box">
+            <canvas width="320" height="200"></canvas>
+            <span class="badge-num">${p.id}</span>
+            <span class="badge-cat">${p.cat}</span>
+            <span class="pick-pill">선택</span>
+          </div>
+          <div class="meta">
+            <div class="meta-title">${p.name}</div>
+            <div class="meta-desc">${p.desc}</div>
+            <div class="meta-used">사용처: ${p.used}</div>
+          </div>
+        `;
+        const pill = card.querySelector('.pick-pill');
+        const cv = card.querySelector('canvas');
+        const ctx = cv.getContext('2d');
+        card.onclick = () => {
+          if (picked.has(p.id)) {
+            picked.delete(p.id);
+            card.classList.remove('picked');
+            pill.textContent = '선택';
+          } else {
+            picked.add(p.id);
+            card.classList.add('picked');
+            pill.textContent = '도형같음 ✓';
+          }
+          updateSummary();
+        };
+        grid.appendChild(card);
+        cardMap.set(p.id, { card, cv, ctx, part: p });
+      });
+    }
+
+    document.getElementById('btn-bg-meadow').onclick = (e) => {
+      darkBg = false;
+      e.currentTarget.classList.add('active');
+      document.getElementById('btn-bg-dark').classList.remove('active');
+    };
+    document.getElementById('btn-bg-dark').onclick = (e) => {
+      darkBg = true;
+      e.currentTarget.classList.add('active');
+      document.getElementById('btn-bg-meadow').classList.remove('active');
+    };
+
+    btnClear.onclick = () => {
+      picked.clear();
+      cardMap.forEach(({ card }) => {
+        card.classList.remove('picked');
+        card.querySelector('.pick-pill').textContent = '선택';
+      });
+      updateSummary();
+    };
+
+    function formatExport() {
+      const list = PARTS.filter((p) => picked.has(p.id));
+      const lines = [`도형같아서 수정/제거하고 싶은 이펙트 파츠 (${list.length}개):`];
+      list.forEach((p) => {
+        lines.push(`- ${p.id} [${p.cat}] ${p.name} (${p.desc})`);
+      });
+      return lines.join('\n');
+    }
+
+    btnExport.onclick = () => {
+      exportText.value = formatExport();
+      modalBg.classList.add('open');
+    };
+    document.getElementById('btn-close-modal').onclick = () => modalBg.classList.remove('open');
+    modalBg.onclick = (e) => { if (e.target === modalBg) modalBg.classList.remove('open'); };
+
+    document.getElementById('btn-copy-now').onclick = async () => {
+      const txt = exportText.value;
+      let ok = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(txt);
+          ok = true;
+        }
+      } catch {}
+      if (!ok) {
+        exportText.select();
+        exportText.setSelectionRange(0, txt.length);
+        try { ok = document.execCommand('copy'); } catch {}
+      }
+      toast.textContent = ok ? '복사되었습니다! 채팅에 붙여넣어 주세요.' : '텍스트가 선택되었습니다. 길게 눌러 복사해 주세요.';
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    };
+
+    renderCats();
+    buildGrid();
+
+    let start = performance.now();
+    function tick(now) {
+      const t = (now - start) / 1000;
+      cardMap.forEach(({ card, cv, ctx, part }) => {
+        if (card.style.display === 'none') return;
+        const w = cv.width, h = cv.height;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        if (!darkBg && meadowImg.complete && meadowImg.naturalWidth > 0) {
+          ctx.drawImage(meadowImg, meadowImg.width * 0.25, meadowImg.height * 0.25, meadowImg.width * 0.5, meadowImg.height * 0.5, 0, 0, w, h);
+        } else {
+          const g = ctx.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, w * 0.65);
+          g.addColorStop(0, '#1e2845');
+          g.addColorStop(1, '#080d1a');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+        }
+        part.draw(ctx, w, h, t);
+      });
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

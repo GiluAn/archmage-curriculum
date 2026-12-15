@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3대 스타일 비교 (메이플 vs 원신 vs 롤) — 100% 실시간 GLSL GPU 셰이더</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f1626;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --maple: #ff8c42;
+      --genshin: #56e8dc;
+      --lol: #f4c852;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 50% 0%, #141e36 0%, var(--bg) 62%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+      min-height: 100vh;
+      padding-bottom: 36px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(7, 11, 20, 0.90);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+    }
+    .hdr-inner {
+      max-width: 1720px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.14s, border-color 0.14s, transform 0.08s;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.12); }
+    .btn:active { transform: scale(0.97); }
+    .btn.on { background: rgba(244, 200, 82, 0.22); border-color: var(--lol); color: #fff5c8; }
+    .btn-cast {
+      background: linear-gradient(135deg, #ff7e29, #e11d74);
+      border-color: rgba(255, 255, 255, 0.30);
+      color: #fff;
+    }
+    .mode-bar {
+      max-width: 1720px;
+      margin: 12px auto 0;
+      padding: 0 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .mode-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-right: 4px; }
+    .tabs {
+      max-width: 1720px;
+      margin: 10px auto 12px;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .tab {
+      background: rgba(15, 22, 38, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      cursor: pointer;
+      text-align: center;
+      color: var(--text);
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .tab:hover { background: rgba(28, 40, 68, 0.86); }
+    .tab.on {
+      background: linear-gradient(180deg, rgba(244, 200, 82, 0.20), rgba(15, 22, 38, 0.94));
+      border-color: var(--lol);
+      box-shadow: 0 0 18px rgba(244, 200, 82, 0.16);
+    }
+    .tab strong { display: block; font-size: 13px; }
+    .tab span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .compare-wrap {
+      max-width: 1720px;
+      margin: 0 auto;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .compare-wrap.solo {
+      grid-template-columns: minmax(0, 980px);
+      justify-content: center;
+    }
+    .pane {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .pane.hidden { display: none; }
+    .pane.maple { border-color: rgba(255, 140, 66, 0.56); box-shadow: 0 0 22px rgba(255, 140, 66, 0.10); }
+    .pane.genshin { border-color: rgba(86, 232, 220, 0.52); box-shadow: 0 0 22px rgba(86, 232, 220, 0.10); }
+    .pane.lol { border-color: rgba(244, 200, 82, 0.62); box-shadow: 0 0 24px rgba(244, 200, 82, 0.12); }
+
+    .pane-head {
+      padding: 10px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(7, 11, 20, 0.56);
+    }
+    .pane-title { font-size: 13px; font-weight: 800; }
+    .tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .tag-ms { background: rgba(255, 140, 66, 0.22); color: #ffd4b0; }
+    .tag-gi { background: rgba(86, 232, 220, 0.20); color: #b8fff8; }
+    .tag-lol { background: rgba(244, 200, 82, 0.22); color: #fff0a8; }
+
+    .cv-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0a101b;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+    .pane-foot {
+      padding: 9px 13px 11px;
+      font-size: 11.5px;
+      line-height: 1.48;
+      color: #cbd5e1;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      min-height: 54px;
+    }
+    .guide-box {
+      max-width: 1720px;
+      margin: 12px auto 0;
+      padding: 0 18px;
+    }
+    .guide-card {
+      background: rgba(15, 22, 38, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 15px;
+      font-size: 12px;
+      line-height: 1.58;
+      color: #cbd5e1;
+    }
+    .guide-card strong { color: var(--lol); }
+
+    @media (max-width: 1180px) {
+      .compare-wrap { grid-template-columns: 1fr; }
+      .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-inner">
+      <div>
+        <h1>메이플 vs 원신 vs 롤 — 실제 게임 VFX 분석 기반 다중 레이어 실시간 GLSL GPU 셰이더</h1>
+        <p class="sub">실제 오픈소스 게임 VFX(spell-vfx-pack, GODOT-VFX-LIBRARY, cel-lab)의 다중 이미터 구조를 분석해 흡입 차징, 공전 리본, 방사형 구름 퍼프, 속도 스트레치 스파크, 잔류 방전까지 6~8개 요소가 동시에 살아 움직이도록 구축했습니다.</p>
+      </div>
+      <div class="controls">
+        <button class="btn on" id="btn-bg">초원 배경</button>
+        <button class="btn" id="btn-spd">속도 1.0x</button>
+        <button class="btn" id="btn-pause">일시정지</button>
+        <button class="btn" id="btn-step">+1프레임</button>
+        <button class="btn btn-cast" id="btn-cast">3종 동시 재발사</button>
+        <a class="btn on" href="vfx-lab.html">VFX 실험실 (직접 설정)</a>
+        <a class="btn" href="vfx-codex.html">24종 스튜디오</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="mode-bar" id="mode-bar">
+    <span class="mode-label">보기 모드:</span>
+    <button class="btn on" data-view="all3">3종 동시 비교 (메이플 | 원신 | 롤)</button>
+    <button class="btn" data-view="maple">메이플 풍 크게 보기</button>
+    <button class="btn" data-view="genshin">원신 풍 크게 보기</button>
+    <button class="btn" data-view="lol">롤 풍 크게 보기</button>
+  </div>
+
+  <div class="tabs" id="spell-tabs">
+    <button class="tab on" data-spell="fireball"><strong>1. 화염구</strong><span>셀 폭발 vs 실크 화염 vs 브랜드 W</span></button>
+    <button class="tab" data-spell="frost_ring"><strong>2. 서리 폭풍</strong><span>사선 눈보라 vs 수채 빙결 vs 애니비아 R</span></button>
+    <button class="tab" data-spell="chain_bolt"><strong>3. 연쇄 번개</strong><span>만화 전격 vs 자색 뇌원소 vs 고압 코발트</span></button>
+    <button class="tab" data-spell="arcane_ray"><strong>4. 아케인 빔</strong><span>무지개 셀 빔 vs 수류 성운 vs 럭스 R</span></button>
+    <button class="tab" data-spell="star_judge"><strong>5. 은하 대심판</strong><span>파스텔 3유성 vs 몽환 성좌 vs 아우솔 R</span></button>
+  </div>
+
+  <div class="compare-wrap" id="compare-wrap">
+    <section class="pane maple" id="pane-maple">
+      <div class="pane-head">
+        <span class="pane-title">메이플스토리 풍 (12FPS 2D 셀 셰이딩 + 잉크 외곽선)</span>
+        <span class="tag tag-ms">MAPLE CEL GPU</span>
+      </div>
+      <div class="cv-wrap"><canvas id="cv-maple" width="720" height="405"></canvas></div>
+      <div class="pane-foot" id="foot-maple"></div>
+    </section>
+
+    <section class="pane genshin" id="pane-genshin">
+      <div class="pane-head">
+        <span class="pane-title">원신 풍 (60FPS 반투명 실크 리본 + 발광 파스텔 쥬얼)</span>
+        <span class="tag tag-gi">GENSHIN SILK GPU</span>
+      </div>
+      <div class="cv-wrap"><canvas id="cv-genshin" width="720" height="405"></canvas></div>
+      <div class="pane-foot" id="foot-genshin"></div>
+    </section>
+
+    <section class="pane lol" id="pane-lol">
+      <div class="pane-head">
+        <span class="pane-title">리그오브레전드 풍 (고대비 휴시프트 + 알파 침식)</span>
+        <span class="tag tag-lol">LOL RIOT GPU</span>
+      </div>
+      <div class="cv-wrap"><canvas id="cv-lol" width="720" height="405"></canvas></div>
+      <div class="pane-foot" id="foot-lol"></div>
+    </section>
+  </div>
+
+  <div class="guide-box">
+    <div class="guide-card" id="style-note"></div>
+  </div>
+
+  <script type="module">
+    import { waitForVfxTextures } from './vfx-spiral/vfx-nextgen-core-esm.js';
+    import { createThreeStyleEngine } from './vfx-styles/style-3-engine-esm.js';
+
+    const W = 720, H = 405;
+    const HERO = { x: 178, y: 244 };
+    const TARGET = { x: 486, y: 238 };
+    const MONSTERS = [
+      { idx: 0, row: 1, x: 452, y: 210, phase: 0.1 },
+      { idx: 1, row: 8, x: 522, y: 214, phase: 1.3 },
+      { idx: 2, row: 0, x: 486, y: 236, phase: 2.2 },
+      { idx: 3, row: 4, x: 446, y: 262, phase: 3.4 },
+      { idx: 4, row: 2, x: 526, y: 264, phase: 4.5 },
+    ];
+
+    const NOTES = {
+      fireball: {
+        maple: '12FPS 셀 셰이딩: 진홍 잉크 외곽선이 또렷한 통통 튀는 화염 혜성 -> 3단 셀 구름 폭발과 노란 반짝임(어두운 바닥 얼룩 없음)',
+        genshin: '60FPS 반투명 실크: S자 곡선으로 흐르는 코랄-피치 불사조 광류 -> 투명하게 비치는 로즈골드 화염 리본 소용돌이와 따뜻한 잔광',
+        lol: '라이엇 고대비: 직선 플라즈마 화염탄 -> 마젠타-적홍-황금 휴시프트로 치솟는 브랜드 W 화염 기둥과 가장자리 알파 침식',
+        tip: '<strong>3종 차별화 포인트 (화염구):</strong> 메이플은 <strong>계단식 셀 색면과 외곽선</strong>, 원신은 <strong>속이 비치는 부드러운 실크 리본</strong>, 롤은 <strong>짙은 명암 대비와 수직 화염 기둥 침식</strong>으로 실루엣부터 완전히 다릅니다.',
+      },
+      frost_ring: {
+        maple: '12FPS 셀 눈보라: 대각선으로 시원하게 휩쓸고 지나가는 하늘색-순백 셀 파도 돌풍과 밝은 빙결 반사광',
+        genshin: '60FPS 아쿠아 실크: 몬스터 주위를 우아하게 감싸 도는 반투명 민트-진주빛 서리 비단 광류와 은은한 잔디 반사',
+        lol: '프렐요드 토네이도: 깊은 사파이어-세룰리안 대비의 회오리 빙하 폭풍과 잔디에 자연스럽게 스며드는 찬 안개 기류(어두운 원판 제거)',
+        tip: '<strong>3종 차별화 포인트 (서리 폭풍):</strong> 바닥의 어두운 원판과 다각형 격자를 완전히 없앴고, 메이플은 <strong>사선 횡단 파도</strong>, 원신은 <strong>투명한 민트 비단 춤</strong>, 롤은 <strong>수직 빙하 회오리</strong>로 구분했습니다.',
+      },
+      chain_bolt: {
+        maple: '12FPS 카툰 전격: 굵은 파란 외곽선과 레몬빛 전기 반짝임이 톡톡 튀는 통쾌한 만화풍 체인 라이트닝',
+        genshin: '60FPS 뇌원소 광류: 부드럽게 흐르는 벚꽃 보라빛(Electro) 전류 실크와 은은한 자색 발광 초승달 충격',
+        lol: '14FPS 고압 코발트: 날카롭고 가느다란 고대비 코발트-청록 번개 필라멘트와 몬스터별 절도 있는 비대칭 전격 파동',
+        tip: '<strong>3종 차별화 포인트 (연쇄 번개):</strong> 메이플은 <strong>굵은 만화 전격 + 노란 팝</strong>, 원신은 <strong>부드러운 자색 발광 실크</strong>, 롤은 <strong>가늘고 날카로운 고전압 청록 필라멘트</strong>로 질감 차이를 극대화했습니다.',
+      },
+      arcane_ray: {
+        maple: '12FPS 셀 무지개 빔: 핑크-골드-하늘색 계단식 색띠가 선명하고 둥근 셀 에너지 고리가 앞으로 미끄러지는 루미너스 풍 광선',
+        genshin: '60FPS 수류-성운 격류: 아쿠아마린 물빛 광선 주위를 청록과 샴페인 골드 2가닥 실크 리본이 감아 도는 느비예트 풍 격류',
+        lol: '럭스 R 2박자 폭렬: 2줄 수렴 조준 예고선 -> 직선 프리즘 백열 코어 + 바깥쪽 마젠타 플라즈마 침식',
+        tip: '<strong>3종 차별화 포인트 (아케인 빔):</strong> 3종 모두 실시간 유체 GPU 셰이더지만 메이플은 <strong>계단식 팝 무지개</strong>, 원신은 <strong>이중 나선 수류 실크</strong>, 롤은 <strong>예고선 -> 직선 레이저</strong>로 차별화했습니다.',
+      },
+      star_judge: {
+        maple: '12FPS 파스텔 3유성: 분홍-하늘 셀 오로라에서 금빛/분홍/하늘 별똥별 3발이 대각선으로 떨어져 파스텔 오로라 기둥으로 터집니다',
+        genshin: '60FPS 몽환 성좌: 투명한 보랏빛 별안개 베일에서 샴페인 골드 천성이 우아하게 하강해 겹겹이 번지는 황금-자색 실크 성운 파동',
+        lol: '아우렐리온 솔 R: 깊은 남색 우주 균열에서 끓어오르는 태양 플라즈마 거성이 수직 강림 -> 잔디에 스며드는 별빛과 알파 침식 대형 충격파',
+        tip: '<strong>3종 차별화 포인트 (은하 대심판):</strong> 메이플은 <strong>밝은 3발 유성우 + 셀 오로라</strong>, 원신은 <strong>몽환적 반투명 천성 파동</strong>, 롤은 <strong>웅장한 태양 플라즈마 거성 강림</strong>으로 완전히 다른 궁극기 연출입니다.',
+      },
+    };
+
+    const images = {};
+    function loadImg(k, src) {
+      return new Promise((res) => {
+        const im = new Image();
+        im.onload = () => { images[k] = im; res(im); };
+        im.onerror = () => res(null);
+        im.src = src;
+      });
+    }
+
+    const SPRITES = {
+      bg:          './art-preview/bg-meadow.webp',
+      heroMain:    './art-preview/cute-hero-main.webp',
+      heroActions: './art-preview/cute-hero-actions.webp',
+      monsters:    './art-preview/cute-monsters.webp',
+    };
+
+    const panes = {
+      maple:   { cv: document.getElementById('cv-maple'),   ctx: document.getElementById('cv-maple').getContext('2d'),   eng: createThreeStyleEngine('maple'),   shake: 0, hit: 0, castT: 0, el: document.getElementById('pane-maple'),   foot: document.getElementById('foot-maple') },
+      genshin: { cv: document.getElementById('cv-genshin'), ctx: document.getElementById('cv-genshin').getContext('2d'), eng: createThreeStyleEngine('genshin'), shake: 0, hit: 0, castT: 0, el: document.getElementById('pane-genshin'), foot: document.getElementById('foot-genshin') },
+      lol:     { cv: document.getElementById('cv-lol'),     ctx: document.getElementById('cv-lol').getContext('2d'),     eng: createThreeStyleEngine('lol'),     shake: 0, hit: 0, castT: 0, el: document.getElementById('pane-lol'),     foot: document.getElementById('foot-lol') },
+    };
+
+    let activeSpell = 'fireball';
+    let activeView = 'all3';
+    let showBg = true;
+    let speed = 1.0;
+    let paused = false;
+    let autoTimer = 0;
+    let animClock = 0;
+
+    function updateTexts() {
+      const n = NOTES[activeSpell];
+      panes.maple.foot.textContent = n.maple;
+      panes.genshin.foot.textContent = n.genshin;
+      panes.lol.foot.textContent = n.lol;
+      document.getElementById('style-note').innerHTML = n.tip;
+    }
+
+    function applyView() {
+      const wrap = document.getElementById('compare-wrap');
+      const isSolo = activeView !== 'all3';
+      wrap.classList.toggle('solo', isSolo);
+      for (const key of ['maple', 'genshin', 'lol']) {
+        panes[key].el.classList.toggle('hidden', isSolo && activeView !== key);
+      }
+    }
+
+    function castAll() {
+      autoTimer = 0;
+      for (const key of ['maple', 'genshin', 'lol']) {
+        const p = panes[key];
+        p.eng.clear();
+        p.shake = 0;
+        p.hit = 0;
+        p.castT = 0.42;
+        p.eng.cast(activeSpell, HERO, TARGET, MONSTERS, 1.0, (b) => {
+          p.shake = Math.max(p.shake, b?.shake || 4.0);
+          p.hit = 0.16;
+        });
+      }
+    }
+
+    function drawStage(ctx, p) {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      ctx.filter = 'none';
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      if (p.shake > 0.2) {
+        ctx.translate((Math.random() - 0.5) * p.shake * 1.4, (Math.random() - 0.5) * p.shake * 1.0);
+      }
+      if (showBg && images.bg) {
+        ctx.drawImage(images.bg, 0, 0, W, H);
+      } else {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#0d1526');
+        g.addColorStop(1, '#121d33');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      p.eng.drawBack(ctx);
+
+      // Soft contact shadows under hero & monsters
+      ctx.fillStyle = 'rgba(12,18,30,0.32)';
+      ctx.beginPath();
+      ctx.ellipse(HERO.x, HERO.y + 8, 22, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      for (const m of MONSTERS) {
+        ctx.beginPath();
+        ctx.ellipse(m.x, m.y + 8, 20, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (images.heroActions && p.castT > 0) {
+        const cwA = images.heroActions.width / 12, chA = images.heroActions.height / 4;
+        const fr = Math.min(5, Math.floor((1 - p.castT / 0.42) * 6));
+        ctx.drawImage(images.heroActions, fr * cwA, 0, cwA, chA, HERO.x - 40, HERO.y - 64, 80, 80);
+      } else if (images.heroMain) {
+        const cwM = images.heroMain.width / 11, chM = images.heroMain.height / 9;
+        ctx.drawImage(images.heroMain, (Math.floor(animClock * 5) % 4) * cwM, 0, cwM, chM, HERO.x - 40, HERO.y - 64, 80, 80);
+      }
+      if (images.monsters) {
+        const fw = images.monsters.width / 4, fh = images.monsters.height / 16;
+        for (const m of [...MONSTERS].sort((a, b) => a.y - b.y)) {
+          const col = p.hit > 0 ? 2 : (Math.floor(animClock * 3.5 + m.phase) % 2);
+          ctx.save();
+          if (p.hit > 0) ctx.filter = 'brightness(1.55)';
+          ctx.drawImage(images.monsters, col * fw, m.row * fh, fw, fh, m.x - 30, m.y - 48, 60, 60);
+          ctx.restore();
+        }
+      }
+
+      p.eng.drawFront(ctx);
+      ctx.restore();
+    }
+
+    function stepFrame(dt) {
+      animClock += dt;
+      for (const key of ['maple', 'genshin', 'lol']) {
+        const p = panes[key];
+        p.eng.update(dt);
+        p.shake = Math.max(0, p.shake - dt * 18);
+        p.hit = Math.max(0, p.hit - dt);
+        p.castT = Math.max(0, p.castT - dt);
+        drawStage(p.ctx, p);
+      }
+    }
+
+    // Bind UI
+    document.querySelectorAll('#spell-tabs .tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#spell-tabs .tab').forEach((b) => b.classList.remove('on'));
+        btn.classList.add('on');
+        activeSpell = btn.dataset.spell;
+        updateTexts();
+        castAll();
+      });
+    });
+
+    document.querySelectorAll('#mode-bar .btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#mode-bar .btn').forEach((b) => b.classList.remove('on'));
+        btn.classList.add('on');
+        activeView = btn.dataset.view;
+        applyView();
+      });
+    });
+
+    document.getElementById('btn-bg').addEventListener('click', (e) => {
+      showBg = !showBg;
+      e.target.classList.toggle('on', showBg);
+      e.target.textContent = showBg ? '초원 배경' : '어두운 배경';
+    });
+
+    const SPEEDS = [1.0, 0.5, 0.25];
+    let spdIdx = 0;
+    document.getElementById('btn-spd').addEventListener('click', (e) => {
+      spdIdx = (spdIdx + 1) % SPEEDS.length;
+      speed = SPEEDS[spdIdx];
+      e.target.textContent = `속도 ${speed}x`;
+    });
+
+    document.getElementById('btn-pause').addEventListener('click', (e) => {
+      paused = !paused;
+      e.target.textContent = paused ? '재생' : '일시정지';
+      e.target.classList.toggle('on', paused);
+    });
+
+    document.getElementById('btn-step').addEventListener('click', () => {
+      paused = true;
+      document.getElementById('btn-pause').textContent = '재생';
+      document.getElementById('btn-pause').classList.add('on');
+      stepFrame(1 / 30);
+    });
+
+    document.getElementById('btn-cast').addEventListener('click', () => {
+      paused = false;
+      document.getElementById('btn-pause').textContent = '일시정지';
+      document.getElementById('btn-pause').classList.remove('on');
+      castAll();
+    });
+
+    Promise.all([
+      waitForVfxTextures(),
+      ...Object.entries(SPRITES).map(([k, s]) => loadImg(k, s)),
+    ]).then(() => {
+      updateTexts();
+      applyView();
+      castAll();
+
+      let last = performance.now();
+      function loop(now) {
+        const rawDt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        if (!paused) {
+          const dt = rawDt * speed;
+          autoTimer += dt;
+          if (autoTimer >= 2.35) castAll();
+          stepFrame(dt);
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>

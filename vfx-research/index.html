@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>마법 이펙트 제작 &amp; 업그레이드 연출 딥 리서치 아카이브 (137건)</title>
+  <style>
+    :root {
+      --bg: #0b0e17;
+      --bg-elev: #121827;
+      --bg-card: #161d2f;
+      --bg-card-hover: #1c253b;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.30);
+      --text: #eef2ff;
+      --text-dim: #9aa7c2;
+      --text-muted: #6f7c99;
+      --accent: #60a5fa;
+      --accent-2: #c084fc;
+      --making: #38bdf8;
+      --upgrade: #f59e0b;
+      --ok: #4ade80;
+      --radius: 14px;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(1000px 500px at 15% -10%, rgba(56, 189, 248, 0.12), transparent 60%),
+        radial-gradient(900px 520px at 85% -5%, rgba(192, 132, 252, 0.12), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.58;
+      overflow-x: hidden;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .wrap {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* Sticky Top Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 14, 23, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #38bdf8, #c084fc, #f59e0b);
+      box-shadow: 0 0 12px rgba(96, 165, 250, 0.8);
+      flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-dim);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+    .nav-links a:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.08);
+      text-decoration: none;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 30px 0 22px;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(96, 165, 250, 0.30);
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 3.6vw, 36px);
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+    }
+    .hero p {
+      margin: 0;
+      max-width: 780px;
+      color: var(--text-dim);
+      font-size: 15px;
+    }
+
+    /* Stat Strip */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .stat-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .stat-val {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-top: 2px;
+    }
+    .stat-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+    .c-making { color: var(--making); }
+    .c-upgrade { color: var(--upgrade); }
+    .c-accent { color: var(--accent-2); }
+    .c-ok { color: var(--ok); }
+
+    /* Section Heads */
+    section {
+      padding: 24px 0;
+    }
+    .sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .sec-head h2 {
+      margin: 0;
+      font-size: clamp(19px, 2.4vw, 24px);
+      letter-spacing: -0.02em;
+    }
+    .sec-head p {
+      margin: 4px 0 0;
+      color: var(--text-dim);
+      font-size: 13.5px;
+    }
+
+    /* Synthesis Grids */
+    .principles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .principle-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .p-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 24px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.30);
+    }
+    .principle-card h3 {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.35;
+    }
+    .principle-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-dim);
+      flex: 1;
+    }
+    .p-refs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+    .p-refs span {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+    }
+
+    /* Upgrade Matrix */
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .grade-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gcol, #60a5fa);
+      border-radius: var(--radius);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .grade-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .grade-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13px;
+      color: #0b0e17;
+      background: var(--gcol, #60a5fa);
+    }
+    .grade-hex {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .grade-ref {
+      font-size: 12px;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 8px;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+    }
+    .grade-ref strong { color: #fbbf24; font-weight: 700; }
+    .grade-rule {
+      font-size: 13px;
+      color: var(--text-dim);
+      margin: 0;
+    }
+
+    /* AGENTS.md Separation Box */
+    .sep-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .sep-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .sep-box h3 {
+      margin: 0 0 10px;
+      font-size: 14.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sep-box ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-dim);
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Explorer Controls */
+    .controls-panel {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .pillar-tabs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-dim);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .tab-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #0d1220;
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.18);
+    }
+
+    select.ctrl-select, button.ctrl-btn {
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #0d1220;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.ctrl-btn:hover { background: #1a2338; }
+
+    .cat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .cat-chip {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-dim);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .cat-chip:hover { color: var(--text); border-color: var(--border-strong); }
+    .cat-chip.active {
+      background: rgba(96, 165, 250, 0.20);
+      border-color: rgba(96, 165, 250, 0.65);
+      color: #e0f2fe;
+    }
+    .cat-chip.upgrade-chip.active {
+      background: rgba(245, 158, 11, 0.20);
+      border-color: rgba(245, 158, 11, 0.65);
+      color: #fef3c7;
+    }
+
+    .result-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-bottom: 12px;
+    }
+    .result-bar strong { color: var(--text); }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px;
+    }
+    .cards-grid.compact {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .item-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: border-color 0.14s ease, background 0.14s ease;
+      min-width: 0;
+    }
+    .item-card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+    }
+    .item-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-dim);
+    }
+    .badge-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(96, 165, 250, 0.30);
+    }
+    .badge-making {
+      color: #7dd3fc;
+      background: rgba(14, 165, 233, 0.14);
+      border-color: rgba(56, 189, 248, 0.32);
+    }
+    .badge-upgrade {
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.32);
+    }
+    .badge-ko {
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(74, 222, 128, 0.28);
+    }
+    .item-title {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.38;
+      word-break: keep-all;
+    }
+    .item-title a {
+      color: #f8fafc;
+    }
+    .item-title a:hover {
+      color: #93c5fd;
+    }
+    .item-url-line {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item-summary {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+    .item-fact {
+      font-size: 12px;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.10);
+      border-left: 3px solid #f59e0b;
+      padding: 6px 10px;
+      border-radius: 6px;
+    }
+    .item-apply {
+      font-size: 12.5px;
+      color: #dbeafe;
+      background: rgba(59, 130, 246, 0.10);
+      border-left: 3px solid #38bdf8;
+      padding: 7px 10px;
+      border-radius: 6px;
+    }
+    .item-apply strong {
+      color: #7dd3fc;
+      margin-right: 4px;
+    }
+    .item-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .tag-btn {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .tag-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+    .open-link {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(96, 165, 250, 0.15);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      color: #bae6fd;
+      white-space: nowrap;
+    }
+    .open-link:hover {
+      background: rgba(96, 165, 250, 0.28);
+      text-decoration: none;
+    }
+
+    /* Compact view tweaks */
+    .cards-grid.compact .item-card {
+      padding: 11px 14px;
+      gap: 5px;
+    }
+    .cards-grid.compact .item-fact,
+    .cards-grid.compact .item-apply,
+    .cards-grid.compact .tag-list {
+      display: none;
+    }
+
+    /* Directory Files */
+    .files-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .file-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .file-card:hover {
+      border-color: var(--accent);
+      text-decoration: none;
+    }
+    .file-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      color: #93c5fd;
+      word-break: break-all;
+    }
+    .file-desc {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 16px;
+      background: var(--bg-elev);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--text-dim);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 0 36px;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    @media (max-width: 960px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .principles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .matrix-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cards-grid { grid-template-columns: 1fr; }
+      .files-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .wrap { padding: 0 14px; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .principles-grid { grid-template-columns: 1fr; }
+      .matrix-grid { grid-template-columns: 1fr; }
+      .sep-grid { grid-template-columns: 1fr; }
+      .stat-val { font-size: 22px; }
+      .topbar-inner { gap: 8px; }
+      .nav-links a { font-size: 12px; padding: 5px 9px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>마법 VFX 리서치 아카이브</span>
+      </div>
+      <nav class="nav-links" aria-label="섹션 바로가기">
+        <a href="#synthesis">제작 6원칙</a>
+        <a href="#upgrade-matrix">C-EX 업그레이드 매트릭스</a>
+        <a href="#explorer">전체 자료 탐색 (<span id="navCount">137</span>)</a>
+        <a href="#directory">저장 디렉토리</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-eyebrow">daemaebeopsa-lite / VFX Deep Research Archive</div>
+      <h1>마법 이펙트 제작 기법 &amp; 업그레이드 연출 딥 리서치</h1>
+      <p>
+        2D 핸드드로운, 클립스튜디오 속성별 드로잉, 픽셀아트, 실시간 셰이더, GDC/NDC 강연, MIT/CC0 오픈소스부터
+        키우기류 방치형 RPG, 로그라이크, MMORPG/ARPG/MOBA의 마법 진화 연출까지 검증된 원천 자료를 한곳에 정리했습니다.
+      </p>
+
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+          <div class="stat-label">총 검증 원천 자료</div>
+          <div class="stat-val c-ok" id="statTotal">-</div>
+          <div class="stat-sub">중복 0건 / 원문 URL 검증 완료</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">마법 이펙트 제작 기법</div>
+          <div class="stat-val c-making" id="statMaking">-</div>
+          <div class="stat-sub">드로잉 / 픽셀 / 셰이더 / 오픈소스</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">마법 업그레이드 / 진화 사례</div>
+          <div class="stat-val c-upgrade" id="statUpgrade">-</div>
+          <div class="stat-sub">키우기류 / 로그라이크 / MMO / ARPG</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">카테고리 분류</div>
+          <div class="stat-val c-accent" id="statCats">8개</div>
+          <div class="stat-sub">JSON 원천 디렉토리 분리 저장</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="synthesis">
+      <div class="sec-head">
+        <div>
+          <h2>1. 고퀄리티 마법 이펙트 제작 6대 공식 (리서치 종합)</h2>
+          <p>Riot, Blizzard(GDC), Saint11, DucVuFX, CLIP STUDIO TIPS, Sprite Fusion, pixelfx 자료에서 공통 도출된 핵심 원리</p>
+        </div>
+      </div>
+      <div class="principles-grid" id="principlesGrid"></div>
+    </section>
+
+    <section id="upgrade-matrix">
+      <div class="sec-head">
+        <div>
+          <h2>2. 마법 업그레이드 6단계 (C -&gt; EX) 표현 매트릭스</h2>
+          <p>키우기류(소울 스트라이크/버섯커/슬레이어), 로그라이크(뱀서/하데스/매직서바이벌), MMO/ARPG(메이플6차/로아/FF/원신/PoE) 사례 기반</p>
+        </div>
+      </div>
+      <div class="matrix-grid" id="matrixGrid"></div>
+
+      <div class="sep-grid">
+        <div class="sep-box">
+          <h3><span class="badge badge-upgrade">원작 확인</span> 외부 게임 / 공식 문서에서 확인한 사실</h3>
+          <ul id="verifiedFactsList"></ul>
+        </div>
+        <div class="sep-box">
+          <h3><span class="badge badge-making">우리 게임 기준</span> daemaebeopsa-lite 자체 정의 수치 및 연출 규칙</h3>
+          <ul id="customTuningList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="explorer">
+      <div class="sec-head">
+        <div>
+          <h2>3. 전체 리서치 원천 자료 탐색기</h2>
+          <p>대분류, 8개 카테고리, 언어, 태그, 키워드 검색으로 원하는 자료와 우리 게임 적용 포인트를 즉시 찾을 수 있습니다.</p>
+        </div>
+      </div>
+
+      <div class="controls-panel">
+        <div class="controls-row">
+          <div class="pillar-tabs" role="tablist" aria-label="대분류 필터">
+            <button class="tab-btn active" data-pillar="all" type="button">전체 (<span id="cntAll">0</span>)</button>
+            <button class="tab-btn" data-pillar="making" type="button">이펙트 제작법 (<span id="cntMaking">0</span>)</button>
+            <button class="tab-btn" data-pillar="upgrade" type="button">업그레이드 표현 (<span id="cntUpgrade">0</span>)</button>
+          </div>
+
+          <div class="search-box">
+            <input id="searchInput" type="search" placeholder="키워드 검색 (예: 파이어볼, 번개, 마법진, 메이플, 소울 스트라이크, CC0, 디졸브...)" />
+          </div>
+
+          <select id="langSelect" class="ctrl-select" aria-label="언어 필터">
+            <option value="all">언어: 전체</option>
+            <option value="KO">한국어 (KO)</option>
+            <option value="EN">영어 (EN)</option>
+          </select>
+
+          <button id="viewToggle" class="ctrl-btn" type="button">뷰: 카드형</button>
+          <button id="resetBtn" class="ctrl-btn" type="button">초기화</button>
+        </div>
+
+        <div class="cat-chips" id="catChips"></div>
+      </div>
+
+      <div class="result-bar">
+        <div>표시 중: <strong id="shownCount">0</strong> / <span id="totalCount">0</span>건</div>
+        <div id="activeFilterSummary">필터: 전체</div>
+      </div>
+
+      <div class="cards-grid" id="cardsGrid"></div>
+    </section>
+
+    <section id="directory">
+      <div class="sec-head">
+        <div>
+          <h2>4. 디렉토리 저장 파일 목록 (public/vfx-research/)</h2>
+          <p>모든 자료는 카테고리별 JSON 파일과 통합 catalog.json으로 저장되어 추후 스크립트나 기획 도구에서 바로 재사용할 수 있습니다.</p>
+        </div>
+      </div>
+      <div class="files-grid" id="filesGrid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      daemaebeopsa-lite VFX Research Archive / 저장 경로: <code>public/vfx-research/</code> / 마지막 업데이트: <span id="genDate">-</span>
+    </div>
+  </footer>
+
+  <script src="./catalog-data.js"></script>
+  <script>
+    (function () {
+      const state = {
+        pillar: "all",
+        category: "all",
+        lang: "all",
+        query: "",
+        compact: false,
+      };
+
+      const el = (id) => document.getElementById(id);
+      const esc = (s) => String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+      function hostOf(url) {
+        try {
+          return new URL(url).hostname.replace(/^www\./, "");
+        } catch (e) {
+          return url;
+        }
+      }
+
+      async function loadData() {
+        if (window.VFX_RESEARCH_CATALOG) return window.VFX_RESEARCH_CATALOG;
+        const res = await fetch("./catalog.json");
+        return await res.json();
+      }
+
+      function renderStatic(data) {
+        const meta = data.meta;
+        const syn = data.synthesis;
+
+        el("navCount").textContent = meta.total_count;
+        el("statTotal").textContent = meta.total_count + "건";
+        el("statMaking").textContent = meta.making_count + "건";
+        el("statUpgrade").textContent = meta.upgrade_count + "건";
+        el("statCats").textContent = data.categories.length + "개";
+        el("cntAll").textContent = meta.total_count;
+        el("cntMaking").textContent = meta.making_count;
+        el("cntUpgrade").textContent = meta.upgrade_count;
+        el("totalCount").textContent = meta.total_count;
+        el("genDate").textContent = meta.generated_at;
+
+        // 6 Principles
+        el("principlesGrid").innerHTML = syn.six_principles.map((p) => `
+          <article class="principle-card">
+            <span class="p-num">${esc(p.num)}</span>
+            <h3>${esc(p.title)}</h3>
+            <p>${esc(p.detail)}</p>
+            <div class="p-refs">${p.sources.map((s) => `<span>${esc(s)}</span>`).join("")}</div>
+          </article>
+        `).join("");
+
+        // C-EX Upgrade Matrix
+        el("matrixGrid").innerHTML = syn.upgrade_matrix.map((g) => `
+          <article class="grade-card" style="--gcol:${esc(g.color)}">
+            <div class="grade-top">
+              <span class="grade-badge">${esc(g.grade)} / ${esc(g.rank)}</span>
+              <span class="grade-hex">${esc(g.color)}</span>
+            </div>
+            <div class="grade-ref"><strong>실제 게임 참고:</strong> ${esc(g.real_refs)}</div>
+            <p class="grade-rule">${esc(g.our_rule)}</p>
+          </article>
+        `).join("");
+
+        // AGENTS.md separation
+        el("verifiedFactsList").innerHTML = syn.agents_md_separation.verified_external_facts
+          .map((t) => `<li>${esc(t)}</li>`).join("");
+        el("customTuningList").innerHTML = syn.agents_md_separation.our_game_custom_tuning
+          .map((t) => `<li>${esc(t)}</li>`).join("");
+
+        // Category chips
+        const chipsHtml = [
+          `<button class="cat-chip active" data-cat="all" type="button">모든 카테고리 (${meta.total_count})</button>`
+        ].concat(data.categories.map((c) => {
+          const cnt = meta.category_counts[c.id] || 0;
+          const cls = c.pillar === "upgrade" ? "cat-chip upgrade-chip" : "cat-chip";
+          return `<button class="${cls}" data-cat="${esc(c.id)}" type="button">${esc(c.short)} (${cnt})</button>`;
+        }));
+        el("catChips").innerHTML = chipsHtml.join("");
+
+        // Directory files list
+        const files = [
+          { path: "./catalog.json", desc: `전체 ${meta.total_count}건 통합 JSON 마스터 카탈로그` },
+          { path: "./README.md", desc: "디렉토리 구성 요약 및 원작/자체 수치 구분 문서" },
+        ].concat(data.categories.map((c) => ({
+          path: `./sources/${c.id}.json`,
+          desc: `${c.name} (${meta.category_counts[c.id] || 0}건)`,
+        })));
+
+        el("filesGrid").innerHTML = files.map((f) => `
+          <a class="file-card" href="${esc(f.path)}" target="_blank" rel="noopener noreferrer">
+            <div>
+              <div class="file-path">${esc(f.path)}</div>
+              <div class="file-desc">${esc(f.desc)}</div>
+            </div>
+            <span class="badge">열기</span>
+          </a>
+        `).join("");
+      }
+
+      function renderList(data) {
+        const catMap = Object.fromEntries(data.categories.map((c) => [c.id, c]));
+        const q = state.query.trim().toLowerCase();
+
+        const filtered = data.items.filter((item) => {
+          if (state.pillar !== "all" && item.pillar !== state.pillar) return false;
+          if (state.category !== "all" && item.category !== state.category) return false;
+          if (state.lang !== "all" && item.lang !== state.lang) return false;
+          if (q) {
+            const hay = [
+              item.id, item.title, item.url, item.source_name, item.format,
+              item.summary_ko, item.game_apply_ko, item.verified_fact || "",
+              (item.tags || []).join(" "),
+              (catMap[item.category] || {}).name || "",
+            ].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        el("shownCount").textContent = filtered.length;
+        const parts = [];
+        if (state.pillar === "making") parts.push("이펙트 제작법");
+        else if (state.pillar === "upgrade") parts.push("업그레이드 표현");
+        if (state.category !== "all") parts.push((catMap[state.category] || {}).short || state.category);
+        if (state.lang !== "all") parts.push("언어:" + state.lang);
+        if (q) parts.push('검색:"' + state.query.trim() + '"');
+        el("activeFilterSummary").textContent = "필터: " + (parts.length ? parts.join(" / ") : "전체");
+
+        const grid = el("cardsGrid");
+        grid.classList.toggle("compact", state.compact);
+
+        if (!filtered.length) {
+          grid.innerHTML = `
+            <div class="empty-state">
+              조건에 맞는 자료가 없습니다. 검색어를 줄이거나 초기화 버튼을 눌러 전체 ${data.meta.total_count}건을 확인하세요.
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = filtered.map((it) => {
+          const cat = catMap[it.category] || { short: it.category };
+          const pBadge = it.pillar === "upgrade"
+            ? `<span class="badge badge-upgrade">업그레이드</span>`
+            : `<span class="badge badge-making">제작 기법</span>`;
+          const lBadge = it.lang === "KO"
+            ? `<span class="badge badge-ko">KO</span>`
+            : `<span class="badge">EN</span>`;
+          const factHtml = it.verified_fact
+            ? `<div class="item-fact">${esc(it.verified_fact)}</div>`
+            : "";
+
+          return `
+            <article class="item-card">
+              <div class="item-meta">
+                <span class="badge badge-id">${esc(it.id)}</span>
+                ${pBadge}
+                <span class="badge">${esc(cat.short)}</span>
+                <span class="badge">${esc(it.format)}</span>
+                ${lBadge}
+              </div>
+              <h3 class="item-title">
+                <a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a>
+              </h3>
+              <div class="item-url-line">${esc(it.source_name)} | ${esc(hostOf(it.url))}</div>
+              <p class="item-summary">${esc(it.summary_ko)}</p>
+              ${factHtml}
+              <div class="item-apply"><strong>우리 게임 적용:</strong>${esc(it.game_apply_ko)}</div>
+              <div class="item-foot">
+                <div class="tag-list">
+                  ${(it.tags || []).map((t) => `<button class="tag-btn" data-tag="${esc(t)}" type="button">#${esc(t)}</button>`).join("")}
+                </div>
+                <a class="open-link" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">원문 보기 -&gt;</a>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      loadData().then((data) => {
+        renderStatic(data);
+        renderList(data);
+
+        // Pillar buttons
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            state.pillar = btn.dataset.pillar;
+            // Reset category if incompatible with selected pillar
+            if (state.category !== "all" && state.pillar !== "all") {
+              const cat = data.categories.find((c) => c.id === state.category);
+              if (cat && cat.pillar !== state.pillar) {
+                state.category = "all";
+                document.querySelectorAll(".cat-chip").forEach((c) => c.classList.toggle("active", c.dataset.cat === "all"));
+              }
+            }
+            renderList(data);
+          });
+        });
+
+        // Category chips
+        el("catChips").addEventListener("click", (e) => {
+          const btn = e.target.closest(".cat-chip");
+          if (!btn) return;
+          state.category = btn.dataset.cat;
+          document.querySelectorAll(".cat-chip").forEach((c) => c.classList.toggle("active", c === btn));
+          if (state.category !== "all") {
+            const cat = data.categories.find((c) => c.id === state.category);
+            if (cat && state.pillar !== "all" && state.pillar !== cat.pillar) {
+              state.pillar = "all";
+              document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.pillar === "all"));
+            }
+          }
+          renderList(data);
+        });
+
+        // Search
+        el("searchInput").addEventListener("input", (e) => {
+          state.query = e.target.value;
+          renderList(data);
+        });
+
+        // Language
+        el("langSelect").addEventListener("change", (e) => {
+          state.lang = e.target.value;
+          renderList(data);
+        });
+
+        // View toggle
+        el("viewToggle").addEventListener("click", () => {
+          state.compact = !state.compact;
+          el("viewToggle").textContent = state.compact ? "뷰: 컴팩트형" : "뷰: 카드형";
+          renderList(data);
+        });
+
+        // Tag click -> search
+        el("cardsGrid").addEventListener("click", (e) => {
+          const btn = e.target.closest(".tag-btn");
+          if (!btn) return;
+          state.query = btn.dataset.tag;
+          el("searchInput").value = state.query;
+          renderList(data);
+          el("explorer").scrollIntoView({ behavior: "smooth" });
+        });
+
+        // Reset
+        el("resetBtn").addEventListener("click", () => {
+          state.pillar = "all";
+          state.category = "all";
+          state.lang = "all";
+          state.query = "";
+          el("searchInput").value = "";
+          el("langSelect").value = "all";
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.pillar === "all"));
+          document.querySelectorAll(".cat-chip").forEach((c) => c.classList.toggle("active", c.dataset.cat === "all"));
+          renderList(data);
+        });
+      }).catch((err) => {
+        el("cardsGrid").innerHTML = `<div class="empty-state">데이터 로드 오류: ${esc(err.message || err)}</div>`;
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>대마법사 키우기 카툰 SD 비교실 및 갈아입기 스튜디오</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #182338;
+      --border: #2c3e5e;
+      --text: #eef4fa;
+      --muted: #9eb3cc;
+      --accent: #f3c962;
+      --active: #5b479e;
+      --tile: #79ab70;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.6 system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    main { max-width: 1180px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    h2 { margin: 28px 0 10px; font-size: 18px; color: var(--accent); }
+    h3 { margin: 14px 0 8px; font-size: 14px; color: #dbe8f6; display: flex; align-items: center; justify-content: space-between; }
+    h3 span { font-size: 12px; color: var(--accent); font-weight: 600; }
+    p { margin: 0 0 12px; color: var(--muted); }
+    .note {
+      background: #14263b;
+      border: 1px solid #2b4a6e;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      color: #d6e6f7;
+      font-size: 14px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    button, .link-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 13px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+    }
+    button.active {
+      background: var(--active);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    button.mini-btn {
+      min-height: 36px;
+      padding: 6px 11px;
+      font-size: 13px;
+    }
+    .link-btn {
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .stage-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 410px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .stage-wrap { grid-template-columns: 1fr; }
+    }
+    .phone-frame {
+      background: #080d18;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 10px;
+      width: 100%;
+      max-width: 410px;
+      margin: 0 auto;
+    }
+    iframe {
+      width: 100%;
+      height: 760px;
+      border: 0;
+      border-radius: 12px;
+      background: #0b1020;
+      display: block;
+    }
+    @media (max-width: 480px) {
+      body { padding: 10px; }
+      iframe { height: 680px; }
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      min-width: 0;
+    }
+    .panel ul { margin: 8px 0 0; padding-left: 20px; color: #dbe8f6; font-size: 13.5px; }
+    .panel li { margin-bottom: 6px; }
+    .studio-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .studio-head h2 { margin: 0; font-size: 17px; }
+    .combo-pill {
+      background: #101b30;
+      border: 1px solid #2b4368;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      color: #f6e7ba;
+      margin-bottom: 10px;
+      overflow-wrap: anywhere;
+    }
+    .part-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .part-btn {
+      flex-direction: column;
+      gap: 4px;
+      padding: 5px 3px 6px;
+      min-height: 0;
+      border-radius: 9px;
+      background: #131e32;
+      border: 1.5px solid #2a3d5d;
+      color: #d6e4f5;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.2;
+      min-width: 0;
+    }
+    .part-btn.active {
+      background: #33275d;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+      color: #fff6d6;
+    }
+    .part-icon {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 58px;
+      border-radius: 7px;
+      background-color: var(--tile);
+      background-repeat: no-repeat;
+      background-size: 1000% 100%;
+      display: block;
+    }
+    .part-icon.weapon-tile {
+      background-color: #21324d;
+    }
+    .part-label {
+      display: block;
+      width: 100%;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tier-box {
+      background: #10192d;
+      border: 1px solid #354c73;
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 14px;
+    }
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .tier-btn {
+      min-height: 44px;
+      padding: 5px 2px;
+      font-size: 11.5px;
+      line-height: 1.25;
+      flex-direction: column;
+      border-radius: 8px;
+      background: #17233b;
+      border: 1.5px solid #2e4266;
+      color: #d7e5f7;
+    }
+    .tier-btn[data-grade="0"].active { background: #264a22; border-color: #8fd16a; color: #eaffdf; }
+    .tier-btn[data-grade="1"].active { background: #164066; border-color: #4fb4ff; color: #e4f5ff; }
+    .tier-btn[data-grade="2"].active { background: #462666; border-color: #c98bff; color: #f6eaff; }
+    .tier-btn[data-grade="3"].active { background: #663c14; border-color: #ffad42; color: #fff3da; }
+    .tier-btn[data-grade="4"].active { background: #6e1830; border-color: #ff5c7a; color: #ffe8ee; }
+    .tier-btn[data-grade="5"].active { background: #5a4312; border-color: #ffe97a; color: #fffce0; box-shadow: 0 0 0 1px #ffe97a; }
+    .tier-desc {
+      margin-top: 7px;
+      font-size: 12.5px;
+      color: #f6ddb0;
+      overflow-wrap: anywhere;
+    }
+    .divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 16px 0 12px;
+    }
+    .sheet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    figure {
+      margin: 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .checker {
+      background: #67915b;
+      border-radius: 8px;
+      padding: 10px;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+    }
+    .checker.dark { background: #141c2e; }
+    figure img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      image-rendering: pixelated;
+    }
+    figure img.smooth { image-rendering: auto; border-radius: 6px; }
+    figcaption {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>대마법사 키우기 카툰 SD 비교실 및 갈아입기 스튜디오</h1>
+    <p>Cute Adventurers 동일 화풍으로 제작한 얼굴 10종, 마법사 옷(모자) 10종, 지팡이 무기 10종을 전투 도중 실시간으로 갈아끼워 볼 수 있습니다. 기존 131개 원본 에셋과 실제 저장은 그대로 보존돼 있습니다.</p>
+    <div class="note">
+      저장 없는 체험 모드(sample=spells)로 실행되므로 실제 계정 진행이 바뀌지 않습니다. 아래 파츠 버튼을 누르면 전투를 끊지 않고 주인공 외형이 즉시 바뀝니다.
+    </div>
+
+    <div class="controls" id="modeControls" aria-label="에셋 세트 선택">
+      <button type="button" data-art="cute" class="active">1번 시트 카툰 SD (갈아입기 지원)</button>
+      <button type="button" data-art="fresh">귀염 2등신 픽셀 SD</button>
+      <button type="button" data-art="2a">이전 변형안 2-A</button>
+      <button type="button" data-art="orig">원본 (기존 배틀메이지)</button>
+      <a class="link-btn" href="./vfx-test.html">파이어볼 4스타일 에셋 테스트 랩 -></a>
+      <a class="link-btn" href="./design-spec-v3.html">📐 v3 통합 UI/UX 디자인 보드 →</a>
+      <a class="link-btn" href="./archmage-prototype.html">▶ 9서클 아카데미 신작 프로토타입 플레이 →</a>
+      <a class="link-btn" href="./magic-curriculum.html">✦ 1~9서클 커리큘럼 · C~EX 진화 스튜디오 →</a>
+    </div>
+
+    <div class="controls" id="regionControls" aria-label="전투 지역 선택">
+      <button type="button" data-region="1" class="active">1지역 고요한 숲</button>
+      <button type="button" data-region="2">2지역 어두운 숲</button>
+      <button type="button" data-region="3">3지역 황금 사막</button>
+      <button type="button" data-region="4">4지역 가을 숲</button>
+    </div>
+
+    <div class="controls" id="spellControls" aria-label="마법 시전 프리셋">
+      <button type="button" data-spells="fireball,timewarp,haste" class="active">파이어볼 집중 (메이플풍 Lv.1~Lv.5)</button>
+      <button type="button" data-spells="fireball,frost,lightning,timewarp,haste">3원소 합동 (화염/빙결/번개)</button>
+      <button type="button" data-spells="frost,timewarp,haste">서리고리 집중</button>
+      <button type="button" data-spells="lightning,timewarp,haste">연쇄번개 집중</button>
+      <button type="button" data-spells="orb,frost,lightning,fireball,dragon,absolute_zero">6칸 종합 사냥</button>
+    </div>
+
+    <div class="stage-wrap">
+      <div class="phone-frame">
+        <iframe id="liveFrame" title="실제 자동 사냥 비교 화면"></iframe>
+      </div>
+      <div class="panel">
+        <div class="tier-box">
+          <div class="studio-head" style="margin-bottom:0">
+            <h2 id="vfxBoxTitle">파이어볼 메이플풍 셀 애니 (일반 마법 Lv.1 ~ Lv.5)</h2>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span id="fbGradeBadge" style="font-size:12px;color:#ffe97a;font-weight:700">★5 솔라 인페르노</span>
+              <button type="button" id="btnFbFire" class="mini-btn" style="border-color:#ff8438;color:#ffe2a8">즉시 발사</button>
+            </div>
+          </div>
+          <div class="controls" id="vfxSpellTabs" style="margin:8px 0 0;gap:6px" aria-label="마법 속성 탭">
+            <button type="button" class="mini-btn active" data-vfx-spell="fireball" style="flex:1">파이어볼 (메이플풍 Lv.1~5)</button>
+            <button type="button" class="mini-btn" data-vfx-spell="frost" style="flex:1">서리고리 (빙결)</button>
+            <button type="button" class="mini-btn" data-vfx-spell="lightning" style="flex:1">연쇄번개 (번개)</button>
+          </div>
+          <div class="tier-grid" id="fbGradeControls" aria-label="마법 진화 단계 선택">
+            <button type="button" class="tier-btn" data-grade="0"><strong>Lv.1 ★1</strong><span>파이어볼</span></button>
+            <button type="button" class="tier-btn" data-grade="1"><strong>Lv.2 ★2</strong><span>더블 파이어</span></button>
+            <button type="button" class="tier-btn" data-grade="2"><strong>Lv.3 ★3</strong><span>익스플로전</span></button>
+            <button type="button" class="tier-btn" data-grade="3"><strong>Lv.4 ★4</strong><span>크림슨 플레어</span></button>
+            <button type="button" class="tier-btn active" data-grade="4"><strong>Lv.5 ★5</strong><span>솔라 인페르노</span></button>
+            <button type="button" class="tier-btn" data-grade="5" style="display:none"><strong>EX</strong><span>신화</span></button>
+          </div>
+          <div class="tier-desc" id="fbGradeDesc">최종 완성 ★5 솔라 인페르노 (360%): 3겹 태양 마법진 + 3연발 태양구 -> 3연 수직 화염 기둥 폭발 + 2.35초 태양 장판</div>
+        </div>
+
+        <div class="studio-head">
+          <h2>캐릭터 갈아입기 스튜디오</h2>
+          <div class="controls" style="margin:0;gap:6px">
+            <button type="button" id="btnRandom" class="mini-btn">랜덤 조합</button>
+            <button type="button" id="btnHood10" class="mini-btn">기존 #10 후드</button>
+          </div>
+        </div>
+        <div class="combo-pill" id="comboStatus">현재 조합: 옷 #10 꼬마 유령 마녀 / 얼굴 #1 담백한 기본 미소 / 무기 #10 유령 등불봉</div>
+
+        <h3>얼굴 모양 10종 <span id="faceLabel">#1 담백한 기본 미소</span></h3>
+        <div class="part-grid" id="faceGrid" aria-label="얼굴 모양 선택"></div>
+
+        <h3>옷 + 마법사 모자 10종 <span id="outfitLabel">#10 꼬마 유령 마녀</span></h3>
+        <div class="part-grid" id="outfitGrid" aria-label="옷과 모자 선택"></div>
+
+        <h3>무기 지팡이 10종 <span id="weaponLabel">#10 유령 등불봉</span></h3>
+        <div class="part-grid" id="weaponGrid" aria-label="무기 지팡이 선택"></div>
+
+        <div class="controls" style="margin-top:14px">
+          <a class="link-btn" id="openDirect" href="./?sample=spells&amp;arena=swarm&amp;region=1&amp;art=cute&amp;outfit=9&amp;face=0&amp;weapon=9&amp;spells=orb,frost,lightning,fireball,dragon,absolute_zero" target="_blank" rel="noopener">현재 조합 전체 화면으로 열기</a>
+          <a class="link-btn" href="asset-handoff.html">원본 에셋 모음</a>
+        </div>
+
+        <hr class="divider">
+        <ul>
+          <li><strong>참고 원작 반영</strong>: 소울 스트라이크의 영혼장비 파츠 교체 구조와 버섯커 키우기, 달토끼 키우기의 굵은 다크 잉크 1.5등신 카툰 화풍을 결합했습니다.</li>
+          <li><strong>실시간 13동작 페이퍼돌 합성</strong>: 얼굴 10종, 옷(모자) 10종, 무기 10종을 1,000가지 조합으로 실시간 합성하며 달리기, 3종 마법진 시전, 회전, 찌르기, 휘두르기, 피격 시 표정과 무기 각도가 자연스럽게 연동됩니다.</li>
+          <li><strong>실제 보유 팩 통합 몬스터 + 배경 + VFX</strong>: Cute Adventurers 7종, 2D Minimal 5종, 보스 4종, Kenney 4지역 배경, VFX Fantasy 발광 마법을 그대로 함께 구동합니다.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>갈아입기 파츠 시트 (얼굴 10종, 옷 10종, 무기 10종)</h2>
+    <div class="sheet-grid">
+      <figure>
+        <div class="checker"><img class="smooth" src="art-preview/parts-faces-thumb.webp" alt="얼굴 모양 10종 시트"></div>
+        <figcaption>얼굴 모양 10종 (parts-faces-thumb.webp)</figcaption>
+      </figure>
+      <figure>
+        <div class="checker"><img class="smooth" src="art-preview/parts-outfits.webp" alt="마법사 옷 10종 시트"></div>
+        <figcaption>옷 + 마법사 모자 10종 (parts-outfits.webp)</figcaption>
+      </figure>
+      <figure>
+        <div class="checker dark"><img class="smooth" src="art-preview/parts-weapons.webp" alt="무기 지팡이 10종 시트"></div>
+        <figcaption>무기 지팡이 10종 (parts-weapons.webp)</figcaption>
+      </figure>
+    </div>
+
+    <h2>1번 시트 카툰 SD 기본 주인공, 16종 몬스터, 발광 VFX 시트</h2>
+    <div class="sheet-grid">
+      <figure>
+        <div class="checker"><img class="smooth" src="art-preview/cute-hero-main.webp" alt="1번 시트 카툰 SD 대마법사 메인 9동작 시트"></div>
+        <figcaption>기존 #10 후드 대마법사 메인 9동작 (cute-hero-main.webp)</figcaption>
+      </figure>
+      <figure>
+        <div class="checker"><img class="smooth" src="art-preview/cute-hero-actions.webp" alt="1번 시트 카툰 SD 대마법사 보조 4동작 시트"></div>
+        <figcaption>기존 #10 후드 대마법사 보조 4동작 (cute-hero-actions.webp)</figcaption>
+      </figure>
+      <figure>
+        <div class="checker"><img class="smooth" src="art-preview/cute-monsters.webp" alt="1번 시트 카툰 SD 16종 몬스터 시트"></div>
+        <figcaption>16종 몬스터 통합 시트 (Cute Adventurers + Minimal + 보스 4종)</figcaption>
+      </figure>
+      <figure>
+        <div class="checker dark"><img class="smooth" src="art-preview/vfx-fireball.webp" alt="파이어볼 5단계 발광 마법진 및 폭발 아틀라스"></div>
+        <figcaption>파이어볼 5단계 전용 발광 아틀라스 (vfx-fireball.webp)</figcaption>
+      </figure>
+      <figure>
+        <div class="checker dark"><img class="smooth" src="art-preview/cute-vfx.webp" alt="VFX Fantasy 기반 발광 마법 아틀라스"></div>
+        <figcaption>VFX Fantasy 기반 발광 마법 아틀라스 (cute-vfx.webp)</figcaption>
+      </figure>
+    </div>
+
+    <h2>Kenney 벡터 소품 기반 4지역 배경</h2>
+    <div class="sheet-grid">
+      <figure>
+        <img class="smooth" src="art-preview/cute-bg-meadow.webp" alt="카툰 1지역 고요한 숲">
+        <figcaption>1지역 고요한 숲 (cute-bg-meadow.webp)</figcaption>
+      </figure>
+      <figure>
+        <img class="smooth" src="art-preview/cute-bg-grove.webp" alt="카툰 2지역 어두운 숲">
+        <figcaption>2지역 어두운 숲 (cute-bg-grove.webp)</figcaption>
+      </figure>
+      <figure>
+        <img class="smooth" src="art-preview/cute-bg-dunes.webp" alt="카툰 3지역 황금 사막">
+        <figcaption>3지역 황금 사막 (cute-bg-dunes.webp)</figcaption>
+      </figure>
+      <figure>
+        <img class="smooth" src="art-preview/cute-bg-maples.webp" alt="카툰 4지역 가을 숲">
+        <figcaption>4지역 가을 숲 (cute-bg-maples.webp)</figcaption>
+      </figure>
+    </div>
+  </main>
+  <script>
+    const FACES = [
+      '담백한 기본 미소', '별빛 눈 (담백)', '가벼운 윙크', '시크 반눈', '밝은 눈웃음',
+      '뾰로통 표정', '당당한 전투 눈빛', '장난기 윙크', '몽환 보석 눈', '신비한 어둠 가면'
+    ];
+    const OUTFITS = [
+      '별빛 보라', '은발 민트', '고양이 마녀', '달토끼', '밤하늘 점성',
+      '불꽃 루비', '얼음 눈꽃', '숲의 현자', '왕립 아카데미', '꼬마 유령 마녀'
+    ];
+    const WEAPONS = [
+      '초승달 수정봉', '민트 등불봉', '냥이 수정완드', '황금 초승달봉', '토성 천구봉',
+      '화염 수정봉', '눈꽃 결정봉', '새싹 도토리봉', '황금 별 완드', '유령 등불봉'
+    ];
+
+    const VFX_GRADE_INFO = {
+      fireball: {
+        title: '파이어볼 메이플풍 셀 애니 (일반 마법 Lv.1 ~ Lv.5)',
+        count: 5,
+        msgType: 'fireballLevel',
+        labels: ['Lv.1 ★1', 'Lv.2 ★2', 'Lv.3 ★3', 'Lv.4 ★4', 'Lv.5 ★5'],
+        subs: ['파이어볼', '더블 파이어', '익스플로전', '크림슨 플레어', '솔라 인페르노'],
+        grades: {
+          0: ['일반 ★1 파이어볼 (120%)', '#8fd16a', '단발 6프레임 셀 화염구 발사 -> 스냅 임팩트 플래시 + 12프레임 셀 애니 폭발'],
+          1: ['일반 ★2 더블 파이어 (175%)', '#4fb4ff', '2연발 쌍발 곡선 화염구 연사 -> 2연속 셀 애니 폭발 + 초승달 충격파 링 (+15% 체감)'],
+          2: ['일반 ★3 익스플로전 (240%)', '#c98bff', '[중간 진화] 6각 화염 마법진 + 대형 압축구 -> 대형 익스플로전 + 수직 불기둥 + 화상 바닥(1.6초)'],
+          3: ['일반 ★4 크림슨 플레어 (300%)', '#ffad42', '8각 황금-홍염 마법진 + 2연발 플레어구 -> 대형 화염 기둥 + 좌우 폭발 + 지속 화염 장판(2.0초)'],
+          4: ['일반 ★5 솔라 인페르노 (360%)', '#ffe97a', '[최종 완성] 3겹 태양 마법진 + 3연발 태양구 -> 3연 수직 화염 기둥("쾅-쾅-쾅!") + 2.35초 태양 장판'],
+        },
+      },
+      frost: {
+        title: '서리고리(빙결) 진화 단계',
+        count: 6,
+        msgType: 'frostGrade',
+        labels: ['C', 'B', 'A', 'S', 'SS', 'EX'],
+        subs: ['서리 파동', '얼음 칼날', '빙판 가시', '빙하 기둥', '결정 감옥', '극빙 붕괴'],
+        grades: {
+          0: ['서리고리 C 초급 (x1.00)', '#8fd16a', '맑은 서리 안개 링 1회 확산 + 눈결정 스파크'],
+          1: ['서리고리 B 중급 (x1.35)', '#4fb4ff', '회전 얼음 칼날 고리 6날 확산 + 2중 성에 충격파 + 바닥 서리 잔광(0.85초)'],
+          2: ['서리고리 A 상급 (x1.85)', '#c98bff', '6각 눈꽃 마법진 + 육각 빙판 균열 바닥(1.80초) + 다면체 얼음 기둥 6개 솟구침'],
+          3: ['서리고리 S 특급 (x2.55)', '#ffad42', '8각 다이아몬드 마법진 + 대형 빙하 기둥 8개 순차 솟구침 -> 산산조각(Shatter) 파쇄 + 2.05초 빙판'],
+          4: ['서리고리 SS 초월 (x3.60)', '#ff5c7a', '오로라 빙결 오라 + 내/외곽 12 빙하 창 + 다이아몬드 결정 감옥 -> 0.14초 동결 후 대파쇄'],
+          5: ['서리고리 EX 신화 (x5.20)', '#ffe97a', '금주 절대영도 극빙 붕괴: 3겹 눈꽃 마법진 + 오로라 광기둥 + 빙하 모놀리스 강하 -> 6방향 빙하 광선 + 파편 폭풍'],
+        },
+      },
+      lightning: {
+        title: '연쇄번개(번개) 진화 단계',
+        count: 6,
+        msgType: 'boltGrade',
+        labels: ['C', 'B', 'A', 'S', 'SS', 'EX'],
+        subs: ['전기 아크', '2중 전류', '전격 그물', '하늘 낙뢰', '뇌전 사슬', '천벌의 창'],
+        grades: {
+          0: ['연쇄번개 C 초급 (x1.00)', '#8fd16a', '예리한 1줄기 프랙탈 지그재그 전기 아크 연쇄 + 타격점 섬광 스파크'],
+          1: ['연쇄번개 B 중급 (x1.35)', '#4fb4ff', '2중 전류 아크 + 잔가지 방전 + 타격점 감전 전기 링 + 0.85초 정전기 잔광'],
+          2: ['연쇄번개 A 상급 (x1.85)', '#c98bff', '고압 청자 플라즈마 연쇄 + 적 발밑 전격 균열 장판(1.75초) + 표적 간 전기 그물망'],
+          3: ['연쇄번개 S 특급 (x2.55)', '#ffad42', '백금-황금 코어 각성 + 상공 먹구름 소용돌이 + 연쇄 표적마다 하늘 수직 대낙뢰 시차 강타'],
+          4: ['연쇄번개 SS 초월 (x3.60)', '#ff5c7a', '초월 뇌전 오라 + 3연 분기 대낙뢰 + 고압 전기 사슬망 + 4방향 플라즈마 방전파'],
+          5: ['연쇄번개 EX 신화 (x5.20)', '#ffe97a', '금주 천뢰 심판의 창: 3겹 천벌 마법진 + 먹구름 소용돌이 + 황금 번개 창 강타 -> 전 표적 대낙뢰 + 6방향 고압 광선'],
+        },
+      },
+    };
+
+    let currentArt = 'cute';
+    let currentRegion = '1';
+    let currentSpells = 'fireball,timewarp,haste';
+    let activeVfxSpell = 'fireball';
+    const spellGrades = { fireball: 4, frost: 5, lightning: 5 };
+    let dressupEnabled = true;
+    let currentFace = 0;
+    let currentOutfit = 9;
+    let currentWeapon = 9;
+
+    const frame = document.getElementById('liveFrame');
+    const direct = document.getElementById('openDirect');
+    const comboStatus = document.getElementById('comboStatus');
+    const faceLabel = document.getElementById('faceLabel');
+    const outfitLabel = document.getElementById('outfitLabel');
+    const weaponLabel = document.getElementById('weaponLabel');
+    const btnHood10 = document.getElementById('btnHood10');
+    const fbGradeBadge = document.getElementById('fbGradeBadge');
+    const fbGradeDesc = document.getElementById('fbGradeDesc');
+
+    function buildPartButtons(containerId, list, spriteUrl, kind, extraIconClass) {
+      const box = document.getElementById(containerId);
+      box.innerHTML = '';
+      list.forEach((name, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'part-btn';
+        btn.dataset.kind = kind;
+        btn.dataset.index = String(idx);
+        btn.title = '#' + (idx + 1) + ' ' + name;
+        const posPct = (idx / 9) * 100;
+        btn.innerHTML =
+          '<span class="part-icon ' + (extraIconClass || '') + '" style="background-image:url(\'' + spriteUrl + '\');background-position:' + posPct.toFixed(4) + '% 0%"></span>' +
+          '<span class="part-label">' + (idx + 1) + '. ' + name + '</span>';
+        box.appendChild(btn);
+      });
+    }
+
+    buildPartButtons('faceGrid', FACES, 'art-preview/parts-faces-thumb.webp', 'face', '');
+    buildPartButtons('outfitGrid', OUTFITS, 'art-preview/parts-outfits.webp', 'outfit', '');
+    buildPartButtons('weaponGrid', WEAPONS, 'art-preview/parts-weapons.webp', 'weapon', 'weapon-tile');
+
+    function buildUrl() {
+      const qs = new URLSearchParams({
+        sample: 'spells',
+        arena: 'swarm',
+        region: currentRegion,
+        spells: currentSpells,
+      });
+      if (currentArt !== 'orig') qs.set('art', currentArt);
+      if (currentArt === 'cute') {
+        qs.set('fbLv', String(spellGrades.fireball + 1));
+        qs.set('frostGrade', String(spellGrades.frost));
+        qs.set('boltGrade', String(spellGrades.lightning));
+        if (dressupEnabled) {
+          qs.set('outfit', String(currentOutfit));
+          qs.set('face', String(currentFace));
+          qs.set('weapon', String(currentWeapon));
+        }
+      }
+      return './?' + qs.toString();
+    }
+
+    function postSpellGrade() {
+      if (!frame.contentWindow) return;
+      if (activeVfxSpell === 'fireball') {
+        frame.contentWindow.postMessage({ type: 'fireballLevel', level: spellGrades.fireball + 1 }, '*');
+      } else {
+        frame.contentWindow.postMessage({ type: VFX_GRADE_INFO[activeVfxSpell].msgType, grade: spellGrades[activeVfxSpell] }, '*');
+      }
+    }
+
+    function updateStudioUI() {
+      const spInfo = VFX_GRADE_INFO[activeVfxSpell];
+      const curG = Math.min(spInfo.count - 1, spellGrades[activeVfxSpell]);
+      spellGrades[activeVfxSpell] = curG;
+      const titleEl = document.getElementById('vfxBoxTitle');
+      if (titleEl) titleEl.textContent = spInfo.title;
+      for (const b of document.querySelectorAll('#vfxSpellTabs button[data-vfx-spell]')) {
+        b.classList.toggle('active', b.dataset.vfxSpell === activeVfxSpell);
+      }
+      for (const b of document.querySelectorAll('#fbGradeControls .tier-btn')) {
+        const gi = Number(b.dataset.grade);
+        const visible = gi < spInfo.count;
+        b.style.display = visible ? '' : 'none';
+        b.classList.toggle('active', visible && gi === curG);
+        if (visible) {
+          const strong = b.querySelector('strong');
+          const span = b.querySelector('span');
+          if (strong) strong.textContent = spInfo.labels[gi];
+          if (span) span.textContent = spInfo.subs[gi];
+        }
+      }
+      const gInfo = spInfo.grades[curG];
+      fbGradeBadge.textContent = gInfo[0];
+      fbGradeBadge.style.color = gInfo[1];
+      fbGradeDesc.textContent = gInfo[2];
+      for (const b of document.querySelectorAll('#faceGrid .part-btn')) {
+        b.classList.toggle('active', dressupEnabled && Number(b.dataset.index) === currentFace);
+      }
+      for (const b of document.querySelectorAll('#outfitGrid .part-btn')) {
+        b.classList.toggle('active', dressupEnabled && Number(b.dataset.index) === currentOutfit);
+      }
+      for (const b of document.querySelectorAll('#weaponGrid .part-btn')) {
+        b.classList.toggle('active', dressupEnabled && Number(b.dataset.index) === currentWeapon);
+      }
+      btnHood10.classList.toggle('active', currentArt === 'cute' && !dressupEnabled);
+      faceLabel.textContent = dressupEnabled ? ('#' + (currentFace + 1) + ' ' + FACES[currentFace]) : '기존 후드 고정';
+      outfitLabel.textContent = dressupEnabled ? ('#' + (currentOutfit + 1) + ' ' + OUTFITS[currentOutfit]) : '기존 후드 고정';
+      weaponLabel.textContent = dressupEnabled ? ('#' + (currentWeapon + 1) + ' ' + WEAPONS[currentWeapon]) : '기존 후드 고정';
+      comboStatus.textContent = dressupEnabled
+        ? ('현재 조합: 옷 #' + (currentOutfit + 1) + ' ' + OUTFITS[currentOutfit] + ' / 얼굴 #' + (currentFace + 1) + ' ' + FACES[currentFace] + ' / 무기 #' + (currentWeapon + 1) + ' ' + WEAPONS[currentWeapon])
+        : '현재 조합: 기존 #10 꼬마 유령 후드 (고정 스프라이트)';
+      direct.href = buildUrl();
+    }
+
+    function pushLiveDressup() {
+      updateStudioUI();
+      if (currentArt !== 'cute') {
+        currentArt = 'cute';
+        for (const b of document.querySelectorAll('#modeControls button')) {
+          b.classList.toggle('active', b.dataset.art === 'cute');
+        }
+        syncReload();
+        return;
+      }
+      try {
+        if (frame.contentWindow) {
+          frame.contentWindow.postMessage(
+            dressupEnabled
+              ? { type: 'dressup', outfit: currentOutfit, face: currentFace, weapon: currentWeapon }
+              : { type: 'dressup', reset: true },
+            '*'
+          );
+        }
+      } catch (e) {
+        syncReload();
+      }
+    }
+
+    function syncReload() {
+      updateStudioUI();
+      const url = buildUrl();
+      frame.src = url;
+      direct.href = url;
+    }
+
+    document.getElementById('modeControls').addEventListener('click', (ev) => {
+      const btn = ev.target.closest('button[data-art]');
+      if (!btn) return;
+      currentArt = btn.dataset.art;
+      for (const b of document.querySelectorAll('#modeControls button')) b.classList.toggle('active', b === btn);
+      syncReload();
+    });
+
+    document.getElementById('regionControls').addEventListener('click', (ev) => {
+      const btn = ev.target.closest('button[data-region]');
+      if (!btn) return;
+      currentRegion = btn.dataset.region;
+      for (const b of document.querySelectorAll('#regionControls button')) b.classList.toggle('active', b === btn);
+      syncReload();
+    });
+
+    document.getElementById('spellControls').addEventListener('click', (ev) => {
+      const btn = ev.target.closest('button[data-spells]');
+      if (!btn) return;
+      currentSpells = btn.dataset.spells;
+      for (const b of document.querySelectorAll('#spellControls button')) b.classList.toggle('active', b === btn);
+      syncReload();
+    });
+
+    function onPartClick(ev) {
+      const btn = ev.target.closest('button.part-btn');
+      if (!btn) return;
+      const idx = Number(btn.dataset.index);
+      dressupEnabled = true;
+      if (btn.dataset.kind === 'face') currentFace = idx;
+      else if (btn.dataset.kind === 'outfit') currentOutfit = idx;
+      else if (btn.dataset.kind === 'weapon') currentWeapon = idx;
+      pushLiveDressup();
+    }
+
+    document.getElementById('faceGrid').addEventListener('click', onPartClick);
+    document.getElementById('outfitGrid').addEventListener('click', onPartClick);
+    document.getElementById('weaponGrid').addEventListener('click', onPartClick);
+
+    document.getElementById('btnRandom').addEventListener('click', () => {
+      dressupEnabled = true;
+      currentFace = Math.floor(Math.random() * 10);
+      currentOutfit = Math.floor(Math.random() * 10);
+      currentWeapon = Math.floor(Math.random() * 10);
+      pushLiveDressup();
+    });
+
+    document.getElementById('vfxSpellTabs').addEventListener('click', (ev) => {
+      const btn = ev.target.closest('button[data-vfx-spell]');
+      if (!btn) return;
+      activeVfxSpell = btn.dataset.vfxSpell;
+      updateStudioUI();
+      if (!currentSpells.split(',').includes(activeVfxSpell)) {
+        currentSpells = activeVfxSpell + ',timewarp,haste';
+        for (const b of document.querySelectorAll('#spellControls button')) {
+          b.classList.toggle('active', b.dataset.spells === currentSpells);
+        }
+        syncReload();
+        return;
+      }
+      postSpellGrade();
+    });
+
+    document.getElementById('fbGradeControls').addEventListener('click', (ev) => {
+      const btn = ev.target.closest('button[data-grade]');
+      if (!btn) return;
+      spellGrades[activeVfxSpell] = Number(btn.dataset.grade);
+      updateStudioUI();
+      if (currentArt !== 'cute') {
+        currentArt = 'cute';
+        for (const b of document.querySelectorAll('#modeControls button')) {
+          b.classList.toggle('active', b.dataset.art === 'cute');
+        }
+        syncReload();
+        return;
+      }
+      try {
+        postSpellGrade();
+      } catch (e) {
+        syncReload();
+      }
+    });
+
+    document.getElementById('btnFbFire').addEventListener('click', () => {
+      if (currentArt !== 'cute') {
+        currentArt = 'cute';
+        for (const b of document.querySelectorAll('#modeControls button')) {
+          b.classList.toggle('active', b.dataset.art === 'cute');
+        }
+        syncReload();
+        return;
+      }
+      if (frame.contentWindow) frame.contentWindow.postMessage({ type: 'spellNow', kind: activeVfxSpell }, '*');
+    });
+
+    btnHood10.addEventListener('click', () => {
+      dressupEnabled = false;
+      pushLiveDressup();
+    });
+
+    syncReload();
+  </script>
+</body>
+</html>

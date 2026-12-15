@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1836'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18'%3E📖%3C/text%3E%3C/svg%3E" />
+<title>대마법사 키우기 — 마법서 · 장비 · 뽑기 내부 UX 5대 개편안 비교</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gothic+A1:wght@500;700;800;900&display=swap" media="print" onload="this.media='all'" />
+<style>
+  :root {
+    --bg: #070b16;
+    --panel: #11182c;
+    --panel2: #17213c;
+    --line: rgba(148, 185, 255, 0.2);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --gold: #fde047;
+    --cyan: #38bdf8;
+    --violet: #c084fc;
+    --green: #4ade80;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(1100px 620px at 50% 0%, #1a244b 0%, var(--bg) 62%);
+    color: var(--text);
+    font-family: 'Gothic A1', -apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif;
+    line-height: 1.5;
+    padding: 24px 16px 80px;
+    word-break: keep-all;
+  }
+  .j { font-family: 'Jua', 'Gothic A1', sans-serif; }
+  .wrap { max-width: 1380px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, rgba(56,189,248,0.14), rgba(168,85,247,0.18) 55%, rgba(253,224,71,0.14));
+    border: 1px solid rgba(253,224,71,0.36); border-radius: 22px; padding: 24px 26px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+    background: rgba(253,224,71,0.15); border: 1px solid rgba(253,224,71,0.42);
+    color: var(--gold); font-size: 11.5px; font-weight: 800; margin-bottom: 10px;
+  }
+  .hero h1 { font-size: clamp(21px, 3vw, 31px); font-weight: 900; margin-bottom: 8px; }
+  .hero p { color: #cbd5e1; font-size: 13.8px; max-width: 960px; }
+
+  .sec {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 20px;
+    padding: 20px 22px; display: flex; flex-direction: column; gap: 15px;
+  }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .sec-title { font-size: 18px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+  .badge {
+    font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+    background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.36); color: #7dd3fc;
+  }
+  .badge.gold { background: rgba(253,224,71,0.18); border-color: rgba(253,224,71,0.5); color: #fde047; }
+
+  /* 4 QUESTIONS GRID */
+  .q4-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 11px; }
+  .q4 {
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 13px 15px;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .q4 h3 { font-size: 13.5px; font-weight: 900; color: #fde68a; }
+  .q4 p { font-size: 12px; color: #cbd5e1; }
+  .q4 .ref { font-size: 10.5px; color: #7dd3fc; font-weight: 800; margin-top: 2px; }
+
+  /* MAIN SCREEN FIX STRIP */
+  .fix-strip {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px;
+    background: rgba(16,185,129,0.08); border: 1px solid rgba(74,222,128,0.3);
+    border-radius: 13px; padding: 11px 14px; font-size: 12px; color: #d1fae5;
+  }
+  .fix-strip b { color: #4ade80; }
+
+  /* 5 PROPOSALS GRID */
+  .prop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 22px; }
+  .prop-card {
+    background: linear-gradient(180deg, #141d37, #0d1326);
+    border: 1.5px solid var(--line); border-radius: 22px;
+    padding: 18px; display: flex; flex-direction: column; gap: 13px;
+    position: relative;
+  }
+  .prop-card.rec { border-color: rgba(253,224,71,0.75); box-shadow: 0 0 34px rgba(253,224,71,0.14); }
+  .rec-tag {
+    position: absolute; top: -11px; right: 16px; padding: 3px 11px; border-radius: 999px;
+    background: linear-gradient(180deg, #fde047, #f59e0b); color: #241100;
+    font-size: 11px; font-weight: 900; box-shadow: 0 4px 12px rgba(245,158,11,0.45);
+  }
+  .prop-num { font-size: 11px; font-weight: 900; color: var(--cyan); letter-spacing: 0.3px; }
+  .prop-card.rec .prop-num { color: var(--gold); }
+  .prop-name { font-size: 17.5px; font-weight: 900; color: #fff; margin: 2px 0 3px; }
+  .prop-sub { font-size: 12.2px; color: #cbd5e1; }
+
+  /* 3-TAB INTERACTIVE SWITCHER PER PROPOSAL */
+  .sw-bar {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+    background: rgba(7,11,22,0.88); padding: 4px; border-radius: 12px; border: 1px solid var(--line);
+  }
+  .sw-btn {
+    padding: 7px 4px; border-radius: 8px; border: 0; background: transparent;
+    color: #94a3b8; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    transition: background .14s, color .14s;
+  }
+  .sw-btn.on { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; }
+
+  /* REALISTIC PHONE POPUP FRAME (current fullscreen meadow softly blurred behind!) */
+  .phone-wrap { display: flex; justify-content: center; }
+  .phone {
+    width: 306px; height: 590px; border-radius: 28px;
+    border: 5px solid #1e2948; background: #071226;
+    position: relative; overflow: hidden;
+    box-shadow: 0 18px 42px rgba(0,0,0,0.65);
+  }
+  .bg-blur {
+    position: absolute; inset: 0;
+    background: url('art-preview/cute-bg-meadow.webp') center / cover no-repeat;
+    filter: blur(3px) brightness(0.46); transform: scale(1.06);
+  }
+  .top-mini-hud {
+    position: absolute; left: 8px; right: 8px; top: 8px; z-index: 4;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'Jua', sans-serif; font-size: 10px; color: #e2e8f0;
+  }
+  .tm-pill { padding: 2px 8px; border-radius: 999px; background: rgba(6,16,38,0.82); border: 1px solid rgba(145,195,255,0.3); }
+
+  /* POPUP WINDOW INSIDE PHONE */
+  .pop {
+    position: absolute; left: 8px; right: 8px; top: 38px; bottom: 12px; z-index: 6;
+    background: linear-gradient(180deg, rgba(18,28,56,0.97), rgba(10,16,34,0.99));
+    border: 1.5px solid rgba(145,195,255,0.44); border-radius: 18px;
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 16px 38px rgba(0,0,0,0.72);
+  }
+  .pop-h {
+    height: 36px; padding: 0 11px; flex: none;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(7,12,28,0.72); border-bottom: 1px solid rgba(148,185,255,0.16);
+    font-family: 'Jua', sans-serif; font-size: 12.5px; color: #fff;
+  }
+  .pop-x { width: 22px; height: 22px; border-radius: 6px; background: rgba(51,65,85,0.7); display: grid; place-items: center; font-size: 11px; color: #cbd5e1; }
+  .pop-b { flex: 1; padding: 9px; display: flex; flex-direction: column; gap: 7px; overflow: hidden; }
+
+  .tab-view { display: flex; flex-direction: column; gap: 7px; height: 100%; }
+  .tab-view.hide { display: none; }
+
+  /* MICRO UI ATOMS */
+  .part-w { display: inline-block; width: 32px; height: 32px; background-image: url('art-preview/parts-weapons.webp'); background-size: 320px 32px; background-repeat: no-repeat; flex: none; }
+  .part-w.lg { width: 46px; height: 46px; background-size: 460px 46px; }
+  .part-w.sm { width: 26px; height: 26px; background-size: 260px 26px; }
+
+  .box {
+    background: rgba(9,14,30,0.88); border: 1px solid rgba(148,185,255,0.22);
+    border-radius: 11px; padding: 8px 9px; display: flex; flex-direction: column; gap: 5px;
+  }
+  .box.gold { border-color: rgba(253,224,71,0.58); background: linear-gradient(135deg, rgba(56,40,12,0.78), rgba(14,20,42,0.95)); }
+  .box.cyan { border-color: rgba(56,189,248,0.5); background: linear-gradient(135deg, rgba(12,48,74,0.68), rgba(12,18,38,0.95)); }
+  .box.purple { border-color: rgba(192,132,252,0.55); background: linear-gradient(135deg, rgba(46,18,76,0.72), rgba(12,18,38,0.95)); }
+
+  .r-tag { display: inline-flex; padding: 1px 5px; border-radius: 4px; font-size: 8.5px; font-weight: 900; }
+  .rt-com { background: #334155; color: #e2e8f0; }
+  .rt-unc { background: #166534; color: #bbf7d0; }
+  .rt-rar { background: #0369a1; color: #e0f2fe; }
+  .rt-epi { background: #6b21a8; color: #f3e8ff; }
+  .rt-leg { background: #b45309; color: #fef08a; }
+  .rt-myt { background: linear-gradient(90deg, #e11d48, #9333ea); color: #fff; }
+  .t-badge { padding: 1px 5px; border-radius: 4px; font-family: 'Jua', sans-serif; font-size: 9px; background: #fde047; color: #241100; }
+  .t-badge.s { background: linear-gradient(90deg, #fb7185, #fde047); color: #1e0a14; }
+  .t-badge.a { background: #c084fc; color: #fff; }
+  .t-badge.b { background: #38bdf8; color: #082f49; }
+
+  .bar { height: 11px; border-radius: 99px; background: rgba(255,255,255,0.1); position: relative; overflow: hidden; }
+  .bar-f { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #38bdf8, #2563eb); border-radius: 99px; }
+  .bar-f.ok { background: linear-gradient(90deg, #22c55e, #a3e635); }
+  .bar-f.gold { background: linear-gradient(90deg, #f59e0b, #fde047); }
+  .bar-t { position: relative; z-index: 1; font-size: 8.5px; font-weight: 900; color: #fff; text-align: center; line-height: 11px; text-shadow: 0 1px 2px #000; }
+
+  .cta {
+    padding: 6px 8px; border-radius: 8px; text-align: center;
+    font-family: 'Jua', sans-serif; font-size: 10.5px; color: #fff;
+    background: linear-gradient(180deg, #38bdf8, #0284c7);
+  }
+  .cta.gold { background: linear-gradient(180deg, #fde047, #f59e0b); color: #241100; }
+  .cta.green { background: linear-gradient(180deg, #4ade80, #16a34a); color: #052e16; }
+  .cta.purple { background: linear-gradient(180deg, #c084fc, #7e22ce); color: #fff; }
+  .cta.dim { background: #1e293b; color: #94a3b8; border: 1px solid rgba(148,163,184,0.25); }
+
+  .up { color: #4ade80; font-weight: 900; }
+  .lack { color: #fda4af; font-weight: 900; }
+  .gld { color: #fde047; font-weight: 900; }
+
+  /* MILESTONE TRACK */
+  .m-track { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .m-step {
+    padding: 4px 5px; border-radius: 7px; background: rgba(15,23,42,0.9);
+    border: 1px solid rgba(148,163,184,0.2); font-size: 8.5px; text-align: center; color: #94a3b8;
+  }
+  .m-step.next { border-color: #fde047; color: #fef08a; background: rgba(68,46,12,0.55); font-weight: 800; }
+  .m-step.done { border-color: #4ade80; color: #86efac; }
+
+  /* 4-COL & 5-COL MINI GRIDS */
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tile {
+    background: rgba(11,18,38,0.95); border: 1.4px solid rgba(148,163,184,0.26);
+    border-radius: 9px; padding: 4px 3px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    position: relative; font-size: 8.5px; text-align: center;
+  }
+  .tile.sel { border-color: #fde047; box-shadow: 0 0 10px rgba(253,224,71,0.45); background: rgba(45,35,14,0.55); }
+  .tile.ok { border-color: #4ade80; }
+  .tile.lk { opacity: 0.48; }
+  .tile-ic { width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; font-size: 16px; background: rgba(255,255,255,0.06); }
+  .tile-dot { position: absolute; right: 2px; top: 2px; padding: 0 3px; border-radius: 4px; background: #4ade80; color: #052e16; font-size: 7.5px; font-weight: 900; }
+  .tile-eq { position: absolute; left: 2px; top: 2px; padding: 0 3px; border-radius: 4px; background: #fde047; color: #241100; font-size: 7.5px; font-weight: 900; }
+
+  .row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 7px; border-radius: 9px; background: rgba(13,21,44,0.94);
+    border: 1px solid rgba(148,163,184,0.2); font-size: 9.5px;
+  }
+  .row.hi { border-color: #fde047; background: rgba(48,36,12,0.5); }
+
+  /* EXPLANATION BOXES UNDER PHONE */
+  .ans4 {
+    background: rgba(8,13,28,0.85); border: 1px solid rgba(56,189,248,0.24);
+    border-radius: 12px; padding: 10px 12px; font-size: 11.8px; color: #cbd5e1;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .ans4 b { color: #fde68a; }
+  .pc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11.5px; }
+  .pc { background: rgba(15,23,42,0.7); border-radius: 10px; padding: 8px 10px; border: 1px solid rgba(148,163,184,0.14); }
+  .pc h4 { font-size: 11px; margin-bottom: 3px; }
+  .pc.pro h4 { color: #4ade80; }
+  .pc.con h4 { color: #fda4af; }
+  .pc ul { padding-left: 14px; display: flex; flex-direction: column; gap: 2px; color: #cbd5e1; }
+
+  /* COMPARISON TABLE */
+  .tbl-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 10px 11px; text-align: left; border-bottom: 1px solid rgba(148,163,184,0.12); }
+  th { background: rgba(10,16,34,0.9); color: #7dd3fc; font-weight: 800; font-size: 11.8px; white-space: nowrap; }
+  tr.hl td { background: rgba(253,224,71,0.06); }
+  .star { color: #fde047; font-weight: 900; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="eyebrow">📖🪄🔮 SUB-SCREEN UX DEEP RESEARCH · 5 DESIGN PROPOSALS</div>
+    <h1>현재 풀스크린 메인은 유지! — 마법서 · 장비 · 뽑기 내부 UX 5대 개편안</h1>
+    <p>
+      마음에 들어 하신 <strong>현재 풀스크린 메인 화면은 그대로 살리고(미세 겹침 4곳만 깔끔히 수정)</strong>,
+      가장 헷갈렸던 <strong>마법서·장비·뽑기 팝업 내부의 정보 설계</strong>를 클래시 로얄 · 슬레이어 키우기 · 버섯커 키우기 · 원신/스타레일 · 세븐나이츠 키우기 UX 리서치 기반으로 5가지 방식으로 재설계했습니다.
+      각 안의 폰 화면 아래 <strong><code>[📖 마법서] [🪄 장비] [🔮 뽑기]</code></strong> 탭을 눌러 3개 화면을 모두 직접 비교해 보세요!
+    </p>
+  </section>
+
+  <!-- 4 CORE USER QUESTIONS + MAIN SCREEN FIXES -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2 class="sec-title">1. 이번 개편이 반드시 답해야 하는 4가지 핵심 질문</h2>
+      <span class="badge">Research-Backed UX Goals</span>
+    </div>
+    <div class="q4-grid">
+      <div class="q4">
+        <h3>① 얼마나 업그레이드 되고? (진행 깊이)</h3>
+        <p>단순 <code>Lv.1</code>이 아니라 <b>현재 단계/최대 단계, 진화 마일스톤(Lv.2→4→7), 전체 보유 달성도</b>를 시각적 바·트랙으로 즉시 파악.</p>
+        <div class="ref">근거: Clash Royale · Slayer Legend Progress Track</div>
+      </div>
+      <div class="q4">
+        <h3>② 좋은 마법 · 장비가 무엇이고? (가치·티어)</h3>
+        <p>모든 카드가 똑같아 보이지 않도록 <b>티어 배지(S/A/B), 역할 태그(광역·연쇄·보스), 장착 중 대비 +N%▲, 최종 신화 목표 쇼케이스</b>로 서열을 1초 만에 구분.</p>
+        <div class="ref">근거: Archero · RPG Comparison Diff &amp; Chase Showcase</div>
+      </div>
+      <div class="q4">
+        <h3>③ 다음 업그레이드 때 얼마나 필요하며? (결핍 안내)</h3>
+        <p>작은 <code>2/4</code> 대신 <b>굵은 초록/황금 바 + 명시적 문구</b>(예: <code>조각 1개 더 필요 → 소환 가기</code> / <code>2개 더 모으면 [빙하 셉터] 승격!</code>).</p>
+        <div class="ref">근거: Mobile RPG Deficit Microcopy (Green Ready / Red Lack)</div>
+      </div>
+      <div class="q4">
+        <h3>④ 뽑기는 어떻게 하는게 좋을지? (뽑기 의사결정)</h3>
+        <p>작은 확률 나열 대신 <b>[🎯 지금 추천 뽑기] 코치, 다음 소환 Lv 해금까지 남은 횟수(D-4 → 전설 해금!), 확정 천장, 중복=자동 합성/진화 안내</b>를 한눈에 제공.</p>
+        <div class="ref">근거: Genshin / Star Rail / Seven Knights Pity &amp; Decision UX</div>
+      </div>
+    </div>
+    <div class="fix-strip">
+      <div><b>✔ 메인 겹침 수정 ①</b> <code>▲ +748</code> 전투력 상승 배지를 스테이지 바 아래/우측이 아닌 아바타 직하단 슬림 라인으로 분리</div>
+      <div><b>✔ 메인 겹침 수정 ②</b> 좌우 사이드 아이콘을 마법사·몬스터 레인 바깥 안전 영역으로 상향/컴팩트 정리</div>
+      <div><b>✔ 메인 겹침 수정 ③</b> <code>🔄 처음</code> 버튼을 상단 헤더 <code>2×·🔊</code> 옆 소형 아이콘으로 이동해 보스 바 충돌 제거</div>
+      <div><b>✔ 메인 겹침 수정 ④</b> 가이드 퀘스트 문구를 간결하게 줄여 <code>(11/11)</code> 진행 숫자가 절대 잘리지 않게 고정</div>
+    </div>
+  </section>
+
+  <!-- 2. 5 PROPOSALS INTERACTIVE GALLERY -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2 class="sec-title">2. 마법서 · 장비 · 뽑기 내부 UX 5대 개편안 (3화면 인터랙티브 비교)</h2>
+      <span class="badge gold">각 폰 아래 [📖 마법서] [🪄 장비] [🔮 뽑기] 버튼을 꼭 눌러보세요!</span>
+    </div>
+
+    <div class="prop-grid">
+
+      <!-- ================= PROPOSAL 1 ================= -->
+      <article class="prop-card rec">
+        <span class="rec-tag">⭐ 가장 균형 잡힘 · 강력 추천</span>
+        <div>
+          <div class="prop-num">안 1 · MASTER-DETAIL INSPECTOR (상단 집중 상세 + 하단 그리드형)</div>
+          <div class="prop-name">“위에서 자세히 비교·확인, 아래에서 한눈에 고르기”</div>
+          <div class="prop-sub"><em>슬레이어 키우기 · 클래시 로얄</em> 정석. 상단 절반에 <b>선택한 항목의 진화·비교·필요 수량</b>을 큼직하게 보여주고, 하단에 전체 도감 그리드 배치!</div>
+        </div>
+
+        <div class="phone-wrap">
+          <div class="phone" id="s1">
+            <div class="bg-blur"></div>
+            <div class="top-mini-hud"><span class="tm-pill">1서클 · ⚔ 3.4K</span><span class="tm-pill">G 775 · 💎 1,040</span></div>
+            <div class="pop">
+              <div class="pop-h"><span data-title="s1">📖 마법서 (상세 인스펙터)</span><span class="pop-x">✕</span></div>
+              <div class="pop-b">
+                <!-- TAB 1: MAGIC -->
+                <div class="tab-view" data-tab="magic">
+                  <div class="box gold">
+                    <div style="display:flex;gap:8px;align-items:center">
+                      <div class="tile-ic" style="width:44px;height:44px;font-size:24px;border:2px solid #fb923c">🔥</div>
+                      <div style="flex:1;font-size:10px">
+                        <div style="display:flex;gap:4px;align-items:center"><span class="r-tag rt-com">일반</span><b class="j" style="font-size:13px">화염구 Lv.1</b><span class="t-badge b">광역딜</span></div>
+                        <div>스킬 피해: <b>250%</b> <span class="up">→ 330% ▲</span> · 쿨 4.0s</div>
+                        <div>보유 공격력: +4% <span class="up">→ +8% ▲</span></div>
+                      </div>
+                    </div>
+                    <div class="m-track">
+                      <div class="m-step next">Lv.2 (다음!)<br/>🔥 2연발</div>
+                      <div class="m-step">Lv.4<br/>💥 범위+35%</div>
+                      <div class="m-step">Lv.7<br/>🌋 3연발</div>
+                    </div>
+                    <div class="bar"><div class="bar-f ok" style="width:100%"></div><div class="bar-t">조각 3 / 2 — 지금 Lv.2 진화 가능!</div></div>
+                    <div class="grid2"><div class="cta gold">⬆ Lv.2 진화 강화!</div><div class="cta dim">장착 중 (1번 슬롯)</div></div>
+                  </div>
+                  <div style="font-size:9.5px;color:#94a3b8;display:flex;justify-content:space-between"><span>전체 마법 12종 (등급 높은 순)</span><span class="gld">일괄 강화 (3)</span></div>
+                  <div class="grid4">
+                    <div class="tile sel"><span class="tile-eq">E</span><span class="tile-dot">UP</span><div class="tile-ic">🔥</div><b>화염구</b><span class="up">3/2</span></div>
+                    <div class="tile ok"><span class="tile-eq">E</span><span class="tile-dot">UP</span><div class="tile-ic">❄️</div><b>빙결</b><span class="up">5/2</span></div>
+                    <div class="tile" style="border-color:#c084fc"><div class="tile-ic">⚡</div><b style="color:#d8b4fe">연쇄낙뢰</b><span class="lack">0/2</span></div>
+                    <div class="tile lk" style="border-color:#fbbf24"><div class="tile-ic">🐉</div><b style="color:#fde047">용숨결</b><span>전설</span></div>
+                    <div class="tile lk" style="border-color:#fb7185"><div class="tile-ic">🌟</div><b style="color:#fda4af">성좌심판</b><span>신화</span></div>
+                    <div class="tile ok"><span class="tile-dot">UP</span><div class="tile-ic">☄️</div><b>화염탄</b><span class="up">2/2</span></div>
+                    <div class="tile lk"><div class="tile-ic">🌀</div><b>회오리</b><span>미보유</span></div>
+                    <div class="tile lk"><div class="tile-ic">🪨</div><b>운석</b><span>미보유</span></div>
+                  </div>
+                </div>
+
+                <!-- TAB 2: GEAR -->
+                <div class="tab-view hide" data-tab="gear">
+                  <div class="box cyan">
+                    <div style="display:flex;gap:8px;align-items:center">
+                      <span class="part-w lg" style="background-position:-184px 0"></span>
+                      <div style="flex:1;font-size:10px">
+                        <div style="display:flex;gap:4px;align-items:center"><span class="r-tag rt-rar">레어 · 5단계</span><b class="j" style="font-size:12.5px">불사조 지팡이</b></div>
+                        <div>장착 공격력: <b>+115%</b> <span class="up">(현재 대비 +73% ▲)</span></div>
+                        <div>다음 승급 목표: <b class="gld">빙하 셉터 (+175%)</b></div>
+                      </div>
+                    </div>
+                    <div class="bar"><div class="bar-f" style="width:50%"></div><div class="bar-t">합성 재료 2 / 4 — 2개 더 모으면 빙하 승격!</div></div>
+                    <div class="grid2"><div class="cta">✨ 최고 장비 장착</div><div class="cta gold">⚡ 일괄 합성 (1건)</div></div>
+                  </div>
+                  <div style="font-size:9.5px;color:#94a3b8;display:flex;justify-content:space-between"><span>지팡이 1~10단계 (4개 → 다음 단계)</span><span class="up">보유 +47%</span></div>
+                  <div class="grid5">
+                    <div class="tile"><span class="part-w sm" style="background-position:0 0"></span><span>1.참나무</span><span>0/4</span></div>
+                    <div class="tile"><span class="part-w sm" style="background-position:-26px 0"></span><span>2.청옥</span><span>1/4</span></div>
+                    <div class="tile ok"><span class="tile-dot">합성</span><span class="part-w sm" style="background-position:-52px 0"></span><span>3.자수정</span><span class="up">4/4</span></div>
+                    <div class="tile lk"><span class="part-w sm" style="background-position:-78px 0"></span><span>4.성좌</span><span>0/4</span></div>
+                    <div class="tile sel"><span class="tile-eq">E</span><span class="part-w sm" style="background-position:-104px 0"></span><span style="color:#38bdf8">5.불사조</span><span>2/4</span></div>
+                    <div class="tile lk"><span class="part-w sm" style="background-position:-130px 0"></span><span style="color:#38bdf8">6.빙하</span><span>목표</span></div>
+                    <div class="tile lk"><span class="part-w sm" style="background-position:-156px 0"></span><span style="color:#c084fc">7.뇌신</span><span>에픽</span></div>
+                    <div class="tile lk"><span class="part-w sm" style="background-position:-182px 0"></span><span style="color:#c084fc">8.별빛</span><span>에픽</span></div>
+                    <div class="tile lk"><span class="part-w sm" style="background-position:-208px 0"></span><span style="color:#fde047">9.현자</span><span>전설</span></div>
+                    <div class="tile lk"><span class="part-w sm" style="background-position:-234px 0"></span><span style="color:#fb7185">10.아카식</span><span>신화</span></div>
+                  </div>
+                </div>
+
+                <!-- TAB 3: SUMMON -->
+                <div class="tab-view hide" data-tab="summon">
+                  <div class="box gold">
+                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px">
+                      <span class="t-badge s">🎯 지금 추천 뽑기!</span>
+                      <span class="gld">소환 Lv.2까지 4회 남음!</span>
+                    </div>
+                    <div style="font-size:10.5px;color:#fff"><b>📖 마법 11회</b> 뽑으면 → <b>화염구 Lv.2 쌍둥이 진화</b> + <b>에픽 [연쇄 낙뢰] 확정</b>!</div>
+                    <div class="bar"><div class="bar-f gold" style="width:74%"></div><div class="bar-t">Lv.1 (11/15) → Lv.2 달성 시 전설 1% 해금!</div></div>
+                    <div class="cta gold">✨ 추천: 마법 11회 바로 소환 (💎 450)</div>
+                  </div>
+                  <div class="box">
+                    <div style="display:flex;justify-content:space-between;font-size:10px"><b>🪄 장비 소환 (Lv.1)</b><span style="color:#7dd3fc">ⓘ 확률표</span></div>
+                    <div style="font-size:9px;color:#cbd5e1">최고 보상: <b style="color:#fb7185">아카식 성유물</b> · 중복은 4→1 자동 합성</div>
+                    <div class="grid2"><div class="cta">11회 💎450</div><div class="cta dim">35회 💎1350</div></div>
+                  </div>
+                  <div class="box">
+                    <div style="display:flex;justify-content:space-between;font-size:10px"><b>✨ 정령 소환 (Lv.1)</b><span style="color:#fde047">5회 홍염 확정!</span></div>
+                    <div style="font-size:9px;color:#cbd5e1">전장에 합류해 자동 사격 · 중복은 정령 Lv.UP</div>
+                    <div class="grid2"><div class="cta purple">5회 💎450</div><div class="cta dim">15회 💎1250</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sw-bar" data-target="s1">
+          <button class="sw-btn on" data-t="magic">📖 마법서</button>
+          <button class="sw-btn" data-t="gear">🪄 장비</button>
+          <button class="sw-btn" data-t="summon">🔮 뽑기</button>
+        </div>
+
+        <div class="ans4">
+          <div><b>① 강화 깊이:</b> 상단 인스펙터에서 <code>Lv.2→4→7</code> 진화 트랙과 현재 위치 즉시 확인</div>
+          <div><b>② 좋은 것 구분:</b> 하단 그리드 등급 테두리 + 클릭 시 <code>장착 대비 +73%▲</code> 즉시 비교</div>
+          <div><b>③ 필요 수량:</b> 굵은 초록/파랑 게이지에 <code>3/2 지금 가능</code> · <code>2개 더 모으면 승격!</code> 명시</div>
+          <div><b>④ 뽑기 가이드:</b> 맨 위 <code>🎯 지금 추천</code> + <code>Lv.2까지 4회 남음(전설 해금)</code>으로 망설임 제로</div>
+        </div>
+      </article>
+
+      <!-- ================= PROPOSAL 2 ================= -->
+      <article class="prop-card">
+        <div>
+          <div class="prop-num">안 2 · TIER LADDER ROADMAP (등급 사다리 · 합성 트리형)</div>
+          <div class="prop-name">“일반에서 신화까지 한눈에 보이는 수직 사다리”</div>
+          <div class="prop-sub"><em>버섯커 키우기 · 아처로</em> 스타일. 모든 마법·장비를 <b>신화→전설→에픽→레어→일반</b> 계단으로 정렬하고, 내 현재 위치와 다음 목표를 직관적으로 연결!</div>
+        </div>
+
+        <div class="phone-wrap">
+          <div class="phone" id="s2">
+            <div class="bg-blur"></div>
+            <div class="top-mini-hud"><span class="tm-pill">1서클 · ⚔ 3.4K</span><span class="tm-pill">G 775 · 💎 1,040</span></div>
+            <div class="pop">
+              <div class="pop-h"><span data-title="s2">📖 마법 등급 사다리 (목표 한눈에)</span><span class="pop-x">✕</span></div>
+              <div class="pop-b">
+                <!-- TAB 1: MAGIC -->
+                <div class="tab-view" data-tab="magic">
+                  <div class="box purple" style="padding:6px 8px">
+                    <div style="display:flex;justify-content:space-between;font-size:9.5px"><span class="r-tag rt-myt">신화 · 최종 목표</span><span class="gld">피해 2,000% · 은하심판</span></div>
+                    <div class="row" style="padding:4px 6px"><span>🌟 <b>성좌의 심판</b> (소환 Lv.3부터 등장)</span><span style="color:#fda4af">🔒 목표</span></div>
+                  </div>
+                  <div class="box" style="padding:6px 8px;border-color:rgba(251,191,36,0.45)">
+                    <div style="display:flex;justify-content:space-between;font-size:9.5px"><span class="r-tag rt-leg">전설 · 2종</span><span>피해 1,200~1,300%</span></div>
+                    <div class="grid2">
+                      <div class="row" style="padding:4px 5px"><span>🐉 용숨결</span><span>🔒</span></div>
+                      <div class="row" style="padding:4px 5px"><span>☀️ 태양신성</span><span>🔒</span></div>
+                    </div>
+                  </div>
+                  <div class="box" style="padding:6px 8px;border-color:rgba(192,132,252,0.5)">
+                    <div style="display:flex;justify-content:space-between;font-size:9.5px"><span class="r-tag rt-epi">에픽 · 보유중!</span><span class="up">핵심 주력 딜러</span></div>
+                    <div class="row hi" style="padding:4px 6px"><span>⚡ <b>연쇄 낙뢰 Lv.1</b> · <span class="lack">조각 2개 부족</span></span><span class="cta" style="padding:2px 6px;font-size:9px">장착</span></div>
+                  </div>
+                  <div class="box" style="padding:6px 8px">
+                    <div style="display:flex;justify-content:space-between;font-size:9.5px"><span class="r-tag rt-com">일반/고급 · 강화 준비!</span><span class="up">2종 진화 가능</span></div>
+                    <div class="row hi" style="padding:4px 6px"><span>🔥 <b>화염구 Lv.1</b> → <b>Lv.2 2연발!</b> (3/2)</span><span class="cta gold" style="padding:2px 6px;font-size:9px">⬆ 진화</span></div>
+                    <div class="row" style="padding:4px 6px"><span>❄️ <b>빙결 파편 Lv.1</b> → <b>Lv.2 5발!</b> (5/2)</span><span class="cta gold" style="padding:2px 6px;font-size:9px">⬆ 진화</span></div>
+                  </div>
+                </div>
+
+                <!-- TAB 2: GEAR -->
+                <div class="tab-view hide" data-tab="gear">
+                  <div style="font-size:9.5px;color:#fde68a;text-align:center;font-weight:800">▲ 같은 장비 4개 모으면 바로 위 단계로 자동 승격! ▲</div>
+                  <div class="row" style="border-color:#fb7185;opacity:.75"><span><span class="r-tag rt-myt">10단계 신화</span> <b>아카식 성유물</b></span><b style="color:#fda4af">+1,350%</b></div>
+                  <div class="row" style="border-color:#c084fc;opacity:.85"><span><span class="r-tag rt-epi">7단계 에픽</span> <b>뇌신의 창</b></span><b style="color:#d8b4fe">+280%</b></div>
+                  <div class="row" style="border-color:#38bdf8"><span><span class="r-tag rt-rar">6단계 다음목표</span> <b>빙하 셉터</b></span><b class="up">+175% (+60%▲)</b></div>
+                  <div style="text-align:center;font-size:9.5px;color:#fde047;font-weight:900">⬆ 불사조 2개 더 필요 (현재 2/4) ⬆</div>
+                  <div class="row hi"><span><span class="r-tag rt-rar">5단계 ◀ 장착중</span> <b>불사조 지팡이</b></span><b>+115%</b></div>
+                  <div style="text-align:center;font-size:9.5px;color:#4ade80;font-weight:900">⬆ 자수정 4/4 — 지금 바로 성좌 합성 가능! ⬆</div>
+                  <div class="row" style="border-color:#4ade80"><span><span class="r-tag rt-unc">3단계</span> <b>자수정 로드 (4/4)</b></span><span class="cta gold" style="padding:3px 7px;font-size:9px">⚡ 합성!</span></div>
+                  <div class="cta" style="margin-top:auto">⚡ 가능한 모든 단계 한 번에 일괄 합성</div>
+                </div>
+
+                <!-- TAB 3: SUMMON -->
+                <div class="tab-view hide" data-tab="summon">
+                  <div class="box gold">
+                    <div style="font-size:10px;font-weight:900;color:#fde047">📈 소환 레벨 올릴수록 신화·전설이 열립니다!</div>
+                    <div class="m-track">
+                      <div class="m-step done">Lv.1 (현재)<br/>에픽 4%</div>
+                      <div class="m-step next">Lv.2 (4회남음)<br/>전설 1% 해금!</div>
+                      <div class="m-step">Lv.3<br/>신화 0.5% 해금!</div>
+                    </div>
+                  </div>
+                  <div class="box">
+                    <div style="display:flex;justify-content:space-between;font-size:10px"><b>🪄 장비 소환</b><span class="gld">Lv.1 · 레어확정 D-0</span></div>
+                    <div class="bar"><div class="bar-f gold" style="width:73%"></div><div class="bar-t">11 / 15회 (4회 더 뽑으면 Lv.2 전설 해금!)</div></div>
+                    <div class="grid2"><div class="cta">11회 💎450</div><div class="cta gold">35회 💎1350</div></div>
+                  </div>
+                  <div class="box">
+                    <div style="display:flex;justify-content:space-between;font-size:10px"><b>📖 마법 소환</b><span class="up">Lv.1 · 에픽확정!</span></div>
+                    <div class="bar"><div class="bar-f" style="width:10%"></div><div class="bar-t">0 / 15회 (첫 11회 시 연쇄낙뢰+화염구 조각!)</div></div>
+                    <div class="grid2"><div class="cta purple">11회 💎450</div><div class="cta gold">35회 💎1350</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sw-bar" data-target="s2">
+          <button class="sw-btn on" data-t="magic">📖 마법서</button>
+          <button class="sw-btn" data-t="gear">🪄 장비</button>
+          <button class="sw-btn" data-t="summon">🔮 뽑기</button>
+        </div>
+
+        <div class="ans4">
+          <div><b>① 강화 깊이:</b> 내가 10단계 중 몇 계단(◀ 내 위치)에 와 있는지 수직으로 직관 표시</div>
+          <div><b>② 좋은 것 구분:</b> 맨 위 <b>신화→전설→에픽</b> 위계가 절대 헷갈리지 않음 (최종 목표가 늘 시야에)</div>
+          <div><b>③ 필요 수량:</b> 계단 화살표 사이에 <code>⬆ 2개 더 필요</code> · <code>⬆ 4/4 합성 가능!</code> 바로 표기</div>
+          <div><b>④ 뽑기 가이드:</b> <b>Lv.1→Lv.2→Lv.3 해금 로드맵</b>으로 “왜 계속 뽑아야 좋은 게 나오는지” 완벽 납득</div>
+        </div>
+      </article>
+
+      <!-- ================= PROPOSAL 3 ================= -->
+      <article class="prop-card">
+        <div>
+          <div class="prop-num">안 3 · VISUAL CARD DECK &amp; BANNER SHOWCASE (비주얼 카드·쇼케이스형)</div>
+          <div class="prop-name">“글자 줄이고 직관 카드 + 원신식 대형 뽑기 배너”</div>
+          <div class="prop-sub"><em>클래시 로얄 카드 + 원신/스타레일 가챠</em> 감성. 빡빡한 글자를 걷어내고 <b>2열 큰 카드 + S/A/B 티어 뱃지 + 한 배너 집중 쇼케이스</b>로 시각적 쾌감 극대화!</div>
+        </div>
+
+        <div class="phone-wrap">
+          <div class="phone" id="s3">
+            <div class="bg-blur"></div>
+            <div class="top-mini-hud"><span class="tm-pill">1서클 · ⚔ 3.4K</span><span class="tm-pill">G 775 · 💎 1,040</span></div>
+            <div class="pop">
+              <div class="pop-h"><span data-title="s3">📖 마법 카드덱 (S~B 티어)</span><span class="pop-x">✕</span></div>
+              <div class="pop-b">
+                <!-- TAB 1: MAGIC -->
+                <div class="tab-view" data-tab="magic">
+                  <div class="grid2" style="flex:1">
+                    <div class="box gold" style="justify-content:space-between">
+                      <div style="display:flex;justify-content:space-between"><span class="t-badge s">S티어</span><span class="r-tag rt-epi">에픽</span></div>
+                      <div style="text-align:center"><div style="font-size:26px">⚡</div><b class="j" style="font-size:12px">연쇄 낙뢰 Lv.1</b><div style="font-size:9px;color:#cbd5e1">피해 640% · 5연쇄</div></div>
+                      <div class="bar"><div class="bar-f" style="width:50%"></div><div class="bar-t">1/2 (-1개 부족)</div></div>
+                      <div class="cta" style="padding:4px">장착하기</div>
+                    </div>
+                    <div class="box" style="border-color:#4ade80;justify-content:space-between">
+                      <div style="display:flex;justify-content:space-between"><span class="t-badge b">주력</span><span class="r-tag rt-com">일반</span></div>
+                      <div style="text-align:center"><div style="font-size:26px">🔥</div><b class="j" style="font-size:12px">화염구 Lv.1</b><div style="font-size:9px;color:#fde047">Lv.2 시 2연발 진화!</div></div>
+                      <div class="bar"><div class="bar-f ok" style="width:100%"></div><div class="bar-t">3/2 강화 준비!</div></div>
+                      <div class="cta gold" style="padding:4px">⬆ Lv.2 진화!</div>
+                    </div>
+                    <div class="box" style="border-color:#4ade80;justify-content:space-between">
+                      <div style="display:flex;justify-content:space-between"><span class="t-badge b">감속</span><span class="r-tag rt-com">일반</span></div>
+                      <div style="text-align:center"><div style="font-size:26px">❄️</div><b class="j" style="font-size:12px">빙결 파편 Lv.1</b><div style="font-size:9px;color:#fde047">Lv.2 시 5발 확장!</div></div>
+                      <div class="bar"><div class="bar-f ok" style="width:100%"></div><div class="bar-t">5/2 강화 준비!</div></div>
+                      <div class="cta gold" style="padding:4px">⬆ Lv.2 진화!</div>
+                    </div>
+                    <div class="box" style="opacity:.68;border-color:#fb7185;justify-content:space-between">
+                      <div style="display:flex;justify-content:space-between"><span class="t-badge s">SS</span><span class="r-tag rt-myt">신화</span></div>
+                      <div style="text-align:center"><div style="font-size:26px">🌟</div><b class="j" style="font-size:12px">성좌의 심판</b><div style="font-size:9px;color:#fda4af">피해 2,000% 광역</div></div>
+                      <div class="bar"><div class="bar-f" style="width:0%"></div><div class="bar-t">소환 Lv.3 해금</div></div>
+                      <div class="cta purple" style="padding:4px">뽑기 가기</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- TAB 2: GEAR -->
+                <div class="tab-view hide" data-tab="gear">
+                  <div class="grid2">
+                    <div class="box cyan" style="align-items:center;text-align:center">
+                      <span class="r-tag rt-rar">장착 지팡이</span>
+                      <span class="part-w lg" style="background-position:-184px 0"></span>
+                      <b class="j" style="font-size:11.5px">불사조 (+115%)</b>
+                      <div class="bar" style="width:100%"><div class="bar-f" style="width:50%"></div><div class="bar-t">2/4 (빙하까지 -2)</div></div>
+                    </div>
+                    <div class="box purple" style="align-items:center;text-align:center">
+                      <span class="r-tag rt-unc">장착 로브</span>
+                      <div style="font-size:30px;line-height:46px">🧥</div>
+                      <b class="j" style="font-size:11.5px">비전 로브 (+45%)</b>
+                      <div class="bar" style="width:100%"><div class="bar-f ok" style="width:100%"></div><div class="bar-t">4/4 합성 가능!</div></div>
+                    </div>
+                  </div>
+                  <div class="box gold">
+                    <div style="font-size:10px;font-weight:900;color:#fde047">🌟 다음 목표 (지금보다 훨씬 강한 장비!)</div>
+                    <div class="row"><span><span class="r-tag rt-rar">6단계</span> 빙하 성녀 셉터</span><b class="up">+175% (+60%▲)</b></div>
+                    <div class="row"><span><span class="r-tag rt-epi">7단계</span> 뇌신의 창 스태프</span><b class="up">+280% (+165%▲)</b></div>
+                  </div>
+                  <div class="grid2" style="margin-top:auto"><div class="cta gold">⚡ 일괄 합성 (2건)</div><div class="cta">✨ 최고 장착</div></div>
+                </div>
+
+                <!-- TAB 3: SUMMON -->
+                <div class="tab-view hide" data-tab="summon">
+                  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px">
+                    <div class="cta purple" style="padding:5px;font-size:9.5px">📖 마법 배너</div>
+                    <div class="cta dim" style="padding:5px;font-size:9.5px">🪄 장비 배너</div>
+                    <div class="cta dim" style="padding:5px;font-size:9.5px">✨ 정령 배너</div>
+                  </div>
+                  <div class="box purple" style="flex:1;justify-content:space-between;text-align:center;padding:12px 10px">
+                    <div style="display:flex;justify-content:space-between;align-items:center"><span class="t-badge s">PICKUP · 에픽 확정</span><span class="r-tag rt-leg">소환 Lv.1</span></div>
+                    <div>
+                      <div style="font-size:44px;filter:drop-shadow(0 0 14px #fde047)">⚡</div>
+                      <div class="j" style="font-size:17px;color:#fde047">연쇄 낙뢰 + 화염구 진화!</div>
+                      <div style="font-size:10px;color:#e2e8f0;margin-top:3px">첫 11회 소환 시 <b>S티어 에픽 마법</b> 즉시 획득 + <b>화염구 Lv.2 진화 조각</b> 확정 지급!</div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:5px">
+                      <div class="bar"><div class="bar-f gold" style="width:73%"></div><div class="bar-t">천장 &amp; Lv.2(전설 해금)까지 4회 남음!</div></div>
+                      <div class="grid2">
+                        <div class="cta">11회 소환 💎450</div>
+                        <div class="cta gold">35회 대량 💎1350</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sw-bar" data-target="s3">
+          <button class="sw-btn on" data-t="magic">📖 마법서</button>
+          <button class="sw-btn" data-t="gear">🪄 장비</button>
+          <button class="sw-btn" data-t="summon">🔮 뽑기</button>
+        </div>
+
+        <div class="ans4">
+          <div><b>① 강화 깊이:</b> 카드마다 직관적 초록/파랑 게이지 + <code>Lv.2 시 2연발!</code> 한 줄 핵심</div>
+          <div><b>② 좋은 것 구분:</b> <b>SS/S/A 티어 배지</b>와 대형 아이콘으로 0.5초 만에 1티어 마법·장비 식별</div>
+          <div><b>③ 필요 수량:</b> 카드 바 안에 <code>-1개 부족</code> · <code>3/2 강화 준비!</code> 큼직하게 강조</div>
+          <div><b>④ 뽑기 가이드:</b> 한 번에 1배너 대형 쇼케이스로 <b>“뭘 노리고 뽑는지”</b> 압도적 비주얼 전달</div>
+        </div>
+      </article>
+
+      <!-- ================= PROPOSAL 4 ================= -->
+      <article class="prop-card">
+        <div>
+          <div class="prop-num">안 4 · SMART COACH ACTION (자동 코칭 · 생각할 필요 없는 UX)</div>
+          <div class="prop-name">“지금 뭘 해야 제일 세지는지 게임이 1순위로 알려줌”</div>
+          <div class="prop-sub"><em>세븐나이츠 키우기 · AFK 저니</em> 방식. 어느 화면을 열든 맨 위에 <b>[💡 지금 가장 추천하는 1클릭 행동]</b> 카드가 자동 계산되어 초보자도 0초 판단!</div>
+        </div>
+
+        <div class="phone-wrap">
+          <div class="phone" id="s4">
+            <div class="bg-blur"></div>
+            <div class="top-mini-hud"><span class="tm-pill">1서클 · ⚔ 3.4K</span><span class="tm-pill">G 775 · 💎 1,040</span></div>
+            <div class="pop">
+              <div class="pop-h"><span data-title="s4">📖 마법서 · 스마트 코치</span><span class="pop-x">✕</span></div>
+              <div class="pop-b">
+                <!-- TAB 1: MAGIC -->
+                <div class="tab-view" data-tab="magic">
+                  <div class="box gold">
+                    <div style="font-size:10px;font-weight:900;color:#fde047">💡 지금 제일 세지는 방법 (자동 추천!)</div>
+                    <div style="font-size:10.5px;color:#fff"><b>화염구 Lv.2 강화</b> + <b>에픽 연쇄낙뢰 장착</b> 시<br/>전투력 <b class="up">▲ +1,240 (+36%)</b> 즉시 상승!</div>
+                    <div class="cta gold">⚡ 추천대로 한 번에 강화·장착!</div>
+                  </div>
+                  <div style="font-size:9.5px;color:#4ade80;font-weight:900">✅ 지금 강화 가능 (2종)</div>
+                  <div class="row hi"><span>🔥 화염구 Lv.1 → Lv.2 (<b>2연발 진화</b>)</span><b class="up">3/2 가능</b></div>
+                  <div class="row"><span>❄️ 빙결 파편 Lv.1 → Lv.2 (<b>5발 확장</b>)</span><b class="up">5/2 가능</b></div>
+                  <div style="font-size:9.5px;color:#fda4af;font-weight:900;margin-top:2px">⏳ 조각 조금만 더 모으면 강화!</div>
+                  <div class="row"><span>⚡ 연쇄 낙뢰 [에픽] Lv.1</span><b class="lack">1개 부족 (1/2)</b></div>
+                  <div class="row"><span>☄️ 운석 낙하 [레어] Lv.1</span><b class="lack">2개 부족 (0/2)</b></div>
+                </div>
+
+                <!-- TAB 2: GEAR -->
+                <div class="tab-view hide" data-tab="gear">
+                  <div class="box cyan">
+                    <div style="font-size:10px;font-weight:900;color:#7dd3fc">💡 장비 코치 요약</div>
+                    <div style="font-size:10px;color:#fff">• <b>자수정 4개</b> 보유 → 합성하면 <b class="gld">성좌 완드</b> 해금!<br/>• <b>불사조 2개</b> 더 뽑으면 <b class="up">빙하 셉터(+175%)</b> 승격!</div>
+                    <div class="cta gold">⚡ 추천: 일괄 합성 + 최고 장착</div>
+                  </div>
+                  <div class="row hi"><span>🪄 현재 지팡이: <b>불사조 [레어]</b></span><b class="up">+115%</b></div>
+                  <div class="row"><span>🧥 현재 로브: <b>비전 [고급]</b></span><b class="up">+45%</b></div>
+                  <div class="box" style="margin-top:auto">
+                    <div style="font-size:9.5px;color:#94a3b8">다음 등급 점프까지 남은 재료</div>
+                    <div class="bar"><div class="bar-f" style="width:50%"></div><div class="bar-t">불사조 2 / 4 (장비 뽑기로 2개 더 획득 시 빙하!)</div></div>
+                    <div class="cta purple" style="margin-top:3px">🔮 부족한 장비 2개 뽑으러 가기 →</div>
+                  </div>
+                </div>
+
+                <!-- TAB 3: SUMMON -->
+                <div class="tab-view hide" data-tab="summon">
+                  <div class="box gold">
+                    <div style="font-size:10px;font-weight:900;color:#fde047">🎯 보유 보석 💎1,040 — 최적 뽑기 순서 추천!</div>
+                    <div style="font-size:9.8px;color:#fff">① <b>마법 11회</b> (에픽 확정 + 화염구 진화!)<br/>② <b>정령 5회</b> (전장 동료 1기 추가 합류!)</div>
+                  </div>
+                  <div class="box purple">
+                    <div style="display:flex;justify-content:space-between;font-size:10px"><b>📖 마법 소환</b><span class="t-badge s">1순위 추천</span></div>
+                    <div style="font-size:9px;color:#cbd5e1">광역 사냥·스킬 진화가 급할 때 최고 효율!</div>
+                    <div class="cta gold">✨ 11회 소환 (💎 450)</div>
+                  </div>
+                  <div class="box cyan">
+                    <div style="display:flex;justify-content:space-between;font-size:10px"><b>🪄 장비 소환</b><span class="r-tag rt-rar">2순위 · 외형변신</span></div>
+                    <div style="font-size:9px;color:#cbd5e1">기본 공격력·보스 딜이 막힐 때 추천! (Lv.2까지 4회)</div>
+                    <div class="cta">11회 소환 (💎 450)</div>
+                  </div>
+                  <div class="box">
+                    <div style="display:flex;justify-content:space-between;font-size:10px"><b>✨ 정령 소환</b><span class="r-tag rt-unc">동료 추가</span></div>
+                    <div class="cta dim">5회 소환 (💎 450)</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sw-bar" data-target="s4">
+          <button class="sw-btn on" data-t="magic">📖 마법서</button>
+          <button class="sw-btn" data-t="gear">🪄 장비</button>
+          <button class="sw-btn" data-t="summon">🔮 뽑기</button>
+        </div>
+
+        <div class="ans4">
+          <div><b>① 강화 깊이:</b> 강화 가능 / 조각 부족(1~2개) 자동 분류로 진행 상태가 즉각 요약</div>
+          <div><b>② 좋은 것 구분:</b> “연쇄낙뢰 장착 시 +36%▲”처럼 <b>실제 내 전투력 변화량</b>으로 설명</div>
+          <div><b>③ 필요 수량:</b> 부족한 조각·재료 옆에 <code>1개 부족</code> + <code>뽑으러 가기 →</code> 단축 버튼 직결</div>
+          <div><b>④ 뽑기 가이드:</b> “화력 막히면 장비 / 광역 필요하면 마법” + <b>1순위·2순위 추천 뱃지</b> 제시</div>
+        </div>
+      </article>
+
+      <!-- ================= PROPOSAL 5 ================= -->
+      <article class="prop-card">
+        <div>
+          <div class="prop-num">안 5 · COMPARISON &amp; DPS ANALYTICS (비교 시트 · 실전 딜 비중형)</div>
+          <div class="prop-name">“장착 중 vs 후보 1:1 비교 + 실제 딜 비중으로 증명”</div>
+          <div class="prop-sub"><em>디아블로 비교 툴팁 + RPG 딜미터</em> 방식. “어떤 마법·장비가 진짜 센지”를 추측이 아니라 <b>실전 DPS 비중 막대 &amp; 좌우 1:1 수치 비교</b>로 투명하게 증명!</div>
+        </div>
+
+        <div class="phone-wrap">
+          <div class="phone" id="s5">
+            <div class="bg-blur"></div>
+            <div class="top-mini-hud"><span class="tm-pill">1서클 · ⚔ 3.4K</span><span class="tm-pill">G 775 · 💎 1,040</span></div>
+            <div class="pop">
+              <div class="pop-h"><span data-title="s5">📖 마법 DPS &amp; 성장표</span><span class="pop-x">✕</span></div>
+              <div class="pop-b">
+                <!-- TAB 1: MAGIC -->
+                <div class="tab-view" data-tab="magic">
+                  <div class="box cyan">
+                    <div style="font-size:9.5px;font-weight:900;color:#7dd3fc">📊 현재 덱 예상 DPS 비중 (누가 제일 센가?)</div>
+                    <div style="display:flex;height:12px;border-radius:99px;overflow:hidden;font-size:8px;font-weight:900">
+                      <div style="width:46%;background:#c084fc;display:grid;place-items:center">⚡46%</div>
+                      <div style="width:31%;background:#fb923c;display:grid;place-items:center">🔥31%</div>
+                      <div style="width:23%;background:#38bdf8;display:grid;place-items:center">❄️23%</div>
+                    </div>
+                  </div>
+                  <div class="box">
+                    <div style="display:flex;justify-content:space-between;font-size:10px"><b>🔥 화염구 성장표 (현재 Lv.1 / 30)</b><span class="up">조각 3/2</span></div>
+                    <div class="row hi" style="padding:3px 6px"><span>Lv.1 → <b>Lv.2</b> (필요 2개)</span><span class="up">250%→330% · 2연발!</span></div>
+                    <div class="row" style="padding:3px 6px"><span>Lv.3 → <b>Lv.4</b> (누적 8개)</span><span>490% · 반경+35%</span></div>
+                    <div class="row" style="padding:3px 6px"><span>Lv.6 → <b>Lv.7</b> (누적 22개)</span><span>730% · 3연발!</span></div>
+                    <div class="cta gold">⬆ Lv.2 즉시 강화 (전투력 +467)</div>
+                  </div>
+                  <div class="row"><span>⚡ 연쇄 낙뢰 [에픽] · 초당 76%/s</span><b class="lack">조각 0/2</b></div>
+                </div>
+
+                <!-- TAB 2: GEAR -->
+                <div class="tab-view hide" data-tab="gear">
+                  <div style="font-size:9.5px;color:#7dd3fc;font-weight:900">⚖️ 장착 중 vs 다음 목표 1:1 정밀 비교</div>
+                  <div class="grid2">
+                    <div class="box" style="text-align:center">
+                      <span class="r-tag rt-rar">현재 장착 (5단계)</span>
+                      <span class="part-w" style="margin:2px auto;background-position:-128px 0"></span>
+                      <b class="j" style="font-size:11px">불사조 지팡이</b>
+                      <div style="font-size:10px">장착 <b>+115%</b></div>
+                      <div style="font-size:9px;color:#94a3b8">보유 +22%</div>
+                    </div>
+                    <div class="box gold" style="text-align:center">
+                      <span class="r-tag rt-rar">다음 승급 (6단계)</span>
+                      <span class="part-w" style="margin:2px auto;background-position:-160px 0"></span>
+                      <b class="j" style="font-size:11px;color:#fde047">빙하 성녀 셉터</b>
+                      <div style="font-size:10px">장착 <b class="up">+175% (+60%▲)</b></div>
+                      <div style="font-size:9px;color:#4ade80">보유 +32% (+10%▲)</div>
+                    </div>
+                  </div>
+                  <div class="box">
+                    <div style="font-size:9.5px;display:flex;justify-content:space-between"><span>승급 필요 재료 (4→1 규칙)</span><span class="lack">불사조 2개 부족</span></div>
+                    <div class="bar"><div class="bar-f" style="width:50%"></div><div class="bar-t">현재 2개 / 필요 4개 (50%)</div></div>
+                  </div>
+                  <div class="grid2" style="margin-top:auto"><div class="cta gold">⚡ 일괄 합성</div><div class="cta">✨ 최고 장착</div></div>
+                </div>
+
+                <!-- TAB 3: SUMMON -->
+                <div class="tab-view hide" data-tab="summon">
+                  <div style="font-size:9.5px;color:#fde68a;font-weight:900">📊 뽑기 효율 &amp; 기대 보상 투명 비교 (💎450 기준)</div>
+                  <div class="box cyan">
+                    <div style="display:flex;justify-content:space-between;font-size:10px"><b>🪄 장비 11회</b><span class="gld">Lv.1 → Lv.2까지 4회</span></div>
+                    <div style="font-size:9px;color:#cbd5e1">기대값: 일반6·고급3·레어2 · 중복은 자동 4→1 승격</div>
+                    <div class="cta">11회 뽑기 (💎450)</div>
+                  </div>
+                  <div class="box purple">
+                    <div style="display:flex;justify-content:space-between;font-size:10px"><b>📖 마법 11회</b><span class="up">에픽 1종 확정!</span></div>
+                    <div style="font-size:9px;color:#cbd5e1">기대값: 신규 2~3종 + 화염구 Lv.2 진화 조각 확보</div>
+                    <div class="cta gold">11회 뽑기 (💎450 · 추천)</div>
+                  </div>
+                  <div class="box">
+                    <div style="display:flex;justify-content:space-between;font-size:10px"><b>✨ 정령 5회</b><span class="gld">홍염 정령 확정!</span></div>
+                    <div style="font-size:9px;color:#cbd5e1">기대값: 전투 동료 즉시 합류 (공격력 +24% + 지원사격)</div>
+                    <div class="cta dim">5회 뽑기 (💎450)</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sw-bar" data-target="s5">
+          <button class="sw-btn on" data-t="magic">📖 마법서</button>
+          <button class="sw-btn" data-t="gear">🪄 장비</button>
+          <button class="sw-btn" data-t="summon">🔮 뽑기</button>
+        </div>
+
+        <div class="ans4">
+          <div><b>① 강화 깊이:</b> <code>Lv.1→2→4→7</code> 전체 성장표와 누적 필요 조각 수까지 한눈에 공개</div>
+          <div><b>② 좋은 것 구분:</b> <b>덱 예상 DPS 비중 바</b> + <b>장착 vs 목표 1:1 수치 비교</b>로 객관적 증명</div>
+          <div><b>③ 필요 수량:</b> 현재/필요/부족 수량과 달성률(%)을 숫자 테이블로 정확히 표기</div>
+          <div><b>④ 뽑기 가이드:</b> 💎450당 기대 획득량과 중복 자동 활용법을 투명하게 비교</div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- 3. MATRIX -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2 class="sec-title">3. 5개 내부 UX 안 한눈에 비교 &amp; 추천</h2>
+      <span class="badge gold">Decision Guide</span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>비교 기준</th>
+            <th>안 1 · 상단 상세 + 하단 그리드 ⭐</th>
+            <th>안 2 · 등급 사다리 로드맵</th>
+            <th>안 3 · 비주얼 카드 + 대형 배너</th>
+            <th>안 4 · 스마트 코치 자동 추천</th>
+            <th>안 5 · 1:1 비교 + DPS 분석</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="hl">
+            <td><strong>“얼마나 업그레이드 됐지?”</strong></td>
+            <td><span class="star">★★★★★</span> 진화 트랙 + 게이지</td>
+            <td>★★★★☆ 10단계 중 내 위치</td>
+            <td>★★★★☆ 카드별 게이지</td>
+            <td>★★★★☆ 가능/부족 자동 분류</td>
+            <td><span class="star">★★★★★</span> Lv.1~7 전체 성장표</td>
+          </tr>
+          <tr>
+            <td><strong>“뭐가 좋은 마법·장비지?”</strong></td>
+            <td><span class="star">★★★★★</span> 등급 그리드+비교▲</td>
+            <td><span class="star">★★★★★</span> 신화→일반 수직 위계</td>
+            <td><span class="star">★★★★★</span> SS/S/A 티어 뱃지</td>
+            <td>★★★★☆ 전투력 상승량 안내</td>
+            <td><span class="star">★★★★★</span> 실전 DPS 비중 증명</td>
+          </tr>
+          <tr>
+            <td><strong>“다음에 몇 개 필요하지?”</strong></td>
+            <td><span class="star">★★★★★</span> 굵은 바 + 부족 N개</td>
+            <td><span class="star">★★★★★</span> 계단 사이 화살표 표기</td>
+            <td>★★★★☆ 카드 하단 <code>-1개</code></td>
+            <td><span class="star">★★★★★</span> 부족 N개 + 뽑기 직결</td>
+            <td>★★★★☆ 현재/필요/누적 수치</td>
+          </tr>
+          <tr>
+            <td><strong>“뽑기 어떻게 하지?”</strong></td>
+            <td><span class="star">★★★★★</span> 추천+Lv.2해금+확률접기</td>
+            <td><span class="star">★★★★★</span> Lv.1→2→3 해금 트랙</td>
+            <td><span class="star">★★★★★</span> 1배너 대형 쇼케이스</td>
+            <td><span class="star">★★★★★</span> 1순위·2순위 상황별 코칭</td>
+            <td>★★★★☆ 기대값 투명 비교</td>
+          </tr>
+          <tr>
+            <td><strong>화면 복잡도 (깔끔함)</strong></td>
+            <td><strong>매우 깔끔 (정석)</strong></td>
+            <td>깔끔 (스크롤 직관)</td>
+            <td><strong>가장 시원·비주얼 강함</strong></td>
+            <td>매우 쉬움 (초보 친화)</td>
+            <td>정보 밀도 높음 (전략형)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="q4-grid">
+      <div class="q4" style="border-color:rgba(253,224,71,0.55)">
+        <h3>🥇 1순위 추천: 안 1 (상단 상세 + 하단 그리드) + 안 4의 [🎯 지금 추천]</h3>
+        <p>마법서·장비에서는 <strong>상단 인스펙터(진화 트랙·장착 대비 +N%▲·굵은 필요 조각 바) + 하단 전체 그리드</strong>로 “좋은 게 뭔지·몇 개 필요한지”를 완벽히 보여주고, 뽑기에서는 <strong>[🎯 지금 추천] + [Lv.2 전설 해금까지 N회]</strong>로 고민 없이 뽑게 만드는 최강 정석 조합입니다.</p>
+      </div>
+      <div class="q4" style="border-color:rgba(192,132,252,0.5)">
+        <h3>🥈 2순위 추천: 안 3 (비주얼 카드 + 원신식 1배너 쇼케이스)</h3>
+        <p>글자를 최대한 줄이고 <strong>SS/S/A 티어 배지</strong>와 <strong>대형 뽑기 쇼케이스</strong>로 감각적·시각적 임팩트를 중시하신다면 안 3이 가장 세련됩니다.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const TITLES = {
+  s1: { magic: '📖 마법서 (상세 인스펙터)', gear: '🪄 장비 (4→1 합성 인스펙터)', summon: '🔮 소환소 (추천 · 해금 가이드)' },
+  s2: { magic: '📖 마법 등급 사다리 (목표 한눈에)', gear: '🪄 장비 10단계 합성 사다리', summon: '🔮 소환 레벨 해금 로드맵' },
+  s3: { magic: '📖 마법 카드덱 (SS~B 티어)', gear: '🪄 장착 쇼케이스 & 목표 장비', summon: '🔮 대형 픽업 배너 쇼케이스' },
+  s4: { magic: '📖 마법서 · 스마트 코치', gear: '🪄 장비 · 자동 합성 코치', summon: '🔮 상황별 최적 뽑기 가이드' },
+  s5: { magic: '📖 마법 DPS & 성장표', gear: '🪄 장착 vs 목표 1:1 정밀 비교', summon: '🔮 뽑기 효율 투명 대시보드' },
+};
+document.querySelectorAll('.sw-bar').forEach(bar => {
+  const id = bar.getAttribute('data-target');
+  const phone = document.getElementById(id);
+  const titleEl = phone.querySelector(`[data-title="${id}"]`);
+  bar.addEventListener('click', ev => {
+    const btn = ev.target.closest('.sw-btn');
+    if (!btn) return;
+    const t = btn.getAttribute('data-t');
+    bar.querySelectorAll('.sw-btn').forEach(b => b.classList.toggle('on', b === btn));
+    phone.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('hide', v.getAttribute('data-tab') !== t));
+    if (titleEl && TITLES[id]?.[t]) titleEl.textContent = TITLES[id][t];
+  });
+});
+</script>
+</body>
+</html>

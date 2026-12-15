@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:," />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>대마법사 4종 마법 C~EX (patch-gg/pixelfx)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #131c31;
+      --line: rgba(255, 255, 255, 0.11);
+      --text: #eef3ff;
+      --muted: #93a4c7;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    }
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .topbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: calc(7px + env(safe-area-inset-top)) 12px 7px;
+      background: linear-gradient(180deg, #162138, #10182b);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .pill {
+      flex: 0 0 auto;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #ffe394;
+      background: rgba(255, 138, 42, 0.22);
+      border: 1px solid rgba(255, 194, 72, 0.50);
+    }
+    .title {
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-link {
+      flex: 0 0 auto;
+      padding: 5px 9px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #dbe6ff;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--line);
+    }
+
+    .spell-bar {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      padding: 6px 10px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--line);
+    }
+    .s-btn {
+      padding: 7px 4px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: #b8c7e4;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .s-btn.active {
+      background: color-mix(in srgb, var(--sc, #ff8a2a) 24%, rgba(16, 22, 38, 0.92));
+      border-color: var(--sc, #ff8a2a);
+      color: #ffffff;
+      box-shadow: 0 0 12px color-mix(in srgb, var(--sc, #ff8a2a) 30%, transparent);
+    }
+
+    .stage-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      position: relative;
+      background: #13221a;
+      overflow: hidden;
+    }
+    canvas#stage {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .hud-top {
+      position: absolute;
+      z-index: 4;
+      top: 10px; left: 10px; right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .hud-badge {
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(10, 15, 28, 0.86);
+      border: 1px solid rgba(255, 198, 92, 0.55);
+      color: #ffe299;
+      backdrop-filter: blur(4px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .hud-tools { display: flex; flex: 0 0 auto; gap: 4px; pointer-events: auto; }
+    .mini-btn {
+      padding: 4px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(10, 15, 28, 0.82);
+      color: #e9f0ff;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .mini-btn.active {
+      background: rgba(255, 146, 36, 0.90);
+      border-color: #ffd37a;
+      color: #160c02;
+    }
+    .hud-bottom-note {
+      position: absolute;
+      z-index: 4;
+      left: 10px; right: 10px;
+      bottom: 8px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #eef4ff;
+      background: rgba(10, 15, 28, 0.78);
+      pointer-events: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .deck {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+      background: var(--panel);
+      border-top: 1px solid var(--line);
+    }
+    .grade-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+    .g-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 2px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd8f5;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+    .g-btn:active { transform: scale(0.96); }
+    .g-btn strong { font-size: 12px; font-weight: 900; line-height: 1.1; white-space: nowrap; color: var(--gc, #ffd675); }
+    .g-btn span { font-size: 9.5px; color: #9ab0d4; line-height: 1.1; white-space: nowrap; }
+    .g-btn.active {
+      background: color-mix(in srgb, var(--gc, #ff9a3c) 22%, rgba(16, 22, 38, 0.92));
+      border-color: var(--gc, #ff9a3c);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--gc, #ff9a3c) 32%, transparent);
+    }
+    .g-btn.active span { color: #ffffff; font-weight: 700; }
+
+    .desc-box {
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line);
+      font-size: 10.5px;
+      line-height: 1.40;
+      color: #d6e2fb;
+    }
+    .desc-box strong { color: #ffd675; }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr 0.85fr;
+      gap: 7px;
+    }
+    .act-btn {
+      padding: 9px 6px;
+      border-radius: 11px;
+      border: none;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .act-fire {
+      background: linear-gradient(135deg, #ff8b24, #e64d14);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(235, 86, 20, 0.35);
+    }
+    .act-sub {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e6eeff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .act-sub.active {
+      background: rgba(114, 178, 255, 0.22);
+      border-color: rgba(132, 194, 255, 0.72);
+      color: #cfe6ff;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="pill" id="enginePill">나선 6선</span>
+        <span class="title">대마법사 4종 마법 C~EX 진화</span>
+      </div>
+      <div style="display:flex;gap:6px;flex:0 0 auto">
+        <a class="nav-link" href="./vfx-spiral/index.html">6단계 비교</a>
+        <a class="nav-link" id="openGameLink" href="./?art=cute&sample=spells&spell=fireball&fbGrade=C&fbTrack=spiral">실게임 보기</a>
+      </div>
+    </header>
+
+    <div class="spell-bar" id="spellBar" role="tablist" aria-label="기획 마법 4종 선택">
+      <button type="button" class="s-btn active" data-spell="fireball" style="--sc:#ff8a2a">화염구</button>
+      <button type="button" class="s-btn" data-spell="frost" style="--sc:#7cdfff">서리고리</button>
+      <button type="button" class="s-btn" data-spell="lightning" style="--sc:#7cbcff">연쇄번개</button>
+      <button type="button" class="s-btn" data-spell="blackhole" style="--sc:#c57aff">블랙홀</button>
+    </div>
+
+    <main class="stage-wrap">
+      <canvas id="stage"></canvas>
+
+      <div class="hud-top">
+        <span class="hud-badge" id="hudStatus">C 초급: 불꽃탄 (×1.00)</span>
+        <div class="hud-tools">
+          <button type="button" class="mini-btn active" id="btnEngine">나선 6선</button>
+          <button type="button" class="mini-btn" id="btnBg">초원</button>
+          <button type="button" class="mini-btn active" id="btnAuto">자동</button>
+        </div>
+      </div>
+
+      <div class="hud-bottom-note" id="hudNote">도메인 워프 FBM 볼류메트릭 + 유체 리본 + 일식 임팩트 시그니처 엔진</div>
+    </main>
+
+    <section class="deck">
+      <div class="grade-grid" id="gradeBar" role="group" aria-label="마법 그레이드 C에서 EX까지 6단계">
+        <button type="button" class="g-btn active" data-grade="0" style="--gc:#8fd16a"><strong>C</strong><span>초급</span></button>
+        <button type="button" class="g-btn" data-grade="1" style="--gc:#4fb4ff"><strong>B</strong><span>중급</span></button>
+        <button type="button" class="g-btn" data-grade="2" style="--gc:#c98bff"><strong>A</strong><span>상급</span></button>
+        <button type="button" class="g-btn" data-grade="3" style="--gc:#ffad42"><strong>S</strong><span>특급</span></button>
+        <button type="button" class="g-btn" data-grade="4" style="--gc:#ff5c7a"><strong>SS</strong><span>초월</span></button>
+        <button type="button" class="g-btn" data-grade="5" style="--gc:#ffe97a"><strong>EX</strong><span>신화</span></button>
+      </div>
+
+      <div class="desc-box" id="descBox"></div>
+
+      <div class="action-row">
+        <button type="button" class="act-btn act-fire" id="btnFire">마법 발사 (터치)</button>
+        <button type="button" class="act-btn act-sub" id="btnSpeed">1.0x</button>
+        <button type="button" class="act-btn act-sub" id="btnBgAlt">배경: 초원</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import {
+      SPELL_META,
+      createPixelBlitter, createPixelFxPool,
+      spawnFireCast, createFireProj, spawnFireImpact,
+      spawnFrostSpellFx, spawnLightningSpellFx, spawnBlackholeSpellFx,
+      spawnSpellBanner,
+    } from './pixelfx/spells-pixelfx.js';
+    import {
+      SPIRAL_GRADES,
+      createSpiralFireballEngine,
+    } from './vfx-spiral/spiral-engine-esm.js';
+    import {
+      SPIRAL_SPELL_META,
+      createSpiralSpellsEngine,
+    } from './vfx-spiral/spiral-spells-esm.js';
+    import {
+      SIGNATURE_GRADES,
+      createSignatureFireballEngine,
+    } from './vfx-signature/arcane-fireball.js';
+
+    const TAU = Math.PI * 2;
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    let randomSeed = 41;
+    const random = () => { randomSeed = (Math.imul(randomSeed, 1664525) + 1013904223) >>> 0; return randomSeed / 4294967296; };
+    const rand = (lo, hi) => lo + random() * (hi - lo);
+
+    const BG_LIST = [
+      { key: 'meadow', label: '초원', dark: false },
+      { key: 'grove', label: '어둠숲', dark: true },
+      { key: 'dunes', label: '사막', dark: false },
+      { key: 'maples', label: '가을숲', dark: false },
+      { key: 'dark', label: '다크', dark: true },
+    ];
+    const SPEEDS = [
+      { mul: 1.0, label: '1.0x' },
+      { mul: 0.42, label: '0.42x' },
+      { mul: 0.18, label: '분해 0.18x' },
+    ];
+
+    const W = 540, H = 360;
+    const PX_SCALE = 2;
+    const cv = document.getElementById('stage');
+    const ctx = cv.getContext('2d');
+    const blitter = createPixelBlitter(W / PX_SCALE, H / PX_SCALE);
+    const pool = createPixelFxPool();
+    const spiralEngine = createSpiralFireballEngine(0.94);
+    const spiralSpells = createSpiralSpellsEngine(0.94);
+    const sigEngine = createSignatureFireballEngine(0.96);
+
+    const SPIRAL_DESC = [
+      '<strong>C 초급 / 불씨 탄 (x1.00)</strong> - 단일 나선 불꽃 꼬리 + 스냅 화약 2D 착탄 + 초승달 연기 침식',
+      '<strong>B 중급 / 나선 화염구 (x1.35)</strong> - 이중 나선 리본 궤적 + 스캘롭 지면 충격파 + 포물선 불씨 4줄기',
+      '<strong>A 상급 / 폭염 화약구 (x1.85)</strong> - 보텍스 코어 링 + 이중 충격파 + 구름 돔 폭발 & 지면 용암 균열',
+      '<strong>S 특급 / 소용돌이 화염구 (x2.55)</strong> - 3중 궤도 초승달 리본 + 착탄 미니 3D 화염 회오리 기둥 발현',
+      '<strong>SS 초월 / 열풍 회오리 탄 (x3.60)</strong> - 역회전 보텍스 + 나팔형 3D 화염 토네이도 기둥 & 지면 소용돌이',
+      '<strong>EX 신화 / 홍련 나선염 (x5.20)</strong> - 소용돌이 시전진 + 4중 나선 리본 + 이중 나선 화염 토네이도 & 용암 균열',
+    ];
+
+    const SIG_DESC = [
+      '<strong>C 초급 / 엠버 코멧 (×1.00)</strong> - 18포인트 유체 리본 비행 + 다크 연기 대비 + 도메인 워프 볼류메트릭 침식 폭발',
+      '<strong>B 중급 / 트윈 아크 블레이즈 (×1.35)</strong> - 이중 나선 리본 + 호위 성화 2기 + 프리즘 충격파 및 그을음 크레이터',
+      '<strong>A 상급 / 이그니스 볼텍스 (×1.85)</strong> - 초음속 충격 콘 + 관통 섬광 후 회오리 화염 기둥 + 잔류 화상 위습',
+      '<strong>S 특급 / 스타파이어 노바 (×2.55)</strong> - 고온 백청 성화 코어 + 회전 에너지 아크 + 지속 청염 용암 균열 장판',
+      '<strong>SS 초월 / 아스트랄 메테오 (×3.60)</strong> - 불사조 날개 오라 + 천공 차원문 3연 성운 유성 낙하 -> 초신성 피니시',
+      '<strong>EX 신화 / 금주: 솔라 이클립스 (×5.20)</strong> - 일식 암전 + 흑태양 특이점 임팩트 -> 3연 황금 볼텍스 태양관 대폭발',
+    ];
+
+    const images = {};
+    let monsterFlashCanvas = null;
+    let monsterIceCanvas = null;
+    function loadImg(key, src) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          images[key] = img;
+          if (key === 'monsters') {
+            const makeTint = (col) => {
+              const c = document.createElement('canvas');
+              c.width = img.width; c.height = img.height;
+              const cx = c.getContext('2d');
+              cx.drawImage(img, 0, 0);
+              cx.globalCompositeOperation = 'source-in';
+              cx.fillStyle = col;
+              cx.fillRect(0, 0, c.width, c.height);
+              return c;
+            };
+            monsterFlashCanvas = makeTint('#ffffff');
+            monsterIceCanvas = makeTint('#7be6ff');
+          }
+          resolve();
+        };
+        img.onerror = () => resolve();
+        img.src = src;
+      });
+    }
+
+    const heroPos = { x: 104, y: 248 };
+    const staffTip = { x: 134, y: 214 };
+    const defaultTarget = { x: 382, y: 248 };
+
+    const monsters = [
+      { baseX: 380, baseY: 248, x: 380, y: 248, z: 0, vx: 0, vy: 0, vz: 0, flash: 0, chill: 0, shock: 0, squash: 1, row: 0, phase: 0 },
+      { baseX: 342, baseY: 218, x: 342, y: 218, z: 0, vx: 0, vy: 0, vz: 0, flash: 0, chill: 0, shock: 0, squash: 1, row: 4, phase: 1 },
+      { baseX: 422, baseY: 224, x: 422, y: 224, z: 0, vx: 0, vy: 0, vz: 0, flash: 0, chill: 0, shock: 0, squash: 1, row: 8, phase: 2 },
+      { baseX: 356, baseY: 280, x: 356, y: 280, z: 0, vx: 0, vy: 0, vz: 0, flash: 0, chill: 0, shock: 0, squash: 1, row: 12, phase: 3 },
+      { baseX: 416, baseY: 276, x: 416, y: 276, z: 0, vx: 0, vy: 0, vz: 0, flash: 0, chill: 0, shock: 0, squash: 1, row: 2, phase: 1.7 },
+    ];
+
+    const projectiles = [];
+    const popups = [];
+    let pullWell = null;
+    let exBanner = null;
+    let primaryShots = 0;
+    let time = 0, shake = 0, hitstop = 0, heroCastTimer = 0;
+
+    const qs = new URLSearchParams(location.search);
+    const qsSpell = qs.get('spell');
+    let currentSpell = SPELL_META[qsSpell] ? qsSpell : 'fireball';
+    const rawEng = (qs.get('fbEngine') || 'spiral').toLowerCase();
+    let fbEngine = rawEng === 'pixelfx' ? 'pixelfx' : rawEng === 'signature' ? 'signature' : 'spiral';
+    let currentGrade = clamp(Number(qs.get('grade') ?? 0) || 0, 0, 5) | 0;
+    const isSpiralMode = () => fbEngine === 'spiral';
+    const isSpiralFire = () => currentSpell === 'fireball' && fbEngine === 'spiral';
+    const isSigFire = () => currentSpell === 'fireball' && fbEngine === 'signature';
+    let bgIdx = 0;
+    let speedIdx = 0;
+    let autoMode = true;
+    let manualPaused = false;
+    let cycleTimer = 0.25;
+
+    function activeGradeSpec() {
+      return SPELL_META[currentSpell].grades[currentGrade];
+    }
+
+    function resetArena() {
+      time = 0; primaryShots = 0; heroCastTimer = 0;
+      pool.clear();
+      spiralEngine.clear();
+      spiralSpells.clear();
+      sigEngine.clear();
+      projectiles.length = 0;
+      popups.length = 0;
+      pullWell = null;
+      exBanner = null;
+      hitstop = 0; shake = 0;
+      for (const m of monsters) {
+        m.x = m.baseX; m.y = m.baseY; m.z = 0;
+        m.vx = 0; m.vy = 0; m.vz = 0;
+        m.flash = 0; m.chill = 0; m.shock = 0; m.squash = 1;
+      }
+    }
+
+    function applyMonsterImpact(wx, wy, g, opts = {}) {
+      const { dmgMul = 1, shakeAmp = g.shake, stopSec = g.stop, grand = false, chill = 0, shock = 0, pull = 0 } = opts;
+      shake = Math.max(shake, shakeAmp);
+      if (pull > 0) {
+        pullWell = { x: wx, y: wy, strength: pull, age: 0, life: 0.85 };
+      }
+      const hitR = grand ? 164 : g.hitRadius;
+      let hitAny = false;
+      const dmgBase = 120 * g.mult * dmgMul;
+      for (const m of monsters) {
+        const dx = m.x - wx, dy = m.y - wy;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= hitR + 28) {
+          hitAny = true;
+          const nx = dist > 1 ? dx / dist : 0.6, ny = dist > 1 ? dy / dist : 0;
+          const falloff = clamp(1 - dist / (hitR + 42), 0.45, 1);
+          if (pull > 0) {
+            m.vx -= nx * 135 * pull;
+            m.vy -= ny * 95 * pull;
+          }
+          // Fire / Frost / Lightning: NO bouncing into the air or knockback sliding — clean in-place hit reaction!
+          m.flash = 0.11;
+          if (chill > 0) m.chill = Math.max(m.chill, chill);
+          if (shock > 0) m.shock = Math.max(m.shock, shock);
+          m.squash = grand ? 0.83 : 0.88;
+          const val = Math.max(15, Math.round(dmgBase * (0.93 + random() * 0.14)));
+          popups.push({
+            x: m.x + rand(-10, 10),
+            y: m.y - 44 - m.z,
+            vy: grand ? -56 : -44,
+            text: grand ? `${val}!` : String(val),
+            col: grand ? '#fff696' : g.dmgCol,
+            big: grand,
+            age: 0,
+            life: grand ? 0.85 : 0.62,
+          });
+        }
+      }
+      if (hitAny && stopSec > 0) hitstop = Math.max(hitstop, stopSec);
+    }
+
+    function castSpell(tx = defaultTarget.x, ty = defaultTarget.y) {
+      const g = activeGradeSpec();
+      primaryShots++;
+      heroCastTimer = 0.44;
+      cycleTimer = isSpiralMode() ? 1.85 : g.cycleSec;
+
+      const ox = staffTip.x + 10, oy = staffTip.y - 2;
+      const seed = Math.floor(rand(1, 90));
+      if (g.grade === 5 && !isSpiralMode()) exBanner = { spell: currentSpell, age: 0, life: 1.05 };
+
+      const heroPx = { x: heroPos.x / PX_SCALE, y: heroPos.y / PX_SCALE };
+      const staffPx = { x: ox / PX_SCALE, y: oy / PX_SCALE };
+      const targetPx = { x: tx / PX_SCALE, y: ty / PX_SCALE };
+
+      const handleBeat = (beat) => {
+        applyMonsterImpact(beat.x * PX_SCALE, beat.y * PX_SCALE, g, {
+          dmgMul: beat.dmgMul,
+          shakeAmp: beat.shake,
+          stopSec: beat.stop,
+          grand: Boolean(beat.grand),
+          chill: beat.chill || 0,
+          shock: beat.shock || 0,
+          pull: beat.pull || 0,
+        });
+      };
+
+      if (currentSpell === 'fireball') {
+        const ang = Math.atan2(ty - oy, tx - ox);
+        if (isSpiralFire()) {
+          const spg = SPIRAL_GRADES[g.grade];
+          spiralEngine.spawnCast(g.grade, heroPos, { x: ox, y: oy }, { x: tx, y: ty }, seed);
+          projectiles.push({
+            g, spiral: true, seed,
+            x: ox, y: oy, sx: ox, sy: oy, tx, ty,
+            arc: spg.arc, delay: 0.03, age: 0, dur: 0.34, ang,
+          });
+        } else if (isSigFire()) {
+          const sg = SIGNATURE_GRADES[g.grade];
+          sigEngine.spawnCast(g.grade, heroPos, { x: ox, y: oy }, { x: tx, y: ty }, seed);
+          projectiles.push({
+            g, sig: true, seed,
+            x: ox, y: oy, sx: ox, sy: oy, tx, ty,
+            arc: sg.arc, delay: g.grade >= 4 ? 0.08 : 0.04, age: 0, dur: g.flight, ang,
+          });
+        } else {
+          spawnFireCast(pool, g.grade, heroPx, staffPx, targetPx, seed);
+          const projFx = createFireProj(g.grade, staffPx.x, staffPx.y, ang, 1.0, seed);
+          projectiles.push({
+            g, projFx, seed,
+            x: ox, y: oy, sx: ox, sy: oy, tx, ty,
+            arc: g.arc, delay: g.windup, age: 0, dur: g.flight, ang,
+          });
+        }
+      } else if (currentSpell === 'frost') {
+        if (isSpiralMode()) {
+          spiralSpells.spawnFrost(g.grade, heroPos, { x: tx, y: ty }, seed, (beat) => {
+            applyMonsterImpact(beat.x, beat.y, g, {
+              dmgMul: beat.dmgMul, shakeAmp: beat.shake, stopSec: beat.stop,
+              grand: Boolean(beat.grand), chill: beat.chill || 0,
+            });
+          });
+        } else {
+          spawnFrostSpellFx(pool, g.grade, heroPx, targetPx, seed, handleBeat);
+        }
+      } else if (currentSpell === 'lightning') {
+        if (isSpiralMode()) {
+          spiralSpells.spawnLightning(g.grade, heroPos, { x: tx, y: ty }, seed, (beat) => {
+            applyMonsterImpact(beat.x, beat.y, g, {
+              dmgMul: beat.dmgMul, shakeAmp: beat.shake, stopSec: beat.stop,
+              grand: Boolean(beat.grand), shock: beat.shock || 0,
+            });
+          });
+        } else {
+          spawnLightningSpellFx(pool, g.grade, heroPx, targetPx, seed, handleBeat);
+        }
+      } else if (currentSpell === 'blackhole') {
+        if (isSpiralMode()) {
+          spiralSpells.spawnBlackhole(g.grade, heroPos, { x: tx, y: ty }, seed, (beat) => {
+            applyMonsterImpact(beat.x, beat.y, g, {
+              dmgMul: beat.dmgMul, shakeAmp: beat.shake, stopSec: beat.stop,
+              grand: Boolean(beat.grand), pull: beat.pull || 0,
+            });
+          });
+        } else {
+          spawnBlackholeSpellFx(pool, g.grade, heroPx, targetPx, seed, handleBeat);
+        }
+      }
+    }
+
+    function step(dt) {
+      if (heroCastTimer > 0) heroCastTimer -= dt;
+      if (shake > 0) shake = Math.max(0, shake - dt * 36);
+      if (hitstop > 0) {
+        hitstop = Math.max(0, hitstop - dt);
+        return;
+      }
+      time += dt;
+
+      if (exBanner) { exBanner.age += dt; if (exBanner.age >= exBanner.life) exBanner = null; }
+      if (pullWell) {
+        pullWell.age += dt;
+        if (pullWell.age >= pullWell.life) pullWell = null;
+      }
+
+      for (const m of monsters) {
+        if (m.flash > 0) m.flash = Math.max(0, m.flash - dt);
+        if (m.chill > 0) m.chill = Math.max(0, m.chill - dt);
+        if (m.shock > 0) m.shock = Math.max(0, m.shock - dt);
+        m.squash += (1 - m.squash) * Math.min(1, dt * 14);
+
+        if (pullWell) {
+          const dx = pullWell.x - m.x, dy = pullWell.y - m.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 10) {
+            m.vx += (dx / dist) * 420 * pullWell.strength * dt;
+            m.vy += (dy / dist) * 280 * pullWell.strength * dt;
+          }
+        }
+
+        m.x += m.vx * dt; m.y += m.vy * dt;
+        m.vx *= Math.pow(0.05, dt); m.vy *= Math.pow(0.05, dt);
+        const returnSpd = pullWell ? 0.3 : (m.chill > 0 ? 0.8 : 2.2);
+        m.x += (m.baseX - m.x) * Math.min(1, dt * returnSpd);
+        m.y += (m.baseY - m.y) * Math.min(1, dt * returnSpd);
+        m.x = clamp(m.x, 190, W - 36); m.y = clamp(m.y, 130, H - 34);
+        if (m.z > 0 || m.vz > 0) {
+          m.z += m.vz * dt; m.vz -= 680 * dt;
+          if (m.z <= 0) { m.z = 0; m.vz = 0; m.squash = 0.84; }
+        }
+      }
+
+      pool.update(dt);
+      spiralEngine.update(dt);
+      spiralSpells.update(dt);
+      sigEngine.update(dt);
+
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        const p = projectiles[i];
+        if (p.delay > 0) { p.delay -= dt; continue; }
+        const prevX = p.x, prevY = p.y;
+        p.age += dt;
+        const u = clamp(p.age / p.dur, 0, 1);
+        const es = Math.pow(u, p.g.grade === 1 ? 0.78 : 0.90);
+        p.x = p.sx + (p.tx - p.sx) * es;
+        p.y = p.sy + (p.ty - p.sy) * es - Math.sin(es * Math.PI) * p.arc;
+        if (Math.hypot(p.x - prevX, p.y - prevY) > 0.2) p.ang = Math.atan2(p.y - prevY, p.x - prevX);
+        if (p.spiral) {
+          spiralEngine.emitFlightTrail(p.x, p.y, p.ang, p.g.grade, 1.0, p.seed, dt);
+        } else if (p.sig) {
+          sigEngine.emitFlightTrail(p.x, p.y, p.ang, p.g.grade, 1.0, p.seed, dt);
+        } else {
+          p.projFx.update(dt, p.x / PX_SCALE, p.y / PX_SCALE, p.ang, time);
+        }
+
+        if (u >= 1) {
+          projectiles.splice(i, 1);
+          const firstMul = p.g.grade >= 4 ? 0.38 : (p.g.grade >= 2 ? 0.48 : 1.0);
+          applyMonsterImpact(p.tx, p.ty, p.g, { dmgMul: firstMul, shakeAmp: p.g.shake, stopSec: p.g.stop });
+          if (p.spiral) {
+            spiralEngine.spawnImpact(p.g.grade, p.tx, p.ty, p.ang, p.seed, (beat) => {
+              applyMonsterImpact(p.tx, p.ty, p.g, {
+                dmgMul: p.g.grade >= 4 ? 0.8 : 0.6,
+                shakeAmp: beat.shake,
+                stopSec: p.g.grade >= 4 ? 0.04 : 0.025,
+                grand: p.g.grade >= 4,
+              });
+            });
+          } else if (p.sig) {
+            sigEngine.spawnImpact(p.g.grade, p.tx, p.ty, p.ang, p.seed, (beat) => {
+              applyMonsterImpact(p.tx, p.ty, p.g, {
+                dmgMul: p.g.grade >= 4 ? 0.85 : 0.65,
+                shakeAmp: beat.shake,
+                stopSec: p.g.grade >= 4 ? 0.05 : 0.03,
+                grand: p.g.grade >= 4,
+              });
+            });
+          } else {
+            spawnFireImpact(pool, p.g.grade, p.tx / PX_SCALE, p.ty / PX_SCALE, p.ang, p.seed, (beat) => {
+              applyMonsterImpact(beat.x * PX_SCALE, beat.y * PX_SCALE, p.g, {
+                dmgMul: beat.dmgMul, shakeAmp: beat.shake, stopSec: beat.stop, grand: Boolean(beat.grand),
+              });
+            });
+          }
+        }
+      }
+
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const pp = popups[i];
+        pp.age += dt;
+        pp.y += pp.vy * dt;
+        pp.vy *= Math.pow(0.12, dt);
+        if (pp.age >= pp.life) popups.splice(i, 1);
+      }
+    }
+
+    function render() {
+      const cw = cv.width, ch = cv.height;
+      if (cw < 2 || ch < 2) return;
+
+      const scale = Math.min(cw / W, ch / H);
+      const ox = (cw - W * scale) / 2;
+      const oy = (ch - H * scale) / 2;
+      const sx = shake > 0 ? Math.sin(time * 130) * shake : 0;
+      const sy = shake > 0 ? Math.cos(time * 115) * shake * 0.65 : 0;
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const spiralMode = isSpiralMode();
+      const spiralActive = isSpiralFire();
+      const sigActive = isSigFire();
+      const smoothActive = spiralMode || sigActive;
+      ctx.imageSmoothingEnabled = smoothActive;
+      cv.style.imageRendering = smoothActive ? 'auto' : 'pixelated';
+
+      const bgInfo = BG_LIST[bgIdx];
+      const bgImg = bgInfo.key !== 'dark' ? images['bg-' + bgInfo.key] : null;
+      if (bgImg) {
+        const bs = Math.max(cw / bgImg.width, ch / bgImg.height);
+        ctx.drawImage(bgImg, (cw - bgImg.width * bs) / 2, (ch - bgImg.height * bs) / 2, bgImg.width * bs, bgImg.height * bs);
+      } else {
+        const g = ctx.createRadialGradient(cw * 0.56, ch * 0.55, 10, cw * 0.5, ch * 0.5, Math.max(20, cw * 0.72));
+        g.addColorStop(0, '#1e2845'); g.addColorStop(1, '#0a0f1d');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, cw, ch);
+      }
+
+      const lightAlpha = bgInfo.dark ? 0.92 : 0.58;
+      ctx.setTransform(scale, 0, 0, scale, ox + sx * scale, oy + sy * scale);
+
+      // BACK layer (behind characters)
+      if (spiralMode) {
+        spiralEngine.drawBack(ctx);
+        spiralSpells.drawBack(ctx);
+      } else if (sigActive) {
+        sigEngine.drawBack(ctx);
+      } else {
+        blitter.clear();
+        pool.draw(blitter.frame, 'back');
+        blitter.blit(ctx, 0, 0, W, H, lightAlpha);
+      }
+
+      // Hero & 5 Monsters
+      const heroAct = images['hero-actions'], heroMain = images['hero-main'];
+      ctx.fillStyle = 'rgba(12, 18, 30, 0.34)';
+      ctx.beginPath(); ctx.ellipse(heroPos.x, heroPos.y + 8, 22, 9, 0, 0, TAU); ctx.fill();
+      if (heroAct && heroCastTimer > 0) {
+        const cwA = heroAct.width / 12, chA = heroAct.height / 4;
+        const fr = Math.min(5, Math.floor((1 - heroCastTimer / 0.44) * 6));
+        ctx.drawImage(heroAct, fr * cwA, 0, cwA, chA, heroPos.x - 40, heroPos.y - 64, 80, 80);
+      } else if (heroMain) {
+        const cwM = heroMain.width / 11, chM = heroMain.height / 9;
+        ctx.drawImage(heroMain, (Math.floor(time * 5) % 4) * cwM, 0, cwM, chM, heroPos.x - 40, heroPos.y - 64, 80, 80);
+      }
+
+      const monSheet = images['monsters'];
+      for (const m of [...monsters].sort((a, b) => a.y - b.y)) {
+        const shScale = clamp(1 - m.z / 180, 0.45, 1);
+        // No jitter/trembling on hit — clean in-place flash + subtle squash feedback!
+        const jx = 0;
+        ctx.fillStyle = 'rgba(12, 18, 30, 0.34)';
+        ctx.beginPath(); ctx.ellipse(m.x, m.y + 8, 18 * shScale, 7 * shScale, 0, 0, TAU); ctx.fill();
+        if (monSheet) {
+          const mw = monSheet.width / 4, mh = monSheet.height / 16;
+          const col = m.chill > 0 ? 0 : (Math.floor(time * 5) + Math.floor(m.phase)) % 4;
+          ctx.save(); ctx.translate(m.x + jx, m.y - m.z); ctx.scale(-1 / m.squash, m.squash);
+          ctx.drawImage(monSheet, col * mw, m.row * mh, mw, mh, -30, -52, 60, 60);
+          if (m.chill > 0.01 && monsterIceCanvas) {
+            ctx.globalAlpha = clamp(m.chill * 0.35, 0, 0.48);
+            ctx.drawImage(monsterIceCanvas, col * mw, m.row * mh, mw, mh, -30, -52, 60, 60);
+          }
+          if (m.flash > 0.01 && monsterFlashCanvas) {
+            ctx.globalAlpha = clamp(m.flash / 0.14, 0, 0.92);
+            ctx.drawImage(monsterFlashCanvas, col * mw, m.row * mh, mw, mh, -30, -52, 60, 60);
+          }
+          ctx.restore();
+        }
+      }
+
+      // FRONT layer (in front of characters)
+      if (spiralMode) {
+        for (const p of projectiles) {
+          if (p.delay <= 0 && p.spiral) {
+            const distFromStart = Math.hypot(p.x - p.sx, p.y - p.sy);
+            spiralEngine.drawProjectile(ctx, p.x, p.y, p.ang, p.g.grade, 1.0, p.seed, distFromStart);
+          }
+        }
+        spiralEngine.drawFront(ctx);
+        spiralSpells.drawFront(ctx);
+      } else if (sigActive) {
+        for (const p of projectiles) {
+          if (p.delay <= 0 && p.sig) {
+            sigEngine.drawProjectile(ctx, p.x, p.y, p.ang, p.g.grade, 1.0, p.seed);
+          }
+        }
+        sigEngine.drawFront(ctx);
+      } else {
+        blitter.clear();
+        for (const p of projectiles) {
+          if (p.delay <= 0 && p.projFx) p.projFx.draw(blitter.frame, 'front');
+        }
+        pool.draw(blitter.frame, 'front');
+        blitter.blit(ctx, 0, 0, W, H, lightAlpha);
+      }
+
+      // Damage popups & EX banner
+      for (const pp of popups) {
+        const t = pp.age / pp.life;
+        const sc = t < 0.14 ? 0.7 + 0.48 * (t / 0.14) : 1.18 - 0.16 * Math.min(1, (t - 0.14) / 0.2);
+        ctx.save(); ctx.translate(pp.x, pp.y); ctx.scale(sc, sc);
+        ctx.globalAlpha = clamp((1 - t) * 2.2, 0, 1);
+        ctx.font = pp.big ? '900 22px "Apple SD Gothic Neo", sans-serif' : '800 16px "Apple SD Gothic Neo", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = pp.big ? 4.4 : 3.4; ctx.strokeStyle = '#1b1d18';
+        ctx.strokeText(pp.text, 0, 0);
+        ctx.fillStyle = pp.col;
+        ctx.fillText(pp.text, 0, 0);
+        ctx.restore();
+      }
+
+      if (exBanner) spawnSpellBanner(ctx, exBanner.spell, W * 0.5, 62, exBanner.age, exBanner.life);
+    }
+
+    function resize() {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const rect = cv.getBoundingClientRect();
+      if (rect.width > 1 && rect.height > 1) {
+        cv.width = Math.round(rect.width * dpr);
+        cv.height = Math.round(rect.height * dpr);
+      }
+    }
+
+    function syncUI() {
+      const sm = SPELL_META[currentSpell];
+      const g = activeGradeSpec();
+      for (const b of document.querySelectorAll('#spellBar button')) {
+        b.classList.toggle('active', b.dataset.spell === currentSpell);
+      }
+      for (const b of document.querySelectorAll('#gradeBar button')) {
+        b.classList.toggle('active', Number(b.dataset.grade) === currentGrade);
+      }
+      const badge = document.getElementById('hudStatus');
+      const spiralMode = isSpiralMode();
+      const spiralActive = isSpiralFire();
+      const sigActive = isSigFire();
+      const spg = SPIRAL_GRADES[currentGrade];
+      const sg = SIGNATURE_GRADES[currentGrade];
+      const spSpellGrade = SPIRAL_SPELL_META[currentSpell]?.grades?.[currentGrade];
+      badge.textContent = spiralActive
+        ? `${spg.code} ${spg.rank}: ${spg.title}`
+        : spiralMode && spSpellGrade
+        ? `${spSpellGrade.code} ${spSpellGrade.rank}: ${spSpellGrade.title}`
+        : sigActive
+        ? `${sg.code} ${sg.rank}: ${sg.title}`
+        : g.badge;
+      badge.style.color = g.color;
+      badge.style.borderColor = g.color;
+      document.getElementById('descBox').innerHTML = spiralActive
+        ? SPIRAL_DESC[currentGrade]
+        : spiralMode && spSpellGrade
+        ? spSpellGrade.desc
+        : sigActive
+        ? SIG_DESC[currentGrade]
+        : g.desc;
+      document.getElementById('btnFire').textContent = `${sm.name} 발사 (터치)`;
+
+      const pill = document.getElementById('enginePill');
+      if (pill) pill.textContent = spiralMode ? '나선 6선' : sigActive ? '시그니처' : 'pixelfx';
+      const note = document.getElementById('hudNote');
+      if (note) note.textContent = spiralMode
+        ? '확정 나선 6선 스타일 (#03 #11 #12 #15 #31 #35) 통일 엔진 (4종 마법 C~EX)'
+        : sigActive
+        ? '도메인 워프 FBM 볼류메트릭 + 유체 리본 + 일식 임팩트 시그니처 엔진 (C~EX)'
+        : 'patch-gg/pixelfx (MIT) 이중 버퍼 픽셀 엔진으로 구현한 4종 마법 C~EX';
+      const engBtn = document.getElementById('btnEngine');
+      if (engBtn) {
+        engBtn.style.display = '';
+        engBtn.textContent = spiralMode ? '나선 6선' : sigActive ? '시그니처' : 'pixelfx';
+        engBtn.classList.toggle('active', spiralMode || sigActive);
+      }
+
+      const gameParam = currentSpell === 'frost' ? `spell=frost&frostGrade=${g.code}`
+        : currentSpell === 'lightning' ? `spell=lightning&boltGrade=${g.code}`
+        : `spell=fireball&fbGrade=${g.code}&fbTrack=${fbEngine}`;
+      document.getElementById('openGameLink').href = `./?art=cute&sample=spells&${gameParam}`;
+
+      document.getElementById('btnBg').textContent = BG_LIST[bgIdx].label;
+      document.getElementById('btnBgAlt').textContent = `배경: ${BG_LIST[bgIdx].label}`;
+      const autoBtn = document.getElementById('btnAuto');
+      autoBtn.textContent = autoMode ? '자동' : '터치만'; autoBtn.classList.toggle('active', autoMode);
+      const spdBtn = document.getElementById('btnSpeed');
+      spdBtn.textContent = SPEEDS[speedIdx].label; spdBtn.classList.toggle('active', speedIdx > 0);
+      resize();
+    }
+
+    cv.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const rect = cv.getBoundingClientRect();
+      const dpr = cv.width / Math.max(1, rect.width);
+      const px = (e.clientX - rect.left) * dpr, py = (e.clientY - rect.top) * dpr;
+      const scale = Math.min(cv.width / W, cv.height / H);
+      const ox = (cv.width - W * scale) / 2, oy = (cv.height - H * scale) / 2;
+      castSpell(clamp((px - ox) / scale, 175, W - 32), clamp((py - oy) / scale, 108, H - 34));
+    });
+
+    document.getElementById('spellBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-spell]');
+      if (!btn) return;
+      currentSpell = btn.dataset.spell;
+      resetArena(); syncUI(); castSpell();
+    });
+    document.getElementById('gradeBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-grade]');
+      if (!btn) return;
+      currentGrade = Number(btn.dataset.grade);
+      resetArena(); syncUI(); castSpell();
+    });
+    const cycleBg = () => { bgIdx = (bgIdx + 1) % BG_LIST.length; syncUI(); };
+    document.getElementById('btnEngine').addEventListener('click', () => {
+      if (currentSpell === 'fireball') {
+        fbEngine = fbEngine === 'spiral' ? 'signature' : fbEngine === 'signature' ? 'pixelfx' : 'spiral';
+      } else {
+        fbEngine = fbEngine === 'spiral' ? 'pixelfx' : 'spiral';
+      }
+      resetArena(); syncUI(); castSpell();
+    });
+    document.getElementById('btnBg').addEventListener('click', cycleBg);
+    document.getElementById('btnBgAlt').addEventListener('click', cycleBg);
+    document.getElementById('btnAuto').addEventListener('click', () => { autoMode = !autoMode; syncUI(); });
+    document.getElementById('btnFire').addEventListener('click', () => castSpell());
+    document.getElementById('btnSpeed').addEventListener('click', () => { speedIdx = (speedIdx + 1) % SPEEDS.length; syncUI(); });
+    window.addEventListener('resize', resize);
+
+    let lastTs = 0;
+    function tick(ts) {
+      if (!lastTs) lastTs = ts;
+      const rawDt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+      lastTs = ts;
+      const dt = manualPaused ? 0 : rawDt * SPEEDS[speedIdx].mul;
+      try {
+        if (dt > 0) {
+          if (autoMode) { cycleTimer -= dt; if (cycleTimer <= 0) castSpell(); }
+          step(dt);
+        }
+        render();
+      } catch (err) {
+        console.error('PixelFX 4-spell lab error:', err);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    window.__vfxLab = {
+      engine: 'spiral-6picks',
+      inspect() {
+        return {
+          engine: isSpiralMode() ? 'spiral-6picks' : isSigFire() ? 'arcane-luminous-signature' : 'patch-gg/pixelfx',
+          spell: currentSpell,
+          fbEngine,
+          grade: activeGradeSpec().code,
+          primaryShots,
+          time,
+          activeEffects: pool.count() + projectiles.length + spiralSpells.activeCount(),
+        };
+      },
+      setState({ spell, grade, bg, paused, fire, stepSec, engine, seed = 41 } = {}) {
+        if (typeof paused === 'boolean') manualPaused = paused;
+        if (spell && SPELL_META[spell]) currentSpell = spell;
+        if (engine === 'spiral' || engine === 'signature' || engine === 'pixelfx') fbEngine = engine;
+        if (typeof grade === 'number') currentGrade = clamp(grade, 0, 5) | 0;
+        randomSeed = seed >>> 0;
+        if (bg) { const i = BG_LIST.findIndex((b) => b.key === bg); if (i >= 0) bgIdx = i; }
+        resetArena(); syncUI();
+        if (fire) castSpell();
+        if (stepSec && stepSec > 0) {
+          const steps = Math.ceil(stepSec / (1 / 60));
+          const dt = stepSec / steps;
+          for (let i = 0; i < steps; i++) step(dt);
+        }
+        render();
+        return this.inspect();
+      },
+    };
+
+    Promise.all([
+      loadImg('bg-meadow', 'art-preview/bg-meadow.webp'),
+      loadImg('bg-grove', 'art-preview/bg-grove.webp'),
+      loadImg('bg-dunes', 'art-preview/bg-dunes.webp'),
+      loadImg('bg-maples', 'art-preview/bg-maples.webp'),
+      loadImg('hero-main', 'art-preview/cute-hero-main.webp'),
+      loadImg('hero-actions', 'art-preview/cute-hero-actions.webp'),
+      loadImg('monsters', 'art-preview/cute-monsters.webp'),
+    ]).then(() => {
+      syncUI();
+      castSpell();
+      document.documentElement.dataset.ready = 'true';
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>

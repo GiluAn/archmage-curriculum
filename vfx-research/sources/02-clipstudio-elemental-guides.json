@@ -1,0 +1,322 @@
+{
+  "category": {
+    "id": "02-clipstudio-elemental-guides",
+    "code": "CAT-02",
+    "pillar": "making",
+    "name": "클립스튜디오 & 속성별(화염/빙결/번개/마법진) 제작법",
+    "short": "속성별 제작법",
+    "desc": "불꽃, 번개, 얼음, 마법진, 발광 블렌드 모드 등 속성별 2D 마법 이펙트 드로잉 및 프레임 애니메이션 튜토리얼"
+  },
+  "count": 17,
+  "items": [
+    {
+      "category": "02-clipstudio-elemental-guides",
+      "pillar": "making",
+      "title": "CLIP STUDIO TIPS #4514 - 불꽃과 마법 이펙트 그리기 핵심 기법 (사용자 공유 레퍼런스)",
+      "url": "https://tips.clip-studio.com/ko-kr/articles/4514",
+      "format": "튜토리얼",
+      "lang": "KO",
+      "source_name": "CLIP STUDIO TIPS",
+      "summary_ko": "사용자가 직접 공유한 클립스튜디오 공식 팁 문서로, 외곽 불꽃 결 파내기, 중심부 고명도 처리, 발광 레이어를 이용한 생동감 있는 마법 표현을 다룬다.",
+      "game_apply_ko": "그림이 통째로 흔들리는 어색함을 제거하고 불꽃 내부의 어두운 틈(결)과 중심 발광 코어 분리를 구현하는 핵심 기준 문서.",
+      "verified_fact": "",
+      "tags": [
+        "클립스튜디오",
+        "불꽃",
+        "발광",
+        "사용자레퍼런스"
+      ],
+      "id": "VFX-018"
+    },
+    {
+      "category": "02-clipstudio-elemental-guides",
+      "pillar": "making",
+      "title": "CLIP STUDIO TIPS #4552 - 불꽃과 화염 이펙트 단계별 드로잉",
+      "url": "https://tips.clip-studio.com/ko-kr/articles/4552",
+      "format": "튜토리얼",
+      "lang": "KO",
+      "source_name": "CLIP STUDIO TIPS",
+      "summary_ko": "불꽃의 상승 기류 실루엣 스케치부터 지우개로 결을 파내고 더하기(발광) 레이어와 주변 글로우를 얹는 실전 과정을 다룬다.",
+      "game_apply_ko": "화염 투사체와 화염 기둥의 외곽에 날카로운 혓바닥 실루엣과 내부 침식 구멍을 만드는 절차적 패턴 설계에 참고.",
+      "verified_fact": "",
+      "tags": [
+        "클립스튜디오",
+        "화염",
+        "지우개결",
+        "글로우"
+      ],
+      "id": "VFX-019"
+    },
+    {
+      "category": "02-clipstudio-elemental-guides",
+      "pillar": "making",
+      "title": "CLIP STUDIO TIPS #4553 - 판타지 마법 이펙트 색상과 빛 표현",
+      "url": "https://tips.clip-studio.com/ko-kr/articles/4553",
+      "format": "튜토리얼",
+      "lang": "KO",
+      "source_name": "CLIP STUDIO TIPS",
+      "summary_ko": "마법 에너지의 중심(화이트) -> 중간(고채도 속성색) -> 외곽(어두운 보색/글로우) 그라데이션 구성과 입자 배치를 설명한다.",
+      "game_apply_ko": "화염/얼음/번개/블랙홀 전 속성의 공통 색상 램프(3단 컬러 매핑) 설계 기준으로 바로 활용.",
+      "verified_fact": "",
+      "tags": [
+        "클립스튜디오",
+        "마법이펙트",
+        "컬러램프"
+      ],
+      "id": "VFX-020"
+    },
+    {
+      "category": "02-clipstudio-elemental-guides",
+      "pillar": "making",
+      "title": "CLIP STUDIO TIPS #4618 - 속성별 마법(불/물/번개) 이펙트 표현 팁",
+      "url": "https://tips.clip-studio.com/ko-kr/articles/4618",
+      "format": "튜토리얼",
+      "lang": "KO",
+      "source_name": "CLIP STUDIO TIPS",
+      "summary_ko": "속성마다 전혀 다른 브러시 스트로크와 형태 언어(불은 상승 곡선, 번개는 예각 직선, 얼음은 다각형 면)를 써야 한다는 점을 비교 설명한다.",
+      "game_apply_ko": "4대 마법(파이어볼/프로스트/라이트닝/블랙홀)이 색만 다른 복붙이 되지 않도록 속성별 기하 형태 언어를 철저히 분리.",
+      "verified_fact": "",
+      "tags": [
+        "속성비교",
+        "형태언어",
+        "불번개얼음"
+      ],
+      "id": "VFX-021"
+    },
+    {
+      "category": "02-clipstudio-elemental-guides",
+      "pillar": "making",
+      "title": "CLIP STUDIO TIPS #4628 - Magic Effect & Glow Painting Guide (EN)",
+      "url": "https://tips.clip-studio.com/en-us/articles/4628",
+      "format": "튜토리얼",
+      "lang": "EN",
+      "source_name": "CLIP STUDIO TIPS",
+      "summary_ko": "영문판 클립스튜디오 마법 발광 튜토리얼로, 컬러 닷지/애드 글로우 블렌딩과 가우시안 블러 후광 레이어 스택 구성을 상세히 다룬다.",
+      "game_apply_ko": "Canvas2D에서 본체(Sharp) + 블러 글로우(Soft) + 코어(White) 3층 합성을 구현할 때 투명도 비율 참고.",
+      "verified_fact": "",
+      "tags": [
+        "Glow",
+        "AddGlow",
+        "레이어스택"
+      ],
+      "id": "VFX-022"
+    },
+    {
+      "category": "02-clipstudio-elemental-guides",
+      "pillar": "making",
+      "title": "CLIP STUDIO TIPS #7666 - 마법 애니메이션(불꽃/번개/파티클) 타임라인 제작",
+      "url": "https://tips.clip-studio.com/ko-kr/articles/7666",
+      "format": "애니메이션 팁",
+      "lang": "KO",
+      "source_name": "CLIP STUDIO TIPS",
+      "summary_ko": "어니언 스킨을 활용한 프레임별 불꽃/번개 드로잉과 키프레임 기반 마법진 회전/확대 연출을 함께 설명한다.",
+      "game_apply_ko": "정적인 마법진에는 회전/스케일 키프레임을, 불꽃/번개에는 프레임 교체(12fps 스텝)를 섞는 하이브리드 애니메이션 구조에 반영.",
+      "verified_fact": "",
+      "tags": [
+        "애니메이션",
+        "어니언스킨",
+        "마법진키프레임"
+      ],
+      "id": "VFX-023"
+    },
+    {
+      "category": "02-clipstudio-elemental-guides",
+      "pillar": "making",
+      "title": "CLIP STUDIO TIPS #7688 - 올가미 채우기로 날카로운 번개/에너지 그리기",
+      "url": "https://tips.clip-studio.com/ko-kr/articles/7688",
+      "format": "튜토리얼",
+      "lang": "KO",
+      "source_name": "CLIP STUDIO TIPS",
+      "summary_ko": "선 브러시 대신 올가미 채우기 도구로 굵기 변화가 뚜렷한 예각 번개와 에너지 슬래시 실루엣을 빠르게 만드는 실전 기법이다.",
+      "game_apply_ko": "번개 이펙트를 일정 두께의 선(stroke)으로 그리지 않고 시작은 굵고 끝은 뾰족한 테이퍼드 다각형 면(fill)으로 표현하는 근거.",
+      "verified_fact": "",
+      "tags": [
+        "번개",
+        "올가미채우기",
+        "테이퍼드실루엣"
+      ],
+      "id": "VFX-024"
+    },
+    {
+      "category": "02-clipstudio-elemental-guides",
+      "pillar": "making",
+      "title": "CLIP STUDIO TIPS #8068 - 동심원 자와 대칭 자로 정교한 마법진 그리기",
+      "url": "https://tips.clip-studio.com/ko-kr/articles/8068",
+      "format": "튜토리얼",
+      "lang": "KO",
+      "source_name": "CLIP STUDIO TIPS",
+      "summary_ko": "동심원 자, 대칭 자, 다각형 룬 문자를 조합해 입체감 있는 마법진을 만들고 복제+블러 발광으로 공중 부양 느낌을 내는 법을 다룬다.",
+      "game_apply_ko": "마법 등급 C(단일 링) -> A(이중 링+기하문양) -> SS/EX(다중 역회전 마법진+룬 문자)로 확장하는 마법진 설계에 직접 반영.",
+      "verified_fact": "",
+      "tags": [
+        "마법진",
+        "대칭기하",
+        "룬문자",
+        "등급확장"
+      ],
+      "id": "VFX-025"
+    },
+    {
+      "category": "02-clipstudio-elemental-guides",
+      "pillar": "making",
+      "title": "CLIP STUDIO TIPS #16347 - 판타지 마법 이펙트와 입자 반짝임 연출",
+      "url": "https://tips.clip-studio.com/ko-kr/articles/16347",
+      "format": "튜토리얼",
+      "lang": "KO",
+      "source_name": "CLIP STUDIO TIPS",
+      "summary_ko": "메인 이펙트 주변에 크기가 다른 다이아몬드 스파크, 링, 잔여 입자를 분산 배치해 화면 밀도와 마법적 신비감을 높이는 요령을 설명한다.",
+      "game_apply_ko": "후반 S~EX 단계에서 메인 폭발 외에 4각 별 스파크와 잔류 엠버가 비동기적으로 반짝이며 남도록 구성.",
+      "verified_fact": "",
+      "tags": [
+        "스파크",
+        "입자밀도",
+        "판타지마법"
+      ],
+      "id": "VFX-026"
+    },
+    {
+      "category": "02-clipstudio-elemental-guides",
+      "pillar": "making",
+      "title": "CLIP STUDIO TIPS #16591 - 화려한 마법 발광 및 속성 오라 연출",
+      "url": "https://tips.clip-studio.com/ko-kr/articles/16591",
+      "format": "튜토리얼",
+      "lang": "KO",
+      "source_name": "CLIP STUDIO TIPS",
+      "summary_ko": "어두운 배경 대비를 살려 마법진과 시전 오라의 빛 번짐, 색수차, 반사광을 자연스럽게 녹여내는 마무리 기법을 다룬다.",
+      "game_apply_ko": "EX 금주 시전 시 주변 배경을 살짝 어둡게 눌러주는(Dimming) 기법으로 이펙트 대비를 2배 이상 끌어올리는 아이디어.",
+      "verified_fact": "",
+      "tags": [
+        "오라",
+        "배경디밍",
+        "발광대비"
+      ],
+      "id": "VFX-027"
+    },
+    {
+      "category": "02-clipstudio-elemental-guides",
+      "pillar": "making",
+      "title": "CLIP STUDIO TIPS #16595 - Fantasy Magic VFX & Elemental Polish (EN)",
+      "url": "https://tips.clip-studio.com/en-us/articles/16595",
+      "format": "튜토리얼",
+      "lang": "EN",
+      "source_name": "CLIP STUDIO TIPS",
+      "summary_ko": "속성 마법의 마무리 단계에서 모션 블러, 방향성 스파크, 광원 림라이트를 추가해 일러스트 퀄리티를 끌어올리는 팁을 소개한다.",
+      "game_apply_ko": "투사체 고속 비행 구간에 방향성 모션 스트릭과 속도선을 추가해 속도감을 강조.",
+      "verified_fact": "",
+      "tags": [
+        "모션스트릭",
+        "폴리싱",
+        "속성마법"
+      ],
+      "id": "VFX-028"
+    },
+    {
+      "category": "02-clipstudio-elemental-guides",
+      "pillar": "making",
+      "title": "클립스튜디오 그림 꿀팁사전 - 마법 같은 발광 효과 내는 법",
+      "url": "https://www.clipstudio.net/drawing/archives/163096",
+      "format": "공식 아티클",
+      "lang": "KO",
+      "source_name": "CLIP STUDIO 공식",
+      "summary_ko": "스크린, 컬러 닷지, 더하기(발광) 모드의 차이와 어두운 주변광 대비를 이용해 빛이 '진짜 빛나 보이게' 만드는 원리를 설명한다.",
+      "game_apply_ko": "과도한 더하기(Additive) 남용으로 색이 허옇게 날아가는 문제를 막기 위해 채도 유지용 중간 레이어 조합법을 적용.",
+      "verified_fact": "",
+      "tags": [
+        "블렌드모드",
+        "더하기발광",
+        "컬러닷지"
+      ],
+      "id": "VFX-029"
+    },
+    {
+      "category": "02-clipstudio-elemental-guides",
+      "pillar": "making",
+      "title": "Painting Magic Effects Tutorial (CLIP STUDIO PAINT)",
+      "url": "https://www.youtube.com/watch?v=0Ngrm0r8lDM",
+      "format": "영상 튜토리얼",
+      "lang": "EN",
+      "source_name": "akia8a",
+      "summary_ko": "클립스튜디오에서 마법 구체, 휘감기는 에너지 리본, 주변 광원 입자를 실시간 페인팅으로 완성하는 영상 강좌다.",
+      "game_apply_ko": "구체 주위를 입체적으로 감싸고 도는 3D 궤도형 리본(Orbital Ribbon)을 SS/EX 마법 구체 연출에 차용.",
+      "verified_fact": "",
+      "tags": [
+        "마법구체",
+        "에너지리본",
+        "페인팅"
+      ],
+      "id": "VFX-030"
+    },
+    {
+      "category": "02-clipstudio-elemental-guides",
+      "pillar": "making",
+      "title": "[번역] 5대 속성+ 이펙트를 그리는 법과 요령 일러스트 해설",
+      "url": "https://ichinisann.tistory.com/47",
+      "format": "번역 블로그",
+      "lang": "KO",
+      "source_name": "Tistory / ichinisann",
+      "summary_ko": "불, 물, 바람, 번개, 얼음, 빛, 어둠 등 5대 이상 속성의 물리 특성과 형태 패턴(곡선/직선/파편/투명도)을 일러스트 도해로 비교 정리했다.",
+      "game_apply_ko": "불(유기적 상승) vs 얼음(직선 결정/굴절) vs 번개(예각 분기) vs 공허(중력 흡인) 4속성 디자인 규칙표의 기초 자료.",
+      "verified_fact": "",
+      "tags": [
+        "5대속성",
+        "형태도해",
+        "한국어번역"
+      ],
+      "id": "VFX-031"
+    },
+    {
+      "category": "02-clipstudio-elemental-guides",
+      "pillar": "making",
+      "title": "Graphixly - Creating Lightning Magic (번개 마법 제작 가이드)",
+      "url": "https://graphixly.com/blogs/news/creating-lightning-magic",
+      "format": "블로그 튜토리얼",
+      "lang": "EN",
+      "source_name": "Graphixly",
+      "summary_ko": "번개 마법의 고전압 아크 형태, 중심 순백 코어와 외곽 시안/바이올렛 글로우 분리, 주변 반사광 처리법을 단계별로 정리했다.",
+      "game_apply_ko": "라이트닝 마법의 색상 팔레트(C 시안 -> A 일렉트릭 블루 -> SS 바이올렛 플라즈마 -> EX 황금 신벌 번개) 설계에 참고.",
+      "verified_fact": "",
+      "tags": [
+        "번개마법",
+        "플라즈마",
+        "글로우"
+      ],
+      "id": "VFX-032"
+    },
+    {
+      "category": "02-clipstudio-elemental-guides",
+      "pillar": "making",
+      "title": "DucVu Gumroad - Ultimate 2D FX Fire Animation Pack 레퍼런스",
+      "url": "https://ducvu.gumroad.com/l/2d-fx-fire-pack",
+      "format": "레퍼런스 팩",
+      "lang": "EN",
+      "source_name": "DucVu FX",
+      "summary_ko": "실무 2D FX 아티스트의 화염 애니메이션 시퀀스 구성(점화, 루프, 폭발, 소멸, 불티)을 참고할 수 있는 상용 레퍼런스 페이지다.",
+      "game_apply_ko": "화염 마법 1발을 '점화(Cast) -> 비행 루프(Loop) -> 폭발(Impact) -> 잔류(Burn)' 4개 독립 애니메이션 모듈로 쪼개는 기준.",
+      "verified_fact": "",
+      "tags": [
+        "화염시퀀스",
+        "모듈분리",
+        "레퍼런스"
+      ],
+      "id": "VFX-033"
+    },
+    {
+      "category": "02-clipstudio-elemental-guides",
+      "pillar": "making",
+      "title": "CLIP STUDIO TIPS 공식 포털 (마법/이펙트 검색 허브)",
+      "url": "https://tips.clip-studio.com",
+      "format": "공식 포털",
+      "lang": "KO",
+      "source_name": "CLIP STUDIO TIPS",
+      "summary_ko": "전 세계 일러스트레이터와 2D 애니메이터가 올리는 수천 건의 2D 이펙트, 마법진, 브러시, 프레임 애니메이션 팁 공식 포털이다.",
+      "game_apply_ko": "신규 속성(독, 성광, 대지, 바람 등) 확장 시 속성별 2D 표현 레퍼런스를 즉시 추가 확보할 수 있는 메인 소스.",
+      "verified_fact": "",
+      "tags": [
+        "공식포털",
+        "2D팁",
+        "확장레퍼런스"
+      ],
+      "id": "VFX-034"
+    }
+  ]
+}

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23121a30' stroke='%2338e0ff' stroke-width='3'/><circle cx='16' cy='16' r='6' fill='%23ffd448'/></svg>" />
+  <title>웹 검색 실전 게임 VFX 프롬프트 12선 & 그대로 만든 라이브 예시 비교</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f1626;
+      --card: #141e33;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #ffd448;
+      --cyan: #38e0ff;
+      --green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 50% 8%, #15203b 0%, var(--bg) 62%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+      min-height: 100vh;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: rgba(9, 14, 26, 0.95);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .badge {
+      font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      background: rgba(56, 224, 255, 0.16); color: var(--cyan); border: 1px solid rgba(56, 224, 255, 0.40);
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .btn.on { background: rgba(255, 212, 72, 0.22); border-color: var(--accent); color: #fff6c8; }
+    .btn.cyan.on { background: rgba(56, 224, 255, 0.20); border-color: var(--cyan); color: #d8fbff; }
+    .btn.emerald {
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      border-color: rgba(255, 255, 255, 0.30);
+      color: #031520;
+      font-weight: 800;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, #ff7e29, #e11d74);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #fff;
+    }
+
+    .wrap {
+      width: min(1400px, 97vw);
+      margin: 14px auto 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .intro {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 15px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .intro strong { color: #f8fafc; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11.8px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.12); }
+    .tab-btn.on {
+      background: linear-gradient(135deg, rgba(255, 196, 62, 0.26), rgba(56, 224, 255, 0.22));
+      border-color: var(--accent);
+      color: #fff9db;
+    }
+
+    .grid-6 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .p-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .p-card.hidden { display: none; }
+    .p-card.is-new { border-color: rgba(56, 224, 255, 0.36); }
+    .p-head {
+      padding: 9px 13px;
+      background: rgba(7, 11, 20, 0.82);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .p-head strong { font-size: 13.5px; font-weight: 800; color: #f8fafc; display: block; }
+    .p-head .src { font-size: 10.8px; color: var(--accent); margin-top: 2px; display: block; }
+    .pill {
+      font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+      background: rgba(56, 224, 255, 0.14); color: var(--cyan); white-space: nowrap; flex-shrink: 0;
+    }
+    .pill.new-pill {
+      background: rgba(255, 212, 72, 0.18);
+      color: #ffe88c;
+      border: 1px solid rgba(255, 212, 72, 0.35);
+    }
+
+    .cv-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0a101d;
+    }
+    .cv-box canvas { width: 100%; height: 100%; display: block; }
+
+    .p-body {
+      padding: 10px 13px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .p-summary { font-size: 11.8px; line-height: 1.48; color: #cbd5e1; }
+    .prompt-box {
+      width: 100%;
+      height: 122px;
+      background: #070c17;
+      color: #d1fae5;
+      border: 1px solid rgba(52, 211, 153, 0.34);
+      border-radius: 8px;
+      padding: 8px 9px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.8px;
+      line-height: 1.46;
+      resize: vertical;
+    }
+    .p-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .p-actions span { font-size: 11px; color: var(--muted); }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #10b981;
+      color: #032016;
+      font-weight: 800;
+      font-size: 12.5px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      z-index: 150;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 980px) {
+      .grid-6 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>웹 검색 실전 게임 VFX 프롬프트 12선 & 라이브 예시</h1>
+      <span class="badge">P07~P12 신규 추가 (P02 테크니컬 셰이더 확장)</span>
+    </div>
+    <div class="controls">
+      <button class="btn on" id="btn-live">실시간 재생</button>
+      <button class="btn cyan" id="btn-fly">비행 정지 비교</button>
+      <button class="btn cyan" id="btn-boom">폭발 정지 비교</button>
+      <button class="btn on" id="btn-bg">배경: 초원</button>
+      <button class="btn" id="btn-spd">속도 1.0x</button>
+      <button class="btn primary" id="btn-recast">동시 발사 (Space)</button>
+      <a class="btn" href="vfx-hybrid-5.html">기존 5종 (복원됨)</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <strong>P02(3-Beat + SDF 충격파)</strong> 계열의 실전 테크니컬 셰이더 프롬프트 <strong>6종(P07 ~ P12)</strong>을 추가 검색해 구현했습니다. 지면 원근 충격파가 몬스터 발밑에 깔리며, 투사체 꼬리도 끊기지 않는 연속 유체 SDF로 업그레이드되었습니다.
+      </div>
+      <div class="filter-bar">
+        <button class="tab-btn on" data-filter="batch2">신규 6종 (P07 ~ P12)</button>
+        <button class="tab-btn" data-filter="p02_plus">P02 기준 + 신규 6종</button>
+        <button class="tab-btn" data-filter="all">전체 12종 (P01 ~ P12)</button>
+        <button class="tab-btn" data-filter="batch1">기존 6종 (P01 ~ P06)</button>
+      </div>
+    </div>
+    <section class="grid-6" id="grid-6"></section>
+  </main>
+
+  <div class="toast" id="toast">프롬프트를 복사했습니다!</div>
+
+  <script type="module">
+    import { RESEARCHED_VFX_PROMPTS, createPromptExampleInstance } from './vfx-prompt-examples/prompt-examples-esm.js';
+
+    const W = 720, H = 405;
+    const HERO = { x: 178, y: 244 };
+    const MONSTERS = [
+      { row: 1, x: 452, y: 210, phase: 0.1 },
+      { row: 8, x: 522, y: 214, phase: 1.3 },
+      { row: 0, x: 486, y: 236, phase: 2.2 },
+      { row: 4, x: 446, y: 262, phase: 3.4 },
+      { row: 2, x: 526, y: 264, phase: 4.5 },
+    ];
+    const BGS = [
+      { key: 'meadow', label: '초원', src: './art-preview/bg-meadow.webp' },
+      { key: 'grove', label: '어둠숲', src: './art-preview/bg-grove.webp' },
+      { key: 'dark', label: '다크', src: null },
+    ];
+
+    const images = {};
+    function loadImg(k, src) {
+      if (!src) return Promise.resolve(null);
+      return new Promise((res) => {
+        const im = new Image();
+        im.onload = () => { images[k] = im; res(im); };
+        im.onerror = () => res(null);
+        im.src = src;
+      });
+    }
+
+    let bgIdx = 0;
+    const SPEEDS = [1.0, 0.5, 0.25];
+    let spdIdx = 0;
+    let mode = 'live';
+    let filterMode = 'batch2';
+    let autoTimer = 0;
+    let animClock = 0;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 1900);
+    }
+    function copyText(txt, label) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch {}
+        document.body.removeChild(ta);
+      }
+      showToast(`${label} 프롬프트를 복사했습니다!`);
+    }
+
+    const panes = [];
+    const gridEl = document.getElementById('grid-6');
+
+    RESEARCHED_VFX_PROMPTS.forEach((item) => {
+      const card = document.createElement('article');
+      card.className = 'p-card' + (item.batch === 2 ? ' is-new' : '');
+      card.innerHTML = `
+        <div class="p-head">
+          <div>
+            <strong>${item.title}</strong>
+            <span class="src">출처: ${item.source}</span>
+          </div>
+          <span class="pill ${item.batch === 2 ? 'new-pill' : ''}">${item.tag}</span>
+        </div>
+        <div class="cv-box"><canvas width="720" height="405"></canvas></div>
+        <div class="p-body">
+          <div class="p-summary">${item.summary}</div>
+          <textarea class="prompt-box" readonly></textarea>
+          <div class="p-actions">
+            <span>프롬프트 전문 (수정/복사 가능)</span>
+            <button class="btn emerald">이 프롬프트 복사</button>
+          </div>
+        </div>
+      `;
+      const ta = card.querySelector('.prompt-box');
+      ta.value = item.promptText;
+      card.querySelector('.btn.emerald').addEventListener('click', () => copyText(item.promptText, item.title.split('.')[0]));
+      gridEl.appendChild(card);
+
+      const cv = card.querySelector('canvas');
+      panes.push({
+        item, card, cv, ctx: cv.getContext('2d'),
+        inst: createPromptExampleInstance(item.id),
+        visible: true,
+        shake: 0, hit: 0, castT: 0,
+      });
+    });
+
+    function applyFilter(f) {
+      filterMode = f;
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('on', b.dataset.filter === f));
+      panes.forEach((p) => {
+        let vis = true;
+        if (f === 'batch2') vis = p.item.batch === 2;
+        else if (f === 'batch1') vis = p.item.batch === 1;
+        else if (f === 'p02_plus') vis = p.item.id === 1 || p.item.batch === 2;
+        p.visible = vis;
+        p.card.classList.toggle('hidden', !vis);
+      });
+      if (mode === 'fly') freezeAt(0.42);
+      else if (mode === 'boom') freezeAt(0.72);
+      else recastAll();
+    }
+
+    function drawPane(p) {
+      const ctx = p.ctx;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      ctx.filter = 'none';
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      if (p.shake > 0.2) ctx.translate((Math.random() - 0.5) * p.shake * 1.2, (Math.random() - 0.5) * p.shake * 0.9);
+      const bg = BGS[bgIdx];
+      if (bg.src && images[bg.key]) ctx.drawImage(images[bg.key], 0, 0, W, H);
+      else {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#090e1c'); g.addColorStop(1, '#121b30');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      }
+
+      // Ground-projected SDF shockwave / skillshot indicator UNDER hero & monsters!
+      if (p.inst.drawBack) p.inst.drawBack(ctx);
+
+      ctx.fillStyle = 'rgba(12,18,30,0.32)';
+      ctx.beginPath(); ctx.ellipse(HERO.x, HERO.y + 8, 22, 9, 0, 0, Math.PI * 2); ctx.fill();
+      for (const m of MONSTERS) { ctx.beginPath(); ctx.ellipse(m.x, m.y + 8, 20, 8, 0, 0, Math.PI * 2); ctx.fill(); }
+      if (images.heroActions && p.castT > 0) {
+        const cw = images.heroActions.width / 12, ch = images.heroActions.height / 4;
+        ctx.drawImage(images.heroActions, Math.min(5, Math.floor((1 - p.castT / 0.40) * 6)) * cw, 0, cw, ch, HERO.x - 40, HERO.y - 64, 80, 80);
+      } else if (images.heroMain) {
+        const cw = images.heroMain.width / 11, ch = images.heroMain.height / 9;
+        ctx.drawImage(images.heroMain, (Math.floor(animClock * 5) % 4) * cw, 0, cw, ch, HERO.x - 40, HERO.y - 64, 80, 80);
+      }
+      if (images.monsters) {
+        const fw = images.monsters.width / 4, fh = images.monsters.height / 16;
+        for (const m of [...MONSTERS].sort((a, b) => a.y - b.y)) {
+          const col = p.hit > 0 ? 2 : (Math.floor(animClock * 3.5 + m.phase) % 2);
+          ctx.save(); if (p.hit > 0) ctx.filter = 'brightness(1.5)';
+          ctx.drawImage(images.monsters, col * fw, m.row * fh, fw, fh, m.x - 30, m.y - 48, 60, 60);
+          ctx.restore();
+        }
+      }
+      p.inst.draw(ctx);
+      ctx.restore();
+    }
+
+    function recastAll() {
+      autoTimer = 0;
+      panes.forEach((p) => {
+        if (!p.visible) return;
+        p.shake = 0; p.hit = 0; p.castT = 0.40;
+        p.inst.cast((b) => { p.shake = Math.max(p.shake, b?.shake || 0); if (b?.flash) p.hit = 0.16; });
+      });
+    }
+
+    function freezeAt(sec) {
+      recastAll();
+      const steps = Math.max(1, Math.round(sec * 60));
+      for (let s = 0; s < steps; s++) {
+        panes.forEach((p) => {
+          if (!p.visible) return;
+          p.inst.update(1 / 60);
+          p.shake = Math.max(0, p.shake - (1 / 60) * 18);
+          p.hit = Math.max(0, p.hit - 1 / 60);
+          p.castT = Math.max(0, p.castT - 1 / 60);
+        });
+      }
+      panes.forEach((p) => { if (p.visible) drawPane({ ...p, shake: 0 }); });
+    }
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById('btn-live').classList.toggle('on', mode === 'live');
+      document.getElementById('btn-fly').classList.toggle('on', mode === 'fly');
+      document.getElementById('btn-boom').classList.toggle('on', mode === 'boom');
+      if (mode === 'fly') freezeAt(0.42);
+      else if (mode === 'boom') freezeAt(0.72);
+      else recastAll();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((b) => {
+      b.addEventListener('click', () => applyFilter(b.dataset.filter));
+    });
+    document.getElementById('btn-live').addEventListener('click', () => setMode('live'));
+    document.getElementById('btn-fly').addEventListener('click', () => setMode('fly'));
+    document.getElementById('btn-boom').addEventListener('click', () => setMode('boom'));
+    document.getElementById('btn-recast').addEventListener('click', () => setMode('live'));
+    document.getElementById('btn-bg').addEventListener('click', (e) => {
+      bgIdx = (bgIdx + 1) % BGS.length;
+      e.target.textContent = `배경: ${BGS[bgIdx].label}`;
+      if (mode === 'fly') freezeAt(0.42); else if (mode === 'boom') freezeAt(0.72);
+    });
+    document.getElementById('btn-spd').addEventListener('click', (e) => {
+      spdIdx = (spdIdx + 1) % SPEEDS.length;
+      e.target.textContent = `속도 ${SPEEDS[spdIdx]}x`;
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'TEXTAREA') return;
+      if (e.code === 'Space') { e.preventDefault(); setMode('live'); }
+    });
+
+    window.__promptExTest = {
+      freeze: setMode,
+      filter: applyFilter,
+      scrollY: (y) => window.scrollTo(0, y),
+    };
+
+    Promise.all([
+      ...BGS.map((b) => loadImg(b.key, b.src)),
+      loadImg('heroMain', './art-preview/cute-hero-main.webp'),
+      loadImg('heroActions', './art-preview/cute-hero-actions.webp'),
+      loadImg('monsters', './art-preview/cute-monsters.webp'),
+    ]).then(() => {
+      applyFilter('batch2');
+      let last = performance.now();
+      function loop(now) {
+        const rawDt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        const dt = rawDt * SPEEDS[spdIdx];
+        animClock += dt;
+        if (mode === 'live') {
+          autoTimer += dt;
+          if (autoTimer >= 1.85) recastAll();
+          for (const p of panes) {
+            if (!p.visible) continue;
+            p.inst.update(dt);
+            p.shake = Math.max(0, p.shake - dt * 18);
+            p.hit = Math.max(0, p.hit - dt);
+            p.castT = Math.max(0, p.castT - dt);
+            drawPane(p);
+          }
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>

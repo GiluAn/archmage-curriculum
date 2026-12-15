@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>대마법사 키우기 · 마법 상세 & 강화 연출 2안 실전 체험</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;800;900&family=Jua&display=swap" rel="stylesheet" />
+<style>
+  :root { --line: rgba(148,185,255,0.22); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Gothic A1', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #172347 0%, #070b18 58%, #040710 100%);
+    color: #f1f5f9; min-height: 100vh; padding-bottom: 54px;
+  }
+  .tn { font-variant-numeric: tabular-nums; }
+  button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; }
+
+  .hero { max-width: 1220px; margin: 0 auto; padding: 24px 18px 14px; }
+  .badge {
+    display: inline-flex; padding: 4px 12px; border-radius: 99px; margin-bottom: 8px;
+    background: rgba(253,224,71,0.14); border: 1px solid rgba(253,224,71,0.45);
+    color: #fde047; font-family: 'Jua', sans-serif; font-size: 12px;
+  }
+  .hero h1 { font-family: 'Jua', sans-serif; font-size: clamp(22px, 3.2vw, 32px); color: #fff; margin-bottom: 6px; }
+  .hero h1 span { color: #fde047; }
+  .hero p { font-size: 13.5px; color: #cbd5e1; line-height: 1.55; max-width: 860px; }
+
+  .grid {
+    max-width: 1220px; margin: 14px auto 0; padding: 0 16px;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px;
+  }
+  @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+
+  .col {
+    background: linear-gradient(180deg, rgba(19,28,56,0.95), rgba(10,15,32,0.98));
+    border: 1.6px solid rgba(148,185,255,0.24); border-radius: 22px; overflow: hidden;
+    display: flex; flex-direction: column;
+    box-shadow: 0 18px 42px rgba(0,0,0,0.46);
+  }
+  .col.rec { border-color: rgba(74,222,128,0.52); }
+  .col-hdr {
+    padding: 14px 16px 12px; background: rgba(8,13,28,0.72);
+    border-bottom: 1px solid rgba(148,185,255,0.16);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  }
+  .c-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+  .tag { padding: 2px 8px; border-radius: 7px; font-family: 'Jua', sans-serif; font-size: 11.5px; }
+  .tag.a { background: linear-gradient(180deg, #4ade80, #16a34a); color: #052e16; }
+  .tag.b { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; }
+  .tag.sub { background: rgba(253,224,71,0.16); border: 1px solid rgba(253,224,71,0.4); color: #fde68a; font-family: 'Gothic A1', sans-serif; font-weight: 800; font-size: 10.5px; }
+  .col-hdr h2 { font-family: 'Jua', sans-serif; font-size: 18px; color: #fff; }
+  .rst-btn {
+    flex: none; padding: 6px 10px; border-radius: 9px;
+    background: rgba(30,41,68,0.92); border: 1.2px solid rgba(148,185,255,0.34);
+    font-family: 'Jua', sans-serif; font-size: 11.5px; color: #cbd5e1;
+  }
+  .rst-btn:hover { border-color: #fde047; color: #fde047; }
+
+  /* MOBILE PHONE PREVIEW STAGE */
+  .stage {
+    position: relative; min-height: 495px; padding: 20px 14px;
+    background: radial-gradient(circle at 50% 22%, rgba(28,44,92,0.75), rgba(5,8,18,0.98));
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    overflow: hidden;
+  }
+  .stage-hint {
+    padding: 5px 12px; border-radius: 99px;
+    background: rgba(253,224,71,0.14); border: 1px solid rgba(253,224,71,0.4);
+    font-family: 'Jua', sans-serif; font-size: 12px; color: #fef08a;
+  }
+
+  /* TOP FLOATING CP TOAST INSIDE STAGE */
+  .cp-pop {
+    position: absolute; top: 14px; left: 50%; transform: translateX(-50%) translateY(-10px);
+    padding: 5px 14px; border-radius: 99px; z-index: 15;
+    background: linear-gradient(90deg, rgba(22,163,74,0.95), rgba(14,116,144,0.95));
+    border: 1.5px solid #bbf7d0; color: #fff; font-family: 'Jua', sans-serif; font-size: 13px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.55); opacity: 0; pointer-events: none;
+    transition: opacity .18s, transform .22s;
+  }
+  .cp-pop.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* OPTION 1 ULTRA-CLEAN SPELL DETAIL CARD (Concept 02 Frame + Current Stats ONLY!) */
+  .dt {
+    width: 100%; max-width: 334px; position: relative; margin-top: 8px;
+    border-radius: 22px; border: 2.5px solid #38bdf8; border-bottom-width: 5px;
+    padding: 20px 14px 14px; display: flex; flex-direction: column; gap: 10px;
+    background: linear-gradient(180deg, #0e3d6b 0%, #101e3c 58%, #0c1428 100%);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.14), 0 18px 42px rgba(0,0,0,0.75);
+  }
+  .dt-cr {
+    position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+    padding: 3px 16px; border-radius: 99px; font-family: 'Jua', sans-serif; font-size: 13px; color: #160c1c;
+    border: 2px solid #fff; white-space: nowrap;
+    background: linear-gradient(180deg, #e0f2fe, #38bdf8); box-shadow: 0 3px 10px rgba(14,165,233,0.55);
+  }
+  .dt-top { display: flex; align-items: center; gap: 10px; }
+  .dt-ic-wrap { position: relative; width: 54px; height: 54px; flex: none; }
+  .dt-ic {
+    width: 54px; height: 54px; border-radius: 14px; overflow: hidden;
+    border: 2px solid #bae6fd; background: radial-gradient(circle, rgba(56,189,248,0.55), #070b18 78%);
+    transition: transform .18s;
+  }
+  .dt-ic img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: lighten; }
+  .ring-fx {
+    position: absolute; inset: -6px; border-radius: 18px; border: 3px solid #fde047;
+    opacity: 0; pointer-events: none;
+  }
+  .dt-ic-wrap.hit .dt-ic { animation: icBounce .42s cubic-bezier(.22,1.6,.36,1); border-color: #fde047; box-shadow: 0 0 22px rgba(253,224,71,0.9); }
+  .dt-ic-wrap.hit .ring-fx { animation: ringBurst .46s ease-out; }
+  @keyframes icBounce {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.18); filter: brightness(1.4); }
+    100% { transform: scale(1); }
+  }
+  @keyframes ringBurst {
+    0% { opacity: 1; transform: scale(0.82); }
+    100% { opacity: 0; transform: scale(1.42); }
+  }
+
+  .dt-hd { flex: 1; min-width: 0; }
+  .dt-nm { font-family: 'Jua', sans-serif; font-size: 18px; color: #fff; line-height: 1.15; }
+  .dt-sub { font-size: 12px; color: #fde68a; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; }
+  .lv-txt { display: inline-block; transition: color .2s, transform .2s; }
+  .lv-txt.hit { color: #4ade80; animation: lvPop .42s ease-out; }
+  @keyframes lvPop { 0% { transform: scale(1); } 40% { transform: scale(1.38); } 100% { transform: scale(1); } }
+
+  .dt-tools { display: flex; gap: 5px; flex: none; }
+  .mbtn { width: 29px; height: 29px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; font-family: 'Jua', sans-serif; font-size: 12px; }
+  .mbtn.p { background: rgba(14,116,144,0.48); border: 1.3px solid #38bdf8; color: #e0f2fe; }
+  .mbtn.w { background: rgba(126,34,206,0.42); border: 1.3px solid #c084fc; color: #f3e8ff; }
+  .mbtn.x { background: rgba(30,41,68,0.9); border: 1.2px solid rgba(148,185,255,0.3); color: #cbd5e1; font-weight: 900; }
+
+  /* PURE CURRENT SKILL DESCRIPTION BOX */
+  .story {
+    position: relative; padding: 11px 12px; border-radius: 13px;
+    background: rgba(7,10,24,0.8); border: 1.4px solid rgba(253,224,71,0.3);
+    display: flex; flex-direction: column; gap: 7px; text-align: center;
+  }
+  .story-desc { font-size: 13px; color: #e2e8f0; line-height: 1.45; }
+  .story-stats {
+    display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+    padding-top: 7px; border-top: 1px dashed rgba(148,185,255,0.2);
+    font-size: 12px; font-weight: 800; color: #cbd5e1;
+  }
+  .stat-val { position: relative; display: inline-flex; align-items: center; gap: 3px; }
+  .stat-val b { font-family: 'Jua', sans-serif; font-size: 15px; color: #fde047; transition: color .2s; }
+  .stat-val.cd b { color: #7dd3fc; font-size: 13.5px; }
+  .stat-val.hit b { color: #4ade80 !important; animation: lvPop .45s ease-out; }
+
+  /* FLOATING +DELTA POPUP (OPTION A!) */
+  .flt-up {
+    position: absolute; left: 50%; top: -18px; transform: translateX(-50%);
+    padding: 1px 7px; border-radius: 99px; white-space: nowrap; z-index: 10;
+    background: #16a34a; border: 1px solid #bbf7d0; color: #fff;
+    font-family: 'Jua', sans-serif; font-size: 11px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.65); pointer-events: none;
+    animation: floatRise .95s ease-out forwards;
+  }
+  @keyframes floatRise {
+    0% { opacity: 0; transform: translate(-50%, 6px) scale(0.85); }
+    18% { opacity: 1; transform: translate(-50%, -2px) scale(1.08); }
+    75% { opacity: 1; transform: translate(-50%, -14px) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -22px) scale(0.95); }
+  }
+
+  /* SEPARATE OWNED PASSIVE ROW */
+  .own {
+    position: relative; display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; border-radius: 11px;
+    background: rgba(22,163,74,0.13); border: 1.2px solid rgba(74,222,128,0.34);
+    font-size: 12px; font-weight: 800; color: #cbd5e1;
+  }
+  .own .stat-val b { color: #4ade80; font-size: 14.5px; }
+
+  .bar {
+    position: relative; width: 100%; height: 17px; border-radius: 99px;
+    background: rgba(5,9,22,0.92); border: 1px solid rgba(148,185,255,0.24);
+    overflow: hidden; display: flex; align-items: center; justify-content: center;
+  }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #16a34a, #4ade80); transition: width .22s; }
+  .bar span { position: relative; z-index: 1; font-family: 'Jua', sans-serif; font-size: 11px; color: #fff; text-shadow: 0 1px 2px #000; }
+  .cta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn { height: 42px; border-radius: 12px; font-family: 'Jua', sans-serif; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 4px; transition: transform .08s; }
+  .btn:active { transform: scale(0.95); }
+  .btn.g { background: linear-gradient(180deg, #4ade80, #16a34a); color: #052e16; box-shadow: 0 3px 0 #14532d; }
+  .btn.y { background: linear-gradient(180deg, #fde047, #f59e0b); color: #241100; box-shadow: 0 3px 0 #92400e; }
+  .btn.c { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; box-shadow: 0 3px 0 #075985; }
+  .btn.s { background: rgba(30,41,68,0.92); border: 1.3px solid rgba(148,185,255,0.34); color: #e2e8f0; }
+
+  /* OVERLAY RESULT MODAL (Used on Evolution in Option A, and on EVERY Level-Up in Option B!) */
+  .ov-bg {
+    position: absolute; inset: 0; z-index: 20;
+    background: rgba(4,7,18,0.82); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .ov-bg.open { display: flex; }
+  .ov-card {
+    width: 100%; max-width: 326px; position: relative; margin-top: 8px;
+    border-radius: 22px; border: 2.5px solid #fde047; border-bottom-width: 5px;
+    padding: 22px 15px 15px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+    background: linear-gradient(180deg, #1d2d5c 0%, #101836 60%, #0b1024 100%);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.16), 0 22px 54px rgba(0,0,0,0.85);
+    animation: popIn .18s ease-out;
+  }
+  .ov-card.evo {
+    border-color: #fde047;
+    background: linear-gradient(180deg, #4b2514 0%, #1d1942 55%, #0c1126 100%);
+    box-shadow: inset 0 0 0 2px rgba(254,249,195,0.22), 0 0 36px rgba(251,191,36,0.45);
+  }
+  @keyframes popIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+  .ov-cr {
+    position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+    padding: 3px 16px; border-radius: 99px; font-family: 'Jua', sans-serif; font-size: 13px; color: #241100;
+    background: linear-gradient(180deg, #fff7c2, #fbbf24); border: 2px solid #fff; white-space: nowrap;
+    box-shadow: 0 3px 12px rgba(245,158,11,0.7);
+  }
+  .ov-ic {
+    width: 66px; height: 66px; border-radius: 16px; overflow: hidden;
+    border: 2.4px solid #fde047; background: radial-gradient(circle, rgba(56,189,248,0.65), #070b18 80%);
+    box-shadow: 0 0 22px rgba(253,224,71,0.55);
+  }
+  .ov-ic img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: lighten; }
+  .ov-lv { display: flex; align-items: center; gap: 10px; font-family: 'Jua', sans-serif; font-size: 20px; }
+  .ov-lv span { color: #94a3b8; }
+  .ov-lv em { font-style: normal; color: #38bdf8; }
+  .ov-lv b { color: #fde047; font-size: 26px; }
+  .ov-box {
+    width: 100%; padding: 10px 12px; border-radius: 12px;
+    background: rgba(6,10,22,0.86); border: 1px solid rgba(148,185,255,0.24);
+    display: flex; flex-direction: column; gap: 7px; font-size: 12.5px;
+  }
+  .ov-box > div { display: flex; justify-content: space-between; color: #cbd5e1; font-weight: 700; }
+  .ov-box b { color: #fff; font-weight: 900; }
+  .ov-box em { font-style: normal; color: #4ade80; font-weight: 900; }
+  .ov-evo {
+    width: 100%; padding: 10px 12px; border-radius: 12px; text-align: center;
+    background: linear-gradient(135deg, rgba(245,158,11,0.24), rgba(192,132,252,0.2));
+    border: 1.6px solid #fde047;
+  }
+  .ov-evo small { display: block; font-size: 11px; font-weight: 900; color: #fde047; margin-bottom: 2px; }
+  .ov-evo strong { font-family: 'Jua', sans-serif; font-size: 15px; color: #fff; }
+
+  .col-foot {
+    padding: 13px 16px 15px; font-size: 12.5px; color: #cbd5e1; line-height: 1.55;
+    border-top: 1px solid rgba(148,185,255,0.14);
+  }
+  .col-foot b { color: #fde68a; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="badge">🎮 마법 상세(현재 스펙만) × 강화 연출 2안 실전 체험</div>
+  <h1>직접 <span>[⬆ 강화]</span>를 눌러보며 A안 vs B안을 비교하세요!</h1>
+  <p>
+    양쪽 모두 <b>상세보기는 100% 현재 상태만 깔끔하게</b> 정리했습니다 (다음 레벨·점선 박스 완전 삭제!).<br/>
+    아래 두 화면에서 <b>[⬆ 강화] 버튼을 Lv.1 → Lv.2 → Lv.3(★진화!) → Lv.4까지 직접 여러 번 눌러보시고</b> 손맛이 더 좋은 쪽을 골라주세요!
+  </p>
+</header>
+
+<main class="grid">
+  <!-- OPTION A -->
+  <section class="col rec">
+    <div class="col-hdr">
+      <div>
+        <div class="c-meta">
+          <span class="tag a">A안 · 추천 (버섯커/슬라임 방식)</span>
+          <span class="tag sub">연타 쾌적 + 진화만 축하 모달</span>
+        </div>
+        <h2>일반: 그 자리 반짝+플로팅 / Lv.3·8·15: 축하 모달</h2>
+      </div>
+      <button class="rst-btn" data-reset="a">🔄 Lv.1 리셋</button>
+    </div>
+    <div class="stage" id="stage-a"></div>
+    <div class="col-foot">
+      <b>손맛 포인트:</b> Lv.1→2 일반 강화는 팝업 방해 없이 <b>그 자리에서 숫자가 초록색으로 팡! 커지며 <code>+147% ▲</code>, <code>+12% ▲</code>가 떠오릅니다</b> (연타 최고!). 반면 <b>Lv.3 진화 돌파</b> 순간에는 화려한 축하 모달이 터져 성취감을 극대화합니다.
+    </div>
+  </section>
+
+  <!-- OPTION B -->
+  <section class="col">
+    <div class="col-hdr">
+      <div>
+        <div class="c-meta">
+          <span class="tag b">B안 · 매 레벨 결과 팝업</span>
+          <span class="tag sub">매번 확실한 전/후 숫자 리포트</span>
+        </div>
+        <h2>모든 강화마다 레벨업 결과 모달 팝업</h2>
+      </div>
+      <button class="rst-btn" data-reset="b">🔄 Lv.1 리셋</button>
+    </div>
+    <div class="stage" id="stage-b"></div>
+    <div class="col-foot">
+      <b>손맛 포인트:</b> Lv.1→2 일반 강화를 눌러도 <b>매번 <code>Lv.1 ➜ Lv.2</code> 결과 모달이 떠서</b> 피해·보유 공·전투력 상승을 천천히 확인합니다. 모달 안에 <code>[⬆ 1회 더 강화]</code> 버튼도 배치해 닫지 않고 이어서 올릴 수 있습니다.
+    </div>
+  </section>
+</main>
+
+<script>
+const IC_STONE = "data:image/webp;base64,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";
+const LEVELS = [
+  null,
+  { lv: 1, dmg: 920,  hits: '1발 · 6마리', cd: 6.0, own: 12, need: 2, cp: 0,       perk: null },
+  { lv: 2, dmg: 1067, hits: '1발 · 6마리', cd: 6.0, own: 24, need: 3, cp: 1450000, perk: null },
+  { lv: 3, dmg: 1238, hits: '2발 · 8마리', cd: 6.0, own: 36, need: 4, cp: 2680000, perk: '☄️ 운석 2발 낙하 · 대상 +2마리' },
+  { lv: 4, dmg: 1436, hits: '2발 · 8마리', cd: 6.0, own: 48, need: 5, cp: 2150000, perk: null },
+  { lv: 5, dmg: 1666, hits: '2발 · 8마리', cd: 6.0, own: 60, need: 6, cp: 2540000, perk: null },
+];
+
+const state = {
+  a: { lv: 1, copies: 20, modal: null, flash: null },
+  b: { lv: 1, copies: 20, modal: null, flash: null },
+};
+
+function fmtCp(n) {
+  return n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : Math.round(n / 1e3) + 'K';
+}
+
+function renderSide(k) {
+  const st = state[k];
+  const cur = LEVELS[st.lv];
+  const isMaxDemo = st.lv >= 5;
+  const canUp = !isMaxDemo && st.copies >= cur.need;
+  const pct = isMaxDemo ? 100 : Math.min(100, Math.round((st.copies / cur.need) * 100));
+  const fl = st.flash;
+  const m = st.modal;
+
+  const hintTxt = st.lv === 1
+    ? '👆 아래 [⬆ 강화]를 눌러 Lv.1 → Lv.2 연출을 체험해 보세요!'
+    : st.lv === 2
+      ? '✨ 한 번 더 누르면 Lv.3 진화 돌파 연출이 발동합니다!'
+      : `🔥 현재 Lv.${st.lv}! 계속 눌러보거나 우상단 [🔄 Lv.1 리셋]`;
+
+  document.getElementById('stage-' + k).innerHTML = `
+    <div class="cp-pop ${fl ? 'on' : ''} tn">⚔ 전투력 +${fl ? fmtCp(fl.cp) : ''} ▲</div>
+    <div class="stage-hint">${hintTxt}</div>
+
+    <div class="dt">
+      <span class="dt-cr">레어 마법</span>
+      <div class="dt-top">
+        <div class="dt-ic-wrap ${fl ? 'hit' : ''}">
+          <div class="dt-ic"><img src="${IC_STONE}" alt="운석 낙하" /></div>
+          <div class="ring-fx"></div>
+        </div>
+        <div class="dt-hd">
+          <div class="dt-nm">운석 낙하</div>
+          <div class="dt-sub tn">🔥 화염 · <span class="lv-txt ${fl ? 'hit' : ''}">Lv.${cur.lv}</span> / 35</div>
+        </div>
+        <div class="dt-tools">
+          <button class="mbtn p" title="전장 1발 체험">▶</button>
+          <button class="mbtn w" title="픽업 찜하기">🎯</button>
+          <button class="mbtn x" title="닫기">✕</button>
+        </div>
+      </div>
+
+      <div class="story tn">
+        <div class="story-desc">하늘에서 불타는 운석을 떨어뜨립니다.</div>
+        <div class="story-stats">
+          <span class="stat-val ${fl ? 'hit' : ''}">⚔ 피해 <b>${cur.dmg.toLocaleString()}%</b>${fl ? `<span class="flt-up">+${fl.dmgGain.toLocaleString()}% ▲</span>` : ''}</span>
+          <span>·</span>
+          <span>🎯 ${cur.hits}</span>
+          <span>·</span>
+          <span class="stat-val cd">⏱ <b>${cur.cd.toFixed(1)}초</b></span>
+        </div>
+      </div>
+
+      <div class="own tn">
+        <span>✨ 보유 공격력 <small style="color:#94a3b8;font-weight:700">(상시 적용)</small></span>
+        <span class="stat-val ${fl ? 'hit' : ''}"><b>+${cur.own}%</b>${fl ? `<span class="flt-up">+${fl.ownGain}% ▲</span>` : ''}</span>
+      </div>
+
+      <div class="bar">
+        <i style="width:${pct}%"></i>
+        <span class="tn">${isMaxDemo ? '데모 완료 · 리셋해서 다시 체험!' : `${st.copies} / ${cur.need} · 강화 가능!`}</span>
+      </div>
+
+      <div class="cta">
+        <button class="btn g">장착 (+⚔2.13M)</button>
+        <button class="btn ${canUp ? 'y' : 's'}" data-up="${k}">${isMaxDemo ? '🔄 Lv.1 리셋' : `⬆ Lv.${cur.lv + 1} 강화`}</button>
+      </div>
+    </div>
+
+    <div class="ov-bg ${m ? 'open' : ''}">
+      ${m ? `<div class="ov-card ${m.perk ? 'evo' : ''}">
+        <span class="ov-cr">${m.perk ? '🌟 마법 진화 돌파!!' : '⬆ 마법 레벨 업!'}</span>
+        <div class="ov-ic"><img src="${IC_STONE}" alt="운석 낙하" /></div>
+        <div style="font-family:'Jua',sans-serif;font-size:19px;color:#fff">운석 낙하</div>
+        <div class="ov-lv tn"><span>Lv.${m.oldLv}</span><em>➜</em><b>Lv.${m.newLv}</b></div>
+        <div class="ov-box tn">
+          <div><span>스킬 피해</span><b>${m.oldDmg.toLocaleString()}% <em>→ ${m.newDmg.toLocaleString()}% ▲</em></b></div>
+          <div><span>보유 공격력</span><b>+${m.oldOwn}% <em>→ +${m.newOwn}% ▲</em></b></div>
+          <div><span>전투력 상승</span><em>▲ +⚔${fmtCp(m.cp)}</em></div>
+        </div>
+        ${m.perk ? `<div class="ov-evo"><small>✨ Lv.${m.newLv} 진화 특전 해방!</small><strong>${m.perk}</strong></div>` : ''}
+        <div class="cta" style="width:100%;margin-top:4px">
+          <button class="btn s" data-close="${k}">확인</button>
+          ${m.perk
+            ? `<button class="btn y" data-close="${k}">🔥 전장 시전!</button>`
+            : (st.lv < 5
+                ? `<button class="btn y" data-up="${k}">⬆ Lv.${st.lv + 1} 더 강화</button>`
+                : `<button class="btn c" data-close="${k}">닫기</button>`)}
+        </div>
+      </div>` : ''}
+    </div>
+  `;
+}
+
+function doUpgrade(k) {
+  const st = state[k];
+  if (st.lv >= 5) {
+    st.lv = 1; st.copies = 20; st.modal = null; st.flash = null;
+    renderSide(k);
+    return;
+  }
+  const prev = LEVELS[st.lv];
+  if (st.copies < prev.need) return;
+  st.copies -= prev.need;
+  st.lv += 1;
+  const next = LEVELS[st.lv];
+
+  const report = {
+    oldLv: prev.lv, newLv: next.lv,
+    oldDmg: prev.dmg, newDmg: next.dmg,
+    oldOwn: prev.own, newOwn: next.own,
+    dmgGain: next.dmg - prev.dmg, ownGain: next.own - prev.own,
+    cp: next.cp, perk: next.perk,
+  };
+
+  if (k === 'a') {
+    clearTimeout(st._t);
+    if (report.perk) {
+      st.flash = null;
+      st.modal = report;
+      renderSide(k);
+    } else {
+      st.modal = null;
+      st.flash = report;
+      renderSide(k);
+      st._t = setTimeout(() => { st.flash = null; renderSide(k); }, 1050);
+    }
+  } else {
+    st.flash = null;
+    st.modal = report;
+    renderSide(k);
+  }
+}
+
+document.addEventListener('click', e => {
+  const up = e.target.closest('[data-up]');
+  if (up) { doUpgrade(up.dataset.up); return; }
+  const cl = e.target.closest('[data-close]');
+  if (cl) { state[cl.dataset.close].modal = null; renderSide(cl.dataset.close); return; }
+  const rs = e.target.closest('[data-reset]');
+  if (rs) {
+    const k = rs.dataset.reset;
+    state[k] = { lv: 1, copies: 20, modal: null, flash: null };
+    renderSide(k);
+  }
+});
+
+renderSide('a');
+renderSide('b');
+</script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+[
+  {
+    "id": 0,
+    "name": "별빛 보라",
+    "weaponName": "초승달 수정봉",
+    "faceX": 98,
+    "faceY": 103,
+    "faceW": 61,
+    "faceH": 38,
+    "handX": 139,
+    "handY": 139,
+    "skin": [
+      251,
+      228,
+      191
+    ]
+  },
+  {
+    "id": 1,
+    "name": "은발 민트",
+    "weaponName": "민트 등불봉",
+    "faceX": 101,
+    "faceY": 101,
+    "faceW": 59,
+    "faceH": 40,
+    "handX": 140,
+    "handY": 138,
+    "skin": [
+      250,
+      227,
+      191
+    ]
+  },
+  {
+    "id": 2,
+    "name": "고양이 마녀",
+    "weaponName": "냥이 수정완드",
+    "faceX": 102,
+    "faceY": 99,
+    "faceW": 61,
+    "faceH": 39,
+    "handX": 143,
+    "handY": 136,
+    "skin": [
+      249,
+      227,
+      190
+    ]
+  },
+  {
+    "id": 3,
+    "name": "달토끼",
+    "weaponName": "황금 초승달봉",
+    "faceX": 98,
+    "faceY": 100,
+    "faceW": 61,
+    "faceH": 38,
+    "handX": 143,
+    "handY": 136,
+    "skin": [
+      249,
+      228,
+      193
+    ]
+  },
+  {
+    "id": 4,
+    "name": "밤하늘 점성",
+    "weaponName": "토성 천구봉",
+    "faceX": 100,
+    "faceY": 99,
+    "faceW": 64,
+    "faceH": 40,
+    "handX": 140,
+    "handY": 139,
+    "skin": [
+      248,
+      229,
+      194
+    ]
+  },
+  {
+    "id": 5,
+    "name": "불꽃 루비",
+    "weaponName": "화염 수정봉",
+    "faceX": 102,
+    "faceY": 99,
+    "faceW": 63,
+    "faceH": 40,
+    "handX": 144,
+    "handY": 141,
+    "skin": [
+      249,
+      230,
+      193
+    ]
+  },
+  {
+    "id": 6,
+    "name": "얼음 눈꽃",
+    "weaponName": "눈꽃 결정봉",
+    "faceX": 99,
+    "faceY": 100,
+    "faceW": 58,
+    "faceH": 40,
+    "handX": 140,
+    "handY": 140,
+    "skin": [
+      212,
+      242,
+      250
+    ]
+  },
+  {
+    "id": 7,
+    "name": "숲의 현자",
+    "weaponName": "새싹 도토리봉",
+    "faceX": 99,
+    "faceY": 101,
+    "faceW": 59,
+    "faceH": 40,
+    "handX": 141,
+    "handY": 141,
+    "skin": [
+      249,
+      227,
+      188
+    ]
+  },
+  {
+    "id": 8,
+    "name": "왕립 아카데미",
+    "weaponName": "황금 별 완드",
+    "faceX": 105,
+    "faceY": 102,
+    "faceW": 59,
+    "faceH": 40,
+    "handX": 146,
+    "handY": 140,
+    "skin": [
+      248,
+      218,
+      189
+    ]
+  },
+  {
+    "id": 9,
+    "name": "꼬마 유령 마녀",
+    "weaponName": "유령 등불봉",
+    "faceX": 104,
+    "faceY": 103,
+    "faceW": 61,
+    "faceH": 41,
+    "handX": 143,
+    "handY": 140,
+    "skin": [
+      247,
+      229,
+      190
+    ]
+  }
+]

@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1836'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18'%3E🎨%3C/text%3E%3C/svg%3E" />
+<title>대마법사 키우기 — UX · 정보구조(IA) 5대 개편안 심층 비교</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gothic+A1:wght@500;700;800;900&display=swap" media="print" onload="this.media='all'" />
+<style>
+  :root {
+    --bg: #080c18;
+    --panel: #11182c;
+    --panel2: #17203a;
+    --line: rgba(148, 185, 255, 0.18);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --gold: #fde047;
+    --cyan: #38bdf8;
+    --violet: #c084fc;
+    --green: #4ade80;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(1100px 620px at 50% 0%, #182348 0%, var(--bg) 62%);
+    color: var(--text);
+    font-family: 'Gothic A1', -apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif;
+    line-height: 1.55;
+    padding: 26px 18px 80px;
+    word-break: keep-all;
+  }
+  .j { font-family: 'Jua', 'Gothic A1', sans-serif; }
+  .wrap { max-width: 1360px; margin: 0 auto; display: flex; flex-direction: column; gap: 26px; }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, rgba(56,189,248,0.14), rgba(168,85,247,0.16) 55%, rgba(253,224,71,0.14));
+    border: 1px solid rgba(253,224,71,0.34);
+    border-radius: 22px; padding: 26px 28px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 4px 12px; border-radius: 999px;
+    background: rgba(253,224,71,0.15); border: 1px solid rgba(253,224,71,0.42);
+    color: var(--gold); font-size: 12px; font-weight: 800; margin-bottom: 10px;
+  }
+  .hero h1 { font-size: clamp(22px, 3vw, 32px); font-weight: 900; margin-bottom: 8px; letter-spacing: -0.4px; }
+  .hero p { color: #cbd5e1; font-size: 14px; max-width: 920px; }
+
+  /* SECTION CARD */
+  .sec {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 20px; padding: 22px 24px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .sec-title { font-size: 19px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+  .badge {
+    font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+    background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.36); color: #7dd3fc;
+  }
+  .badge.warn { background: rgba(251,113,133,0.16); border-color: rgba(251,113,133,0.4); color: #fda4af; }
+  .badge.gold { background: rgba(253,224,71,0.18); border-color: rgba(253,224,71,0.48); color: #fde047; }
+
+  /* DIAGNOSIS GRID */
+  .diag-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .diag-card {
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .diag-card.err { border-color: rgba(251,113,133,0.38); }
+  .diag-card.ux { border-color: rgba(192,132,252,0.38); }
+  .diag-card h3 { font-size: 14px; font-weight: 900; display: flex; align-items: center; gap: 6px; }
+  .diag-card p { font-size: 12.5px; color: #cbd5e1; }
+  .diag-cite { font-size: 11px; color: #7dd3fc; font-weight: 800; margin-top: 2px; }
+
+  /* RESEARCH PILLARS */
+  .pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+  .pillar {
+    background: rgba(15,23,46,0.9); border: 1px solid rgba(56,189,248,0.25);
+    border-radius: 13px; padding: 12px 14px;
+  }
+  .pillar b { display: block; font-size: 13px; color: #fde68a; margin-bottom: 4px; }
+  .pillar span { font-size: 12px; color: #cbd5e1; }
+
+  /* 5 PROPOSALS GALLERY */
+  .prop-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(370px, 1fr)); gap: 22px;
+  }
+  .prop-card {
+    background: linear-gradient(180deg, #141d37, #0e1427);
+    border: 1.5px solid var(--line); border-radius: 22px;
+    padding: 18px; display: flex; flex-direction: column; gap: 14px;
+    position: relative;
+  }
+  .prop-card.rec {
+    border-color: rgba(253,224,71,0.72);
+    box-shadow: 0 0 32px rgba(253,224,71,0.14);
+  }
+  .rec-ribbon {
+    position: absolute; top: -11px; right: 16px;
+    padding: 3px 11px; border-radius: 999px;
+    background: linear-gradient(180deg, #fde047, #f59e0b);
+    color: #241100; font-size: 11px; font-weight: 900;
+    box-shadow: 0 4px 12px rgba(245,158,11,0.45);
+  }
+  .prop-top { display: flex; flex-direction: column; gap: 4px; }
+  .prop-num { font-size: 11.5px; font-weight: 900; color: var(--cyan); letter-spacing: 0.3px; }
+  .prop-card.rec .prop-num { color: var(--gold); }
+  .prop-name { font-size: 18px; font-weight: 900; color: #fff; }
+  .prop-sub { font-size: 12.5px; color: #cbd5e1; }
+
+  /* MODE SWITCHER UNDER PHONE */
+  .view-toggle {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    background: rgba(7,11,22,0.85); padding: 4px; border-radius: 12px;
+    border: 1px solid var(--line);
+  }
+  .vt-btn {
+    padding: 7px 8px; border-radius: 9px; border: 0; background: transparent;
+    color: #94a3b8; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .vt-btn.on { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; }
+
+  /* REALISTIC PHONE MOCKUP (280 x 590 aspect ~ 390x844) */
+  .phone-wrap { display: flex; justify-content: center; }
+  .phone {
+    width: 286px; height: 590px; border-radius: 28px;
+    border: 5px solid #1e2948; background: #071226;
+    position: relative; overflow: hidden;
+    box-shadow: 0 18px 42px rgba(0,0,0,0.65);
+    user-select: none;
+  }
+  /* REAL MEADOW BACKGROUND LAYER */
+  .m-bg {
+    position: absolute; inset: 0;
+    background: url('art-preview/cute-bg-meadow.webp') center / cover no-repeat;
+  }
+  .m-bg::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(6,12,28,0.58) 0%, rgba(6,12,28,0.05) 18%, rgba(6,12,28,0.04) 70%, rgba(6,12,28,0.75) 100%);
+  }
+  .m-hero {
+    position: absolute; left: 32px; width: 78px; height: 68px;
+    background: url('art-preview/cute-hero-main.webp') 0 0 / 858px 594px no-repeat;
+    filter: drop-shadow(0 6px 5px rgba(0,0,0,0.38));
+    z-index: 3;
+  }
+  .m-mob {
+    position: absolute; right: 34px; width: 46px; height: 46px; border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #86efac, #16a34a 70%);
+    border: 2.5px solid #052e16; box-shadow: 0 6px 10px rgba(0,0,0,0.35);
+    display: flex; align-items: center; justify-content: center; font-size: 20px; z-index: 3;
+  }
+  .m-dmg {
+    position: absolute; right: 42px; font-family: 'Jua', sans-serif;
+    font-size: 13px; color: #fde047; text-shadow: 0 2px 3px #000; z-index: 4;
+  }
+  .m-safe-tag {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    padding: 2px 8px; border-radius: 999px;
+    background: rgba(16,185,129,0.22); border: 1px dashed rgba(74,222,128,0.65);
+    color: #bbf7d0; font-size: 9px; font-weight: 800; white-space: nowrap; z-index: 4;
+  }
+
+  /* SHARED CLEAN MINI HUD COMPONENTS (ZERO OVERLAP!) */
+  .mh-top {
+    position: absolute; left: 7px; right: 7px; top: 7px; height: 30px; z-index: 10;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .mh-cp {
+    padding: 3px 7px; border-radius: 9px; background: rgba(6,16,38,0.82);
+    border: 1px solid rgba(253,224,71,0.55); font-family: 'Jua', sans-serif; font-size: 10px;
+    color: #fde68a; white-space: nowrap;
+  }
+  .mh-res {
+    flex: 1; display: flex; justify-content: flex-end; gap: 4px;
+  }
+  .mh-pill {
+    padding: 3px 6px; border-radius: 999px; background: rgba(6,16,38,0.82);
+    border: 1px solid rgba(145,195,255,0.32); font-family: 'Jua', sans-serif; font-size: 9.5px; color: #fff;
+  }
+  .mh-stage {
+    position: absolute; left: 50%; top: 42px; transform: translateX(-50%); z-index: 10;
+    width: 174px; padding: 3px 9px 4px; border-radius: 10px;
+    background: rgba(6,16,38,0.82); border: 1px solid rgba(145,195,255,0.34);
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .mh-stage-r { display: flex; justify-content: space-between; font-family: 'Jua', sans-serif; font-size: 9.5px; color: #f8fafc; }
+  .mh-bar { height: 4px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; }
+  .mh-bar div { height: 100%; width: 58%; background: linear-gradient(90deg, #38bdf8, #4ade80); }
+  .mh-quest {
+    position: absolute; left: 10px; right: 10px; top: 76px; height: 22px; z-index: 10;
+    padding: 0 7px; border-radius: 999px;
+    background: rgba(6,16,38,0.82); border: 1px solid rgba(253,224,71,0.45);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 9.5px; font-weight: 800; color: #f8fafc;
+  }
+  .mh-quest em { font-style: normal; color: #fde047; font-family: 'Jua', sans-serif; }
+
+  /* SPELL BAR */
+  .mh-spells {
+    position: absolute; left: 50%; transform: translateX(-50%); z-index: 10;
+    display: flex; align-items: center; gap: 4px;
+    padding: 4px 6px; border-radius: 11px;
+    background: rgba(6,16,38,0.74); border: 1px solid rgba(145,195,255,0.32);
+  }
+  .mh-sp {
+    width: 30px; height: 30px; border-radius: 7px; background: #132040;
+    border: 1.2px solid #fb923c; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: #fff; font-family: 'Jua', sans-serif;
+  }
+  .mh-sp.ice { border-color: #38bdf8; }
+  .mh-sp.lk { border-style: dashed; border-color: rgba(148,163,184,0.35); font-size: 8.5px; color: #64748b; }
+  .mh-auto { padding: 0 5px; height: 30px; border-radius: 7px; background: rgba(20,83,45,0.9); border: 1px solid #4ade80; color: #86efac; font-size: 8.5px; font-weight: 900; display: grid; place-items: center; }
+
+  /* 3 STAT CARDS */
+  .mh-stats3 {
+    position: absolute; left: 8px; right: 8px; z-index: 10;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+  }
+  .mh-sc {
+    border-radius: 10px; background: rgba(10,18,40,0.92);
+    border: 1.2px solid #60a5fa; overflow: hidden; text-align: center;
+  }
+  .mh-sc-t { padding: 4px 3px 3px; font-size: 9px; color: #cbd5e1; font-weight: 800; }
+  .mh-sc-v { font-family: 'Jua', sans-serif; font-size: 12px; color: #fff; line-height: 1.1; }
+  .mh-sc-b { background: linear-gradient(180deg, #38bdf8, #2563eb); color: #fff; font-family: 'Jua', sans-serif; font-size: 9px; padding: 2px 0; }
+
+  /* BOTTOM NAV BARS */
+  .mh-nav3 {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 48px; z-index: 12;
+    background: linear-gradient(180deg, #101b3a, #091024); border-top: 1.5px solid rgba(145,195,255,0.3);
+    display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px 6px; gap: 5px;
+  }
+  .mh-nav4 {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 48px; z-index: 12;
+    background: linear-gradient(180deg, #101b3a, #091024); border-top: 1.5px solid rgba(145,195,255,0.3);
+    display: grid; grid-template-columns: repeat(4, 1fr); padding: 4px 5px; gap: 4px;
+  }
+  .mh-nb {
+    border-radius: 9px; background: rgba(255,255,255,0.04); border: 1px solid transparent;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    font-family: 'Jua', sans-serif; font-size: 9.5px; color: #cbd5e1; position: relative;
+  }
+  .mh-nb.on { background: rgba(56,189,248,0.22); border-color: #38bdf8; color: #fff; }
+  .mh-nb.gold { background: linear-gradient(180deg, rgba(253,224,71,0.26), rgba(217,119,6,0.22)); border-color: #fde047; color: #fde68a; }
+  .mh-dot { position: absolute; top: 3px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: #fb7185; }
+
+  /* MUSHROOM CORE BAR (Proposal 3) */
+  .mh-core-bar {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 56px; z-index: 12;
+    background: linear-gradient(180deg, #111c3d, #080f22); border-top: 1.5px solid rgba(253,224,71,0.38);
+    display: grid; grid-template-columns: 1fr 1fr 78px 1fr 1fr; align-items: center; padding: 0 5px; gap: 3px;
+  }
+  .mh-core-orb {
+    width: 68px; height: 68px; border-radius: 50%; margin: -24px auto 0;
+    background: radial-gradient(circle at 35% 30%, #fde047, #f59e0b 58%, #b45309);
+    border: 3px solid #fff7c2; box-shadow: 0 0 20px rgba(253,224,71,0.68);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #241100; font-family: 'Jua', sans-serif; font-size: 9.5px; line-height: 1.1;
+  }
+
+  /* UNFOLDING CHIPS (Proposal 4) */
+  .mh-unfold-row {
+    position: absolute; left: 8px; right: 8px; bottom: 132px; z-index: 10;
+    display: flex; justify-content: space-between; align-items: center; gap: 4px;
+  }
+  .mh-chip {
+    flex: 1; height: 28px; border-radius: 999px;
+    background: rgba(10,18,40,0.88); border: 1.2px solid rgba(145,195,255,0.42);
+    display: flex; align-items: center; justify-content: center; gap: 3px;
+    font-family: 'Jua', sans-serif; font-size: 9.5px; color: #f8fafc;
+  }
+  .mh-chip.gold { border-color: #fde047; color: #fde047; background: rgba(54,36,10,0.9); }
+  .mh-chip.new { border-color: #4ade80; color: #86efac; }
+
+  /* OVERLAY / SHEET MOCKUPS (State B: "마법서·뽑기 열었을 때") */
+  .mock-screen { display: block; width: 100%; height: 100%; position: relative; }
+  .mock-screen.hide { display: none; }
+
+  .ms-sheet {
+    position: absolute; left: 6px; right: 6px; bottom: 52px; top: 108px; z-index: 20;
+    background: linear-gradient(180deg, rgba(19,29,60,0.97), rgba(10,16,35,0.98));
+    border: 1.5px solid rgba(145,195,255,0.45); border-radius: 16px;
+    padding: 9px; display: flex; flex-direction: column; gap: 7px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.72);
+  }
+  .ms-sheet.half { top: 248px; border-radius: 16px 16px 0 0; left: 0; right: 0; bottom: 48px; }
+  .ms-hdr { display: flex; justify-content: space-between; align-items: center; font-family: 'Jua', sans-serif; font-size: 12px; color: #fde68a; border-bottom: 1px solid rgba(148,163,184,0.18); padding-bottom: 5px; }
+  .ms-box {
+    background: rgba(8,13,28,0.88); border: 1px solid rgba(56,189,248,0.34);
+    border-radius: 10px; padding: 7px 8px; display: flex; flex-direction: column; gap: 5px;
+  }
+  .ms-box.gold { border-color: rgba(253,224,71,0.55); background: linear-gradient(135deg, rgba(55,40,12,0.85), rgba(16,22,44,0.95)); }
+  .ms-box-t { font-size: 10px; font-weight: 900; color: #7dd3fc; display: flex; justify-content: space-between; }
+  .ms-box.gold .ms-box-t { color: #fde047; }
+  .ms-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .ms-btn {
+    padding: 5px 4px; border-radius: 8px; text-align: center; font-family: 'Jua', sans-serif; font-size: 10px;
+    background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff;
+  }
+  .ms-btn.gold { background: linear-gradient(180deg, #fde047, #f59e0b); color: #241100; }
+  .ms-btn.purple { background: linear-gradient(180deg, #a855f7, #7e22ce); color: #fff; }
+  .ms-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 5px 7px; border-radius: 8px; background: rgba(16,24,48,0.92);
+    border: 1px solid rgba(148,163,184,0.2); font-size: 9.5px;
+  }
+  .ms-row.hi { border-color: #fde047; }
+  .ms-tag { padding: 2px 6px; border-radius: 6px; background: #fde047; color: #241100; font-family: 'Jua', sans-serif; font-size: 9px; }
+
+  /* FLAT 52/48 SPLIT (Proposal 5) */
+  .p5-top { position: absolute; left: 0; right: 0; top: 0; height: 306px; overflow: hidden; }
+  .p5-bot {
+    position: absolute; left: 0; right: 0; top: 306px; bottom: 48px;
+    background: #0e1529; border-top: 1.5px solid rgba(145,195,255,0.34);
+    padding: 8px; display: flex; flex-direction: column; gap: 6px; overflow: hidden;
+  }
+
+  /* BULLETS & FLOW */
+  .flow-box {
+    background: rgba(8,13,28,0.82); border: 1px solid rgba(56,189,248,0.25);
+    border-radius: 12px; padding: 10px 12px; font-size: 12px; color: #e2e8f0;
+  }
+  .flow-box b { color: #fde047; }
+  .pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11.8px; }
+  .pc-col { background: rgba(15,23,42,0.7); border-radius: 10px; padding: 9px 10px; border: 1px solid rgba(148,163,184,0.14); }
+  .pc-col h4 { font-size: 11.5px; margin-bottom: 4px; }
+  .pc-col.pro h4 { color: #4ade80; }
+  .pc-col.con h4 { color: #fda4af; }
+  .pc-col ul { padding-left: 14px; display: flex; flex-direction: column; gap: 3px; color: #cbd5e1; }
+
+  /* COMPARISON TABLE */
+  .tbl-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+  th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid rgba(148,163,184,0.12); }
+  th { background: rgba(10,16,34,0.9); color: #7dd3fc; font-weight: 800; font-size: 12px; white-space: nowrap; }
+  tr.hl td { background: rgba(253,224,71,0.06); }
+  .star { color: #fde047; font-weight: 900; }
+
+  .foot { text-align: center; color: var(--muted); font-size: 12px; padding-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="eyebrow">🎨 UX · INFORMATION ARCHITECTURE DEEP RESEARCH &amp; 5 PROPOSALS</div>
+    <h1>대마법사 키우기 — UI 겹침 해결 &amp; 정보구조(IA) 5대 개편안</h1>
+    <p>
+      1,623건 게임 초반 UX 코퍼스(<strong>Celia Hodent 《The Gamer's Brain》 작업기억 한계</strong> · <strong>Hick's Law</strong> · <strong>게슈탈트 목적별 그룹핑</strong> · <strong>Progressive Disclosure</strong>)와
+      국내 대표 키우기 30선(<strong>총잡이 고양이 · 버섯커 키우기 · 세븐나이츠 키우기 · 소울 스트라이크 · 레전드 오브 슬라임</strong>)을 토대로
+      <strong>“기능을 아는 제작자조차 한눈에 안 들어오는 이유”</strong>를 진단하고, 구조가 완전히 다른 <strong>5가지 UX/IA 해법</strong>을 실제 화면 목업으로 준비했습니다.
+      각 폰 화면 아래 버튼으로 <strong>[메인 전투] ↔ [마법서·뽑기 흐름]</strong>을 직접 전환해 비교해 보세요!
+    </p>
+  </section>
+
+  <!-- 1. DIAGNOSIS -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2 class="sec-title">1. 현재 화면의 정확한 문제 진단 (왜 겹치고, 왜 헷갈리는가?)</h2>
+      <span class="badge warn">Root Cause Audit</span>
+    </div>
+    <div class="diag-grid">
+      <div class="diag-card err">
+        <h3>❌ 물리적 UI 겹침 4곳</h3>
+        <p>① 상단 좌측 <code>▲+748</code> 전투력 상승 배지가 중앙 스테이지 바 왼쪽을 침범 · ② 좌측 <code>장비</code> 아이콘이 마법사 오라와 겹치고 우측 3개 아이콘 뒤로 몬스터가 지나감 · ③ 우측 상단 <code>🔄처음</code> 버튼이 보스 바 옆을 압박 · ④ 퀘스트 문구가 길어 <code>(11/11)</code> 진행도가 잘림.</p>
+        <div class="diag-cite">원인: 전투 영역과 플로팅 버튼 영역의 '안전 구역(Safe Zone)' 미분리</div>
+      </div>
+      <div class="diag-card ux">
+        <h3>🧩 동선 분열: "뽑기"와 "장착/강화"가 정반대에 있음</h3>
+        <p>마법을 뽑으려면 <strong>우측 🔮소환</strong> → 뽑은 마법을 장착·진화하려면 <strong>좌측 📖마법</strong> → 슬롯을 열려면 <strong>우측 👑서클</strong>(또는 좌측 상단 아바타). 하나의 행동(마법 강해지기)을 위해 시선이 화면 좌우를 3번 왕복합니다.</p>
+        <div class="diag-cite">위반 원칙: 게슈탈트 근접성(Proximity) &amp; 3-Tap Rule</div>
+      </div>
+      <div class="diag-card ux">
+        <h3>🤯 인지 과부하: 15개 이상 진입점 + 중복 버튼</h3>
+        <p>좌 3개 + 우 3개 + 마법 6칸 + 스탯 2탭 + 상단 아바타(서클 중복) + 레드닷 4개가 0초부터 동시에 반짝입니다. 인간 작업기억 한계(3~5청크)를 3배 초과해 무엇부터 눌러야 할지 마비됩니다.</p>
+        <div class="diag-cite">근거: Celia Hodent (The Gamer's Brain) &amp; Hick's Law</div>
+      </div>
+      <div class="diag-card ux">
+        <h3>📦 모든 팝업이 똑같은 어두운 텍스트 박스</h3>
+        <p>장비·마법·정령·소환·던전·서클 6개 팝업이 전부 비슷한 글자 밀도의 다크 박스로 떠서, 눈으로 구분되는 공간 지도(Spatial Mental Map)가 전혀 형성되지 않습니다.</p>
+        <div class="diag-cite">해결 원칙: 시스템 축 통합(6개 → 3~4개) + 공간 역할 분리</div>
+      </div>
+    </div>
+
+    <div class="pillars">
+      <div class="pillar"><b>원칙 ① Safe-Zone 절대 분리</b><span>캐릭터·몬스터가 싸우는 중앙 전투 벨트에는 어떤 사이드 버튼도 올리지 않아 겹침 0% 보장</span></div>
+      <div class="pillar"><b>원칙 ② Hick's Law (3~4개 축)</b><span>상위 메뉴는 최대 3~4개만 노출, 중복 진입점(아바타=서클 등) 전면 제거</span></div>
+      <div class="pillar"><b>원칙 ③ 획득→장착 1~2탭 직결</b><span>"어디서 뽑고 어디서 끼지?"를 없애기 위해 뽑기와 관리의 거리를 물리적으로 통합</span></div>
+      <div class="pillar"><b>원칙 ④ Progressive Disclosure</b><span>초반 1분에 불필요한 던전·정령·치명 탭은 감추거나 잠금 해제 시점에 맞춰 자연스럽게 공개</span></div>
+    </div>
+  </section>
+
+  <!-- 2. 5 PROPOSALS GALLERY -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2 class="sec-title">2. 리서치 기반 UX · 정보구조(IA) 5대 개편안 (실제 비율 인터랙티브 목업)</h2>
+      <span class="badge gold">각 폰 아래 버튼으로 [전투 ↔ 마법서·뽑기] 전환 가능!</span>
+    </div>
+
+    <div class="prop-grid">
+
+      <!-- ==================== PROPOSAL 1 ==================== -->
+      <article class="prop-card rec">
+        <span class="rec-ribbon">⭐ 가장 직관적 · 강력 추천</span>
+        <div class="prop-top">
+          <div class="prop-num">안 1 · IN-PLACE INLINE SUMMON (목적 통합형)</div>
+          <div class="prop-name">“보는 곳에서 바로 뽑고 바로 강화” 3대 허브형</div>
+          <div class="prop-sub">별도 ‘소환소’ 메뉴를 아예 없애고, <strong>마법서 안에서 마법 뽑기+진화</strong>, <strong>장비 안에서 장비 뽑기+합성</strong>을 한 화면에 통합!</div>
+        </div>
+
+        <div class="phone-wrap">
+          <div class="phone" id="p1">
+            <!-- Screen A: Battle -->
+            <div class="mock-screen" data-view="battle">
+              <div class="m-bg"></div>
+              <div class="mh-top">
+                <div class="mh-cp">1서클 · ⚔ 842</div>
+                <div class="mh-res"><span class="mh-pill">G 200</span><span class="mh-pill">💎 500</span><span class="mh-pill">2×</span></div>
+              </div>
+              <div class="mh-stage"><div class="mh-stage-r"><span>1-1 에메랄드 초원</span><span>Wave 1/3</span></div><div class="mh-bar"><div></div></div></div>
+              <div class="mh-quest"><span>Q1 마력 Lv.5 달성 (1/5)</span><em>💎450</em></div>
+              <div class="m-safe-tag" style="top:114px">✨ 좌우 사이드 아이콘 0개 — 100% 개방 전장</div>
+              <div class="m-hero" style="top:248px"></div>
+              <div class="m-mob" style="top:264px">🐸</div>
+              <div class="m-dmg" style="top:244px">⚡ 248!</div>
+
+              <div class="mh-spells" style="bottom:128px">
+                <div class="mh-sp">🔥</div><div class="mh-sp ice">❄️</div><div class="mh-sp lk">+</div><div class="mh-sp lk">2C</div><div class="mh-auto">AUTO</div>
+              </div>
+              <div class="mh-stats3" style="bottom:56px">
+                <div class="mh-sc"><div class="mh-sc-t">⚡ 마력 Lv.1</div><div class="mh-sc-v">116</div><div class="mh-sc-b">G 24</div></div>
+                <div class="mh-sc"><div class="mh-sc-t">❤️ 체력 Lv.1</div><div class="mh-sc-v">612</div><div class="mh-sc-b">G 22</div></div>
+                <div class="mh-sc"><div class="mh-sc-t">💥 치명 Lv.1</div><div class="mh-sc-v">8%</div><div class="mh-sc-b">G 35</div></div>
+              </div>
+              <div class="mh-nav3">
+                <div class="mh-nb"><span>🧙</span><span>장비·서클</span></div>
+                <div class="mh-nb gold"><span class="mh-dot"></span><span>📖</span><span>마법서·뽑기</span></div>
+                <div class="mh-nb"><span>🏰</span><span>던전·정령</span></div>
+              </div>
+            </div>
+
+            <!-- Screen B: Magic Book + Inline Summon -->
+            <div class="mock-screen hide" data-view="menu">
+              <div class="m-bg"></div>
+              <div class="mh-top"><div class="mh-cp">1서클 · ⚔ 842</div><div class="mh-res"><span class="mh-pill">G 200</span><span class="mh-pill">💎 500</span></div></div>
+              <div class="ms-sheet" style="top:46px">
+                <div class="ms-hdr"><span>📖 마법서 (뽑기 + 장착 + 진화 통합)</span><span>✕</span></div>
+                <div class="ms-box gold">
+                  <div class="ms-box-t"><span>🔮 마법서 바로 소환 (Lv.1)</span><span>에픽 확정!</span></div>
+                  <div class="ms-btn-row">
+                    <div class="ms-btn">11회 소환 💎450</div>
+                    <div class="ms-btn gold">35회 대량 💎1350</div>
+                  </div>
+                </div>
+                <div class="ms-box">
+                  <div class="ms-box-t"><span>🔥 장착 덱 &amp; 진화 강화 (뽑자마자 바로 여기!)</span><span>일괄강화</span></div>
+                  <div class="ms-row hi"><span>🔥 <b>화염구 Lv.1</b> (3/2) · 2연발 진화!</span><span class="ms-tag">⬆ Lv.2</span></div>
+                  <div class="ms-row"><span>❄️ <b>빙결 파편 Lv.1</b> (2/2) · 5발 확장</span><span class="ms-tag">⬆ Lv.2</span></div>
+                  <div class="ms-row"><span>⚡ <b>연쇄 낙뢰 [에픽]</b> · 미장착</span><span class="ms-tag" style="background:#38bdf8;color:#fff">장착</span></div>
+                </div>
+                <div style="font-size:9.5px;color:#86efac;text-align:center;font-weight:800">👉 뽑기 버튼과 강화 목록이 같은 화면! 왔다갔다 0번!</div>
+              </div>
+              <div class="mh-nav3">
+                <div class="mh-nb"><span>🧙</span><span>장비·서클</span></div>
+                <div class="mh-nb on"><span>📖</span><span>마법서·뽑기</span></div>
+                <div class="mh-nb"><span>🏰</span><span>던전·정령</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="view-toggle" data-target="p1">
+          <button class="vt-btn on" data-mode="battle">⚔️ 메인 전투 화면</button>
+          <button class="vt-btn" data-mode="menu">📖 마법서 열었을 때</button>
+        </div>
+
+        <div class="flow-box">
+          <b>핵심 정리 방식:</b> 사이드 아이콘 6개 전부 삭제 → 하단 딱 <strong>3개 버튼</strong>(<code>🧙 장비·서클</code> / <code>📖 마법서</code> / <code>🏰 던전·정령</code>). 각 화면 맨 위에 <strong>전용 뽑기 바</strong>가 붙어 있어 <b>“마법 뽑고 싶으면 마법서, 지팡이 뽑고 싶으면 장비”</b>로 1초 만에 이해됩니다.
+        </div>
+        <div class="pros-cons">
+          <div class="pc-col pro"><h4>👍 장점</h4><ul><li><b>“어디서 뽑지?” 혼란 0%</b> (목적=메뉴 1:1 일치)</li><li>좌우 사이드 아이콘 0개 → UI 겹침 원천 차단</li><li>뽑기→장착→진화가 <b>한 화면 1탭</b> 완결</li></ul></div>
+          <div class="pc-col con"><h4>⚠️ 트레이드오프</h4><ul><li>“소환소” 단일 탭에 익숙한 하드코어 방치형 유저는 처음 1초 낯설 수 있음</li></ul></div>
+        </div>
+      </article>
+
+      <!-- ==================== PROPOSAL 2 ==================== -->
+      <article class="prop-card">
+        <div class="prop-top">
+          <div class="prop-num">안 2 · THUMB-ZONE 4-TAB HALF-SHEET (정석 풀스크린 토글형)</div>
+          <div class="prop-name">“평소엔 풀스크린, 누르면 반창” 하단 4탭 정석형</div>
+          <div class="prop-sub"><em>세븐나이츠 키우기 · 소울 스트라이크</em> 표준. 사이드 아이콘을 없애고 하단 4탭만 배치, 탭을 누르면 하단 반창(Half-Sheet)만 부드럽게 열림.</div>
+        </div>
+
+        <div class="phone-wrap">
+          <div class="phone" id="p2">
+            <!-- Screen A -->
+            <div class="mock-screen" data-view="battle">
+              <div class="m-bg"></div>
+              <div class="mh-top">
+                <div class="mh-cp">1서클 · ⚔ 842</div>
+                <div class="mh-res"><span class="mh-pill">G 200</span><span class="mh-pill">💎 500</span><span class="mh-pill">2×</span></div>
+              </div>
+              <div class="mh-stage"><div class="mh-stage-r"><span>1-1 에메랄드 초원</span><span>Wave 1/3</span></div><div class="mh-bar"><div></div></div></div>
+              <div class="mh-quest"><span>Q1 마력 Lv.5 달성 (1/5)</span><em>💎450</em></div>
+              <div class="m-safe-tag" style="top:114px">✨ 전투 72% 풀스크린 (다시 탭하면 닫힘)</div>
+              <div class="m-hero" style="top:248px"></div>
+              <div class="m-mob" style="top:264px">🐸</div>
+              <div class="m-dmg" style="top:244px">248</div>
+
+              <div class="mh-spells" style="bottom:128px">
+                <div class="mh-sp">🔥</div><div class="mh-sp ice">❄️</div><div class="mh-sp lk">+</div><div class="mh-sp lk">2C</div><div class="mh-auto">AUTO</div>
+              </div>
+              <div class="mh-stats3" style="bottom:56px">
+                <div class="mh-sc"><div class="mh-sc-t">⚡ 마력</div><div class="mh-sc-v">116</div><div class="mh-sc-b">G 24</div></div>
+                <div class="mh-sc"><div class="mh-sc-t">❤️ 체력</div><div class="mh-sc-v">612</div><div class="mh-sc-b">G 22</div></div>
+                <div class="mh-sc"><div class="mh-sc-t">💚 회복</div><div class="mh-sc-v">14/초</div><div class="mh-sc-b">G 28</div></div>
+              </div>
+              <div class="mh-nav4">
+                <div class="mh-nb on"><span>⚔️</span><span>성장</span></div>
+                <div class="mh-nb"><span class="mh-dot"></span><span>📖</span><span>도감</span></div>
+                <div class="mh-nb gold"><span class="mh-dot"></span><span>🔮</span><span>소환</span></div>
+                <div class="mh-nb"><span>🏰</span><span>던전</span></div>
+              </div>
+            </div>
+
+            <!-- Screen B: Half-Sheet Open while battle stays visible on top! -->
+            <div class="mock-screen hide" data-view="menu">
+              <div class="m-bg"></div>
+              <div class="mh-top"><div class="mh-cp">1서클 · ⚔ 842</div><div class="mh-res"><span class="mh-pill">G 200</span><span class="mh-pill">💎 500</span></div></div>
+              <div class="mh-stage"><div class="mh-stage-r"><span>1-2 에메랄드 초원</span><span>Wave 2/3</span></div><div class="mh-bar"><div></div></div></div>
+              <div class="m-hero" style="top:145px"></div>
+              <div class="m-mob" style="top:158px">🐸</div>
+              <div class="ms-sheet half">
+                <div class="ms-hdr"><span>📖 통합 도감 — [마법] [장비] [정령]</span><span>▼ 닫기</span></div>
+                <div class="ms-btn-row" style="grid-template-columns:1fr 1fr 1fr">
+                  <div class="ms-btn">📖 마법</div>
+                  <div class="ms-btn" style="background:#1e293b;color:#94a3b8">🪄 장비</div>
+                  <div class="ms-btn" style="background:#1e293b;color:#94a3b8">✨ 정령</div>
+                </div>
+                <div class="ms-row hi"><span>🔥 화염구 Lv.1 (3/2) · 2연발 진화</span><span class="ms-tag">⬆ Lv.2</span></div>
+                <div class="ms-row"><span>⚡ 연쇄 낙뢰 [에픽]</span><span class="ms-tag" style="background:#38bdf8;color:#fff">장착</span></div>
+                <div class="ms-btn gold" style="margin-top:auto">🔮 마법 뽑으러 바로가기 →</div>
+              </div>
+              <div class="mh-nav4">
+                <div class="mh-nb"><span>⚔️</span><span>성장</span></div>
+                <div class="mh-nb on"><span>📖</span><span>도감</span></div>
+                <div class="mh-nb"><span>🔮</span><span>소환</span></div>
+                <div class="mh-nb"><span>🏰</span><span>던전</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="view-toggle" data-target="p2">
+          <button class="vt-btn on" data-mode="battle">⚔️ 평소 풀스크린</button>
+          <button class="vt-btn" data-mode="menu">📖 도감 반창 열기</button>
+        </div>
+
+        <div class="flow-box">
+          <b>핵심 정리 방식:</b> 하단 4탭(<code>성장 · 도감 · 소환 · 던전</code>)으로 정리. <strong>마법·장비·정령을 모두 [📖 도감] 1개 탭 안의 3개 서브탭</strong>으로 묶어 흩어짐을 제거했고, <code>🔮 소환</code> 결과창에서 바로 자동장착·도감 연결!
+        </div>
+        <div class="pros-cons">
+          <div class="pc-col pro"><h4>👍 장점</h4><ul><li><b>평소 풀스크린 + 정석 하단 4탭</b> 두 마리 토끼</li><li>반창이 열려도 상단 42% 전투 실시간 감상</li><li>한국 방치형 유저 학습 비용 0초</li></ul></div>
+          <div class="pc-col con"><h4>⚠️ 트레이드오프</h4><ul><li>소환(뽑기)과 도감(장착)이 탭 1칸 떨어져 있음 (결과창 원탭 버튼으로 보완)</li></ul></div>
+        </div>
+      </article>
+
+      <!-- ==================== PROPOSAL 3 ==================== -->
+      <article class="prop-card">
+        <div class="prop-top">
+          <div class="prop-num">안 3 · CENTRAL SUMMON CORE (버섯커 키우기식 코어형)</div>
+          <div class="prop-name">“중앙 거대 뽑기 코어 + 좌우 2개씩” 중심 집중형</div>
+          <div class="prop-sub"><em>버섯커 키우기</em>의 핵심 UX 적용! 시선과 엄지가 무조건 모이는 <strong>하단 중앙 거대 [🔮 소환 코어]</strong>를 중심으로 4대 메뉴를 대칭 배치.</div>
+        </div>
+
+        <div class="phone-wrap">
+          <div class="phone" id="p3">
+            <!-- Screen A -->
+            <div class="mock-screen" data-view="battle">
+              <div class="m-bg"></div>
+              <div class="mh-top">
+                <div class="mh-cp">1서클 · ⚔ 842</div>
+                <div class="mh-res"><span class="mh-pill">G 200</span><span class="mh-pill">💎 500</span><span class="mh-pill">2×</span></div>
+              </div>
+              <div class="mh-stage"><div class="mh-stage-r"><span>1-1 에메랄드 초원</span><span>Wave 1/3</span></div><div class="mh-bar"><div></div></div></div>
+              <div class="mh-quest"><span>Q2 중앙 코어에서 첫 11연 소환!</span><em>💎500</em></div>
+              <div class="m-safe-tag" style="top:114px">✨ 중앙 거대 코어가 “지금 할 일”을 즉시 안내</div>
+              <div class="m-hero" style="top:240px"></div>
+              <div class="m-mob" style="top:256px">🐸</div>
+              <div class="m-dmg" style="top:236px">⚡ 310!</div>
+
+              <div class="mh-spells" style="bottom:144px">
+                <div class="mh-sp">🔥</div><div class="mh-sp ice">❄️</div><div class="mh-sp lk">+</div><div class="mh-sp lk">2C</div><div class="mh-auto">AUTO</div>
+              </div>
+              <div class="mh-stats3" style="bottom:78px">
+                <div class="mh-sc"><div class="mh-sc-t">⚡ 마력</div><div class="mh-sc-v">116</div><div class="mh-sc-b">G 24</div></div>
+                <div class="mh-sc"><div class="mh-sc-t">❤️ 체력</div><div class="mh-sc-v">612</div><div class="mh-sc-b">G 22</div></div>
+                <div class="mh-sc"><div class="mh-sc-t">💚 회복</div><div class="mh-sc-v">14/초</div><div class="mh-sc-b">G 28</div></div>
+              </div>
+              <div class="mh-core-bar">
+                <div class="mh-nb"><span>🧙</span><span>장비·서클</span></div>
+                <div class="mh-nb"><span>📖</span><span>마법서</span></div>
+                <div class="mh-core-orb"><span style="font-size:20px">🔮</span><span>소환!</span></div>
+                <div class="mh-nb"><span>✨</span><span>정령</span></div>
+                <div class="mh-nb"><span>🏰</span><span>던전</span></div>
+              </div>
+            </div>
+
+            <!-- Screen B: Central Core Summon Hub -->
+            <div class="mock-screen hide" data-view="menu">
+              <div class="m-bg"></div>
+              <div class="mh-top"><div class="mh-cp">1서클 · ⚔ 842</div><div class="mh-res"><span class="mh-pill">G 200</span><span class="mh-pill">💎 500</span></div></div>
+              <div class="ms-sheet" style="top:46px;bottom:62px">
+                <div class="ms-hdr"><span>🔮 대마법사 소환 제단 (원스톱 뽑기)</span><span>✕</span></div>
+                <div class="ms-box gold">
+                  <div class="ms-box-t"><span>🪄 장비 소환 (지팡이·로브)</span><span>Lv.1</span></div>
+                  <div class="ms-btn-row"><div class="ms-btn">11회 💎450</div><div class="ms-btn gold">35회 💎1350</div></div>
+                </div>
+                <div class="ms-box">
+                  <div class="ms-box-t"><span>📖 마법서 소환 (12종 스킬)</span><span>Lv.1</span></div>
+                  <div class="ms-btn-row"><div class="ms-btn purple">11회 💎450</div><div class="ms-btn gold">35회 💎1350</div></div>
+                </div>
+                <div class="ms-box">
+                  <div class="ms-box-t"><span>✨ 원소 정령 소환</span><span>Lv.1</span></div>
+                  <div class="ms-btn-row"><div class="ms-btn">5회 💎450</div><div class="ms-btn gold">15회 💎1250</div></div>
+                </div>
+                <div style="font-size:9.5px;color:#fde68a;text-align:center;font-weight:800">⚡ 뽑기 완료 즉시 [자동 장착·진화] 원버튼 반영!</div>
+              </div>
+              <div class="mh-core-bar">
+                <div class="mh-nb"><span>🧙</span><span>장비·서클</span></div>
+                <div class="mh-nb"><span>📖</span><span>마법서</span></div>
+                <div class="mh-core-orb"><span style="font-size:20px">🔮</span><span>소환!</span></div>
+                <div class="mh-nb"><span>✨</span><span>정령</span></div>
+                <div class="mh-nb"><span>🏰</span><span>던전</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="view-toggle" data-target="p3">
+          <button class="vt-btn on" data-mode="battle">⚔️ 메인 전투 화면</button>
+          <button class="vt-btn" data-mode="menu">🔮 중앙 코어 열기</button>
+        </div>
+
+        <div class="flow-box">
+          <b>핵심 정리 방식:</b> 뽑기 욕구(도파민)를 <strong>하단 중앙 황금 오브</strong>에 몰아주고, 나머지 4개(<code>장비·서클</code> / <code>마법서</code> / <code>정령</code> / <code>던전</code>)를 좌우 대칭으로 정렬. 어디를 눌러야 강해지는지 시각 위계가 압도적으로 명확합니다.
+        </div>
+        <div class="pros-cons">
+          <div class="pc-col pro"><h4>👍 장점</h4><ul><li><b>초반 시선 유도가 가장 강력</b> (중앙 황금 버튼)</li><li>사이드 레일 0개 → 풀스크린 전장 쾌적</li><li>버섯커식 “계속 뽑고 싶은” 손맛 극대화</li></ul></div>
+          <div class="pc-col con"><h4>⚠️ 트레이드오프</h4><ul><li>하단 독(코어+스탯+마법바) 높이가 다소 높아져 3단 적층 느낌</li></ul></div>
+        </div>
+      </article>
+
+      <!-- ==================== PROPOSAL 4 ==================== -->
+      <article class="prop-card">
+        <div class="prop-top">
+          <div class="prop-num">안 4 · PROGRESSIVE UNFOLDING (총잡이 고양이 극단 심플형)</div>
+          <div class="prop-name">“필요한 메뉴만 한 줄로 순차 해금” 미니멀 풀스크린형</div>
+          <div class="prop-sub"><em>Celia Hodent 작업기억 이론</em> + <em>총잡이 고양이</em> 감성. 0초엔 스탯 3카드만 노출 → 진행하면서 마법바 위 <strong>단 1줄 슬림 칩 바</strong>에 기능이 하나씩 해금!</div>
+        </div>
+
+        <div class="phone-wrap">
+          <div class="phone" id="p4">
+            <!-- Screen A: Clean Minimal Fullscreen (1-3 unlocked state) -->
+            <div class="mock-screen" data-view="battle">
+              <div class="m-bg"></div>
+              <div class="mh-top">
+                <div class="mh-cp">1서클 · ⚔ 842</div>
+                <div class="mh-res"><span class="mh-pill">G 200</span><span class="mh-pill">💎 500</span><span class="mh-pill">2×</span></div>
+              </div>
+              <div class="mh-stage"><div class="mh-stage-r"><span>1-2 에메랄드 초원</span><span>Wave 2/3</span></div><div class="mh-bar"><div></div></div></div>
+              <div class="mh-quest"><span>Q2 소환으로 첫 레어 지팡이 획득!</span><em>💎500</em></div>
+              <div class="m-safe-tag" style="top:114px">✨ 76% 최고 개방감 — 좌우 여백 완전 깨끗!</div>
+              <div class="m-hero" style="top:256px"></div>
+              <div class="m-mob" style="top:270px">🐸</div>
+              <div class="m-dmg" style="top:250px">⚡ 410!</div>
+
+              <!-- 1-Line Clean Unfolding Action Dock strictly BELOW battle & ABOVE spell bar -->
+              <div class="mh-unfold-row">
+                <div class="mh-chip gold">🔮 소환</div>
+                <div class="mh-chip new">📖 마법서</div>
+                <div class="mh-chip">🪄 장비</div>
+                <div class="mh-chip" style="opacity:.45">🔒 1-5</div>
+              </div>
+
+              <div class="mh-spells" style="bottom:88px">
+                <div class="mh-sp">🔥</div><div class="mh-sp ice">❄️</div><div class="mh-sp lk">+</div><div class="mh-sp lk">2C</div><div class="mh-auto">AUTO</div>
+              </div>
+              <div class="mh-stats3" style="bottom:8px">
+                <div class="mh-sc"><div class="mh-sc-t">⚡ 마력</div><div class="mh-sc-v">116</div><div class="mh-sc-b">G 24</div></div>
+                <div class="mh-sc"><div class="mh-sc-t">❤️ 체력</div><div class="mh-sc-v">612</div><div class="mh-sc-b">G 22</div></div>
+                <div class="mh-sc"><div class="mh-sc-t">💚 회복</div><div class="mh-sc-v">14/초</div><div class="mh-sc-b">G 28</div></div>
+              </div>
+            </div>
+
+            <!-- Screen B: Unfolding Timeline & Popup -->
+            <div class="mock-screen hide" data-view="menu">
+              <div class="m-bg"></div>
+              <div class="mh-top"><div class="mh-cp">1서클 · ⚔ 842</div><div class="mh-res"><span class="mh-pill">G 200</span><span class="mh-pill">💎 500</span></div></div>
+              <div class="ms-sheet" style="top:46px;bottom:14px">
+                <div class="ms-hdr"><span>✨ 순차 언폴딩 해금 흐름 (인지 부하 최소화)</span><span>✕</span></div>
+                <div class="ms-box">
+                  <div class="ms-box-t"><span>0:00 (1-1 시작)</span><span>버튼 딱 3개!</span></div>
+                  <div class="ms-row"><span>하단 <b>마력·체력·회복</b> 카드만 노출 → 즉시 감 잡음</span></div>
+                </div>
+                <div class="ms-box gold">
+                  <div class="ms-box-t"><span>0:30 (Q1 완료)</span><span>🔮 소환 첫 등장!</span></div>
+                  <div class="ms-row hi"><span>1줄 칩 바에 <b>[🔮 소환]</b> 팝업 등장 + 첫 11연 무료급 지급</span></div>
+                </div>
+                <div class="ms-box">
+                  <div class="ms-box-t"><span>1:00 ~ 3:00 (1-2 → 1-5)</span><span>순차 개방</span></div>
+                  <div class="ms-row"><span>1-2: <b>📖 마법서</b> 해금 (화염구 Lv.2 진화)</span></div>
+                  <div class="ms-row"><span>1-3: <b>🪄 장비·정령</b> 해금 (외형 변신)</span></div>
+                  <div class="ms-row"><span>1-5: <b>👑 서클·🏰 던전</b> 해금 (2서클 승급!)</span></div>
+                </div>
+                <div style="font-size:9.5px;color:#86efac;text-align:center;font-weight:800">👉 처음 켰을 때 복잡한 메뉴가 아예 안 보여서 절대 안 헷갈림!</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="view-toggle" data-target="p4">
+          <button class="vt-btn on" data-mode="battle">⚔️ 미니멀 풀스크린</button>
+          <button class="vt-btn" data-mode="menu">✨ 순차 해금 흐름</button>
+        </div>
+
+        <div class="flow-box">
+          <b>핵심 정리 방식:</b> 좌우 사이드 아이콘을 없애고 마법바 바로 위에 <strong>슬림 1줄 칩 바</strong>(최대 4개)를 두되, <strong>처음부터 다 보여주지 않고 스테이지 진행에 따라 1개씩 순차 해금</strong>합니다. 하단 탭 바조차 없어 전투 시야가 76%로 가장 넓습니다.
+        </div>
+        <div class="pros-cons">
+          <div class="pc-col pro"><h4>👍 장점</h4><ul><li><b>5안 중 가장 넓고 세련된 풀스크린(76%)</b></li><li>초반 30초 인지 과부하 제로 (가장 높은 FTUE 몰입)</li><li>기존 <code>v4</code> 감성에 가장 가까우면서 겹침 0%</li></ul></div>
+          <div class="pc-col con"><h4>⚠️ 트레이드오프</h4><ul><li>모든 기능 해금 후에는 칩 4개 내부에 서브탭(장비+정령 등)이 필요</li></ul></div>
+        </div>
+      </article>
+
+      <!-- ==================== PROPOSAL 5 ==================== -->
+      <article class="prop-card">
+        <div class="prop-top">
+          <div class="prop-num">안 5 · ZERO-MODAL 3-TAB FLAT (초심플 5:5 고정 3탭형)</div>
+          <div class="prop-name">“팝업 0개 · 중복 0개 · 딱 3탭” 제로-모달 평면형</div>
+          <div class="prop-sub"><em>레전드 오브 슬라임</em>의 구조를 5탭에서 <strong>초간결 3탭</strong>으로 극한 압축! 상단 52% 전투 + 하단 48% 고정 3탭으로 <strong>팝업을 아예 없앤</strong> 구조.</div>
+        </div>
+
+        <div class="phone-wrap">
+          <div class="phone" id="p5">
+            <!-- Screen A: Tab 1 Grow -->
+            <div class="mock-screen" data-view="battle">
+              <div class="p5-top">
+                <div class="m-bg"></div>
+                <div class="mh-top"><div class="mh-cp">1서클 · ⚔ 842</div><div class="mh-res"><span class="mh-pill">G 200</span><span class="mh-pill">💎 500</span></div></div>
+                <div class="mh-stage"><div class="mh-stage-r"><span>1-1 에메랄드 초원</span><span>Wave 1/3</span></div><div class="mh-bar"><div></div></div></div>
+                <div class="mh-quest"><span>Q1 마력 Lv.5 달성 (1/5)</span><em>💎450</em></div>
+                <div class="m-hero" style="top:162px"></div>
+                <div class="m-mob" style="top:176px">🐸</div>
+                <div class="m-dmg" style="top:158px">248</div>
+                <div class="mh-spells" style="bottom:8px">
+                  <div class="mh-sp">🔥</div><div class="mh-sp ice">❄️</div><div class="mh-sp lk">+</div><div class="mh-sp lk">2C</div><div class="mh-auto">AUTO</div>
+                </div>
+              </div>
+              <div class="p5-bot">
+                <div class="ms-row hi"><span>👑 <b>1서클 견습</b> · 다음 2서클 (1-5 / Lv.15)</span><span class="ms-tag" style="background:#334155;color:#94a3b8">진행중</span></div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">
+                  <div class="mh-sc"><div class="mh-sc-t">⚡ 마력</div><div class="mh-sc-v">116</div><div class="mh-sc-b">G 24</div></div>
+                  <div class="mh-sc"><div class="mh-sc-t">❤️ 체력</div><div class="mh-sc-v">612</div><div class="mh-sc-b">G 22</div></div>
+                  <div class="mh-sc"><div class="mh-sc-t">💚 회복</div><div class="mh-sc-v">14/초</div><div class="mh-sc-b">G 28</div></div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+                  <div class="mh-sc"><div class="mh-sc-t">💥 치명 확률 8%</div><div class="mh-sc-b">G 35</div></div>
+                  <div class="mh-sc"><div class="mh-sc-t">🔥 치명 피해 165%</div><div class="mh-sc-b">G 35</div></div>
+                </div>
+              </div>
+              <div class="mh-nav3">
+                <div class="mh-nb on"><span>⚡</span><span>성장·서클</span></div>
+                <div class="mh-nb"><span class="mh-dot"></span><span>📖</span><span>마법·장비</span></div>
+                <div class="mh-nb gold"><span class="mh-dot"></span><span>🔮</span><span>소환·던전</span></div>
+              </div>
+            </div>
+
+            <!-- Screen B: Tab 3 Summon & Dungeon (no modal, instant flat switch!) -->
+            <div class="mock-screen hide" data-view="menu">
+              <div class="p5-top">
+                <div class="m-bg"></div>
+                <div class="mh-top"><div class="mh-cp">1서클 · ⚔ 842</div><div class="mh-res"><span class="mh-pill">G 200</span><span class="mh-pill">💎 500</span></div></div>
+                <div class="mh-stage"><div class="mh-stage-r"><span>1-2 에메랄드 초원</span><span>Wave 2/3</span></div><div class="mh-bar"><div></div></div></div>
+                <div class="m-hero" style="top:162px"></div>
+                <div class="m-mob" style="top:176px">🐸</div>
+                <div class="mh-spells" style="bottom:8px">
+                  <div class="mh-sp">🔥</div><div class="mh-sp ice">❄️</div><div class="mh-sp lk">+</div><div class="mh-sp lk">2C</div><div class="mh-auto">AUTO</div>
+                </div>
+              </div>
+              <div class="p5-bot">
+                <div class="ms-btn-row">
+                  <div class="ms-btn">🔮 소환소</div>
+                  <div class="ms-btn" style="background:#1e293b;color:#94a3b8">🏰 던전 (6)</div>
+                </div>
+                <div class="ms-row hi"><span>🪄 <b>장비 소환</b> (Lv.1 · 레어확정)</span><span class="ms-tag">11회 💎450</span></div>
+                <div class="ms-row hi"><span>📖 <b>마법 소환</b> (Lv.1 · 에픽확정)</span><span class="ms-tag" style="background:#a855f7;color:#fff">11회 💎450</span></div>
+                <div class="ms-row"><span>✨ <b>정령 소환</b> (Lv.1 · 홍염확정)</span><span class="ms-tag" style="background:#38bdf8;color:#fff">5회 💎450</span></div>
+                <div style="font-size:9px;color:#94a3b8;text-align:center">※ 팝업 창 열기/닫기 없이 하단 3탭만 전환!</div>
+              </div>
+              <div class="mh-nav3">
+                <div class="mh-nb"><span>⚡</span><span>성장·서클</span></div>
+                <div class="mh-nb"><span>📖</span><span>마법·장비</span></div>
+                <div class="mh-nb on"><span>🔮</span><span>소환·던전</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="view-toggle" data-target="p5">
+          <button class="vt-btn on" data-mode="battle">⚡ 성장 탭 (팝업 0)</button>
+          <button class="vt-btn" data-mode="menu">🔮 소환 탭 전환</button>
+        </div>
+
+        <div class="flow-box">
+          <b>핵심 정리 방식:</b> 아까 답답했던 37:63 5탭 분할을 <strong>52:48(전투 과반 확보!) + 딱 3탭</strong>(<code>성장·서클</code> / <code>마법·장비</code> / <code>소환·던전</code>)으로 정리하고, <strong>스탯도 리스트 대신 카드형</strong>으로 배치해 개방감과 단순함을 모두 잡았습니다.
+        </div>
+        <div class="pros-cons">
+          <div class="pc-col pro"><h4>👍 장점</h4><ul><li><b>UI 겹침 가능성 0.0%</b> (물리적 상하 분리)</li><li>팝업 열고 닫는 피로 0, 딱 3개 탭이라 절대 안 헷갈림</li><li>이전 37% 분할보다 전투 화면 40% 확대(52%)</li></ul></div>
+          <div class="pc-col con"><h4>⚠️ 트레이드오프</h4><ul><li>1~4안 대비 풀스크린(70%+) 특유의 시원함은 다소 적음</li></ul></div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- 3. COMPARISON MATRIX -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2 class="sec-title">3. 5개 UX · 정보구조(IA) 한눈에 비교 매트릭스</h2>
+      <span class="badge">Decision Matrix</span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>비교 항목</th>
+            <th>안 1 · 인라인 통합 3허브 ⭐</th>
+            <th>안 2 · 하단 4탭 반창 토글</th>
+            <th>안 3 · 중앙 뽑기 코어형</th>
+            <th>안 4 · 순차 언폴딩 미니멀</th>
+            <th>안 5 · 제로모달 3탭 52:48</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="hl">
+            <td><strong>한 줄 요약</strong></td>
+            <td><strong>보는 곳에서 바로 뽑고 바로 장착</strong></td>
+            <td>평소 풀스크린, 누르면 반창</td>
+            <td>버섯커식 중앙 거대 뽑기 버튼</td>
+            <td>처음엔 스탯만, 하나씩 해금</td>
+            <td>팝업 0개, 52:48 초심플 3탭</td>
+          </tr>
+          <tr>
+            <td><strong>전투 화면 비율</strong></td>
+            <td><strong>74% 풀스크린</strong></td>
+            <td><strong>72% 풀스크린</strong> (반창 시 42%)</td>
+            <td>70% 풀스크린</td>
+            <td><strong>76% 풀스크린 (최대)</strong></td>
+            <td>52% 상단 고정</td>
+          </tr>
+          <tr>
+            <td><strong>상위 메뉴 수 (Hick's Law)</strong></td>
+            <td><strong>3개</strong> (최소!)</td>
+            <td>4개</td>
+            <td>5개 (중앙 1 + 좌우 4)</td>
+            <td>0개 → 최대 4개 (순차)</td>
+            <td><strong>3개</strong> (최소!)</td>
+          </tr>
+          <tr>
+            <td><strong>마법 뽑기 → 장착 동선</strong></td>
+            <td><span class="star">★★★★★</span> <strong>1화면 원스톱 (0회 이동)</strong></td>
+            <td>★★★★☆ 소환→원탭 장착</td>
+            <td>★★★★☆ 중앙 코어→원탭 장착</td>
+            <td>★★★★☆ 칩 바 1칸 이동</td>
+            <td>★★★★☆ 3탭 중 1칸 이동</td>
+          </tr>
+          <tr>
+            <td><strong>UI 겹침 안전도</strong></td>
+            <td><span class="star">100% 안전</span> (사이드 0개)</td>
+            <td><span class="star">100% 안전</span> (사이드 0개)</td>
+            <td><span class="star">100% 안전</span> (사이드 0개)</td>
+            <td><span class="star">100% 안전</span> (1줄 칩 바)</td>
+            <td><span class="star">100% 안전</span> (물리 분리)</td>
+          </tr>
+          <tr>
+            <td><strong>초반 이해 직관성</strong></td>
+            <td><span class="star">최상</span> (마법=마법서, 장비=장비)</td>
+            <td>상 (키우기 유저에게 매우 익숙)</td>
+            <td>상 (중앙 버튼 시선 집중)</td>
+            <td><span class="star">최상</span> (초반 화면 극도로 깨끗)</td>
+            <td><span class="star">최상</span> (구조 가장 단순)</td>
+          </tr>
+          <tr>
+            <td><strong>추천 성향</strong></td>
+            <td>“뽑기·도감 왔다갔다 싫고, 풀스크린에 딱 깔끔하게!”</td>
+            <td>“풀스크린도 좋고 한국 정석 4탭 감각도 살리고 싶어”</td>
+            <td>“버섯커처럼 뽑기 자체가 메인 재미였으면 좋겠어”</td>
+            <td>“총잡이 고양이처럼 화면이 최대한 텅 비어 보이고 싶어”</td>
+            <td>“팝업 닫기조차 귀찮고, 절대 헷갈리지 않는 단순 구조”</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. RECOMMENDATION -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2 class="sec-title">4. 리서치 종합 추천 TOP 2</h2>
+      <span class="badge gold">UX Recommendation</span>
+    </div>
+    <div class="diag-grid">
+      <div class="diag-card" style="border-color:rgba(253,224,71,0.55)">
+        <h3>🥇 1순위 추천: 안 1 (인라인 통합 3허브) + 안 4의 순차 해금 결합</h3>
+        <p><strong>왜 최고인가?</strong> 유저가 가장 크게 느낀 불편인 <strong>“마법서·뽑기·장비가 따로 놀아서 헷갈림”</strong>을 근본적으로 해결합니다. 별도 소환소를 없애고 <b>[📖 마법서] 안에 마법 뽑기+장착+진화</b>, <b>[🧙 장비·서클] 안에 장비 뽑기+4→1합성+서클</b>을 넣으면 머릿속에 외울 메뉴가 3개로 줄고, 사이드 아이콘이 사라져 <strong>74% 풀스크린 + 겹침 0%</strong>까지 동시에 달성됩니다.</p>
+      </div>
+      <div class="diag-card" style="border-color:rgba(56,189,248,0.45)">
+        <h3>🥈 2순위 추천: 안 2 (하단 4탭 반창 토글)</h3>
+        <p><strong>왜 좋은가?</strong> 한국 방치형 유저가 “소환소는 따로 있는 게 익숙하다”고 느낄 경우 가장 안전한 정석 해법입니다. 평소엔 72% 풀스크린 전투를 유지하면서, <b>도감(마법·장비·정령) / 소환 / 던전</b>이 하단 반창으로만 열려 전투 화면을 끝까지 감상할 수 있습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    대마법사 키우기 UX/IA 5대 개편안 비교 리포트 · <code>public/ux-ia-5-proposals.html</code> · 원하시는 번호(또는 조합)를 선택해 주시면 바로 실제 게임에 반영하겠습니다.
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.view-toggle').forEach(group => {
+  const phoneId = group.getAttribute('data-target');
+  const phone = document.getElementById(phoneId);
+  group.addEventListener('click', ev => {
+    const btn = ev.target.closest('.vt-btn');
+    if (!btn || !phone) return;
+    const mode = btn.getAttribute('data-mode');
+    group.querySelectorAll('.vt-btn').forEach(b => b.classList.toggle('on', b === btn));
+    phone.querySelectorAll('.mock-screen').forEach(sc => {
+      sc.classList.toggle('hide', sc.getAttribute('data-view') !== mode);
+    });
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,358 @@
+{
+  "category": {
+    "id": "07-idle-roguelike-upgrades",
+    "code": "CAT-07",
+    "pillar": "upgrade",
+    "name": "키우기류 방치형 RPG & 로그라이크 마법 진화 사례",
+    "short": "키우기 / 로그라이크",
+    "desc": "버섯커 키우기, 소울 스트라이크, 슬레이어 키우기, 뱀파이어 서바이버즈, 하데스, 브로테이토, 매직 서바이벌의 스킬 진화/조합 연출"
+  },
+  "count": 19,
+  "items": [
+    {
+      "category": "07-idle-roguelike-upgrades",
+      "pillar": "upgrade",
+      "title": "소울 스트라이크 (나무위키) - 스킬 등급(일반~유일) & 3각성/8각성 진화 시스템",
+      "url": "https://namu.wiki/w/%EC%86%8C%EC%9A%B8%20%EC%8A%A4%ED%8A%B8%EB%9D%BC%EC%9D%B4%ED%81%AC",
+      "format": "게임 위키",
+      "lang": "KO",
+      "source_name": "나무위키",
+      "summary_ko": "컴투스홀딩스의 인기 키우기 RPG '소울 스트라이크'의 스킬 등급(일반-고급-희귀-영웅-전설-신화-유일)과 3각성/8각성 시 스킬 구조 자체가 진화하는 체계를 정리했다.",
+      "game_apply_ko": "우리 게임의 C~EX 6단계 승급에서 단순 데미지 배율만 올리지 않고, 특정 등급(A, S, EX)마다 '구조적 진화'(2연 파동, 지속 장판, 금주 마법진)를 여는 핵심 키우기류 레퍼런스.",
+      "verified_fact": "원작 확인: 일반~유일 등급 체계, 1각성당 최대레벨 +5, 3각성/8각성 도달 시 스킬 진화 추가 효과 해방.",
+      "tags": [
+        "소울스트라이크",
+        "키우기류",
+        "3각성진화",
+        "등급체계"
+      ],
+      "id": "VFX-097"
+    },
+    {
+      "category": "07-idle-roguelike-upgrades",
+      "pillar": "upgrade",
+      "title": "[겜별사] 요즘 대세 키우기 게임에 핵앤슬래시 끼얹은 '소울 스트라이크'",
+      "url": "http://www.inews24.com/view/1684565",
+      "format": "게임 분석 기사",
+      "lang": "KO",
+      "source_name": "아이뉴스24",
+      "summary_ko": "키우기 게임에서 핵앤슬래시 쾌감을 만들어내는 핵심 요소로 '화면 전체를 쓸어버리는 광역 스킬 연출'과 '등급 상승 시 체감되는 타격 범위 확장'을 분석했다.",
+      "game_apply_ko": "방치형 자동 전투 화면에서 상위 등급 마법이 터질 때 몬스터 웨이브를 시원하게 정리하는 시각적 카타르시스 설계 근거.",
+      "verified_fact": "원작 확인: 다수의 적을 몰아 잡는 핵앤슬래시 전투와 화려한 등급별 광역 스킬 조합이 핵심 재미.",
+      "tags": [
+        "소울스트라이크",
+        "핵앤슬래시",
+        "광역연출"
+      ],
+      "id": "VFX-098"
+    },
+    {
+      "category": "07-idle-roguelike-upgrades",
+      "pillar": "upgrade",
+      "title": "소울 스트라이크 공식 라운지 - 신화/유일 스킬 운용 및 각성 공략",
+      "url": "https://game.naver.com/lounge/Soul_Strike/board/detail/3699115",
+      "format": "공식 커뮤니티",
+      "lang": "KO",
+      "source_name": "네이버 게임 라운지",
+      "summary_ko": "신화 등급 스킬이 3각성 전후로 연출 밀도와 지속 타격 구조가 어떻게 달라지며 유저들이 체감하는지 실제 플레이어 공략을 담고 있다.",
+      "game_apply_ko": "유저가 '승급할 가치가 있다'고 느끼는 분기점은 숫자 20% 증가가 아니라 추가 타격/상태이상/범위 구조 변화임을 확인.",
+      "verified_fact": "",
+      "tags": [
+        "소울스트라이크",
+        "신화스킬",
+        "유저체감"
+      ],
+      "id": "VFX-099"
+    },
+    {
+      "category": "07-idle-roguelike-upgrades",
+      "pillar": "upgrade",
+      "title": "소울 스트라이크 공식 라운지 - 속성 시너지 및 상위 스킬 조합 가이드",
+      "url": "https://game.naver.com/lounge/Soul_Strike/board/detail/4167617",
+      "format": "공식 커뮤니티",
+      "lang": "KO",
+      "source_name": "네이버 게임 라운지",
+      "summary_ko": "화상/출혈/빙결 등 상태이상 시너지와 상위 등급 스킬의 시각적 구분(색상 및 장판 잔류)을 조합하는 실제 유저 가이드다.",
+      "game_apply_ko": "우리 게임 A등급 이상에서 부여되는 속성 디버프(화상/동결/감전/중력붕괴)가 시각적으로 적 위와 지면에 남아 읽히도록 설계.",
+      "verified_fact": "",
+      "tags": [
+        "상태이상",
+        "장판잔류",
+        "키우기공략"
+      ],
+      "id": "VFX-100"
+    },
+    {
+      "category": "07-idle-roguelike-upgrades",
+      "pillar": "upgrade",
+      "title": "버섯커 키우기 스킬 티어 백과사전 - 등급별 스킬 분류 및 효과",
+      "url": "https://mush.sulsulbus.com/%EB%B2%84%EC%84%AF%EC%BB%A4-%ED%82%A4%EC%9A%B0%EA%B8%B0-%EC%8A%A4%ED%82%AC-%ED%8B%B0%EC%96%B4-%EB%B0%B1%EA%B3%BC%EC%82%AC%EC%A0%84/",
+      "format": "공략 데이터베이스",
+      "lang": "KO",
+      "source_name": "버섯커 키우기 공략사령부",
+      "summary_ko": "글로벌 메가 히트 방치형 RPG '버섯커 키우기'의 일반~불멸 등급 스킬별 연출 성격(단발 -> 낙하/광역 -> 장판/변신/초월)을 정리한 백과사전이다.",
+      "game_apply_ko": "하위 등급은 단일 투사체/버프, 상위 등급(전설/신화/불멸)은 화면 전체 낙하물/거대 소환/전용 오라로 스케일이 점프하는 키우기 표준 문법 확인.",
+      "verified_fact": "원작 확인: 일반~불멸 등급 스킬 티어가 올라갈수록 단일 공격에서 광역 낙하/지속 제어/고유 이펙트로 스케일 확장.",
+      "tags": [
+        "버섯커키우기",
+        "등급별스케일",
+        "방치형RPG"
+      ],
+      "id": "VFX-101"
+    },
+    {
+      "category": "07-idle-roguelike-upgrades",
+      "pillar": "upgrade",
+      "title": "버섯커 키우기 초보자 공략 - 전직 트리별 스킬 및 직업 초월",
+      "url": "https://www.ggemguide.com/guides/mobile/665/",
+      "format": "게임 공략",
+      "lang": "KO",
+      "source_name": "GG게임 모바일공략",
+      "summary_ko": "마법사(선지자/마도사) 전직 트리에 따른 스킬 쿨타임 가속, 연쇄 발동, 상위 초월 시 화면 밀도 변화를 다룬다.",
+      "game_apply_ko": "마법사 키우기 장르에서 '속도감 + 연쇄 발동 + 화려한 등급별 색상 대비'가 성장 쾌감의 핵심임을 확인.",
+      "verified_fact": "",
+      "tags": [
+        "버섯커키우기",
+        "마법사전직",
+        "성장쾌감"
+      ],
+      "id": "VFX-102"
+    },
+    {
+      "category": "07-idle-roguelike-upgrades",
+      "pillar": "upgrade",
+      "title": "버섯커 키우기 티어표 공략 (동료/스킬/직업 편)",
+      "url": "https://beforeforget.co.kr/349",
+      "format": "게임 공략",
+      "lang": "KO",
+      "source_name": "beforeforget",
+      "summary_ko": "실제 유저들이 선호하는 최상위 티어 스킬의 공통점(즉각적 광역 판정, 명확한 쿨타임/지속 표시, 군중 제어 연출)을 정리했다.",
+      "game_apply_ko": "화려하지만 선딜이 너무 길어 답답한 연출을 피하고, 시전(0.2초 내) -> 즉각 타격 -> 화려한 후폭풍 리듬을 채택.",
+      "verified_fact": "",
+      "tags": [
+        "버섯커키우기",
+        "선딜최소화",
+        "스킬티어"
+      ],
+      "id": "VFX-103"
+    },
+    {
+      "category": "07-idle-roguelike-upgrades",
+      "pillar": "upgrade",
+      "title": "버섯커 키우기 공식 네이버 라운지 - 초월 및 상위 스킬 이펙트 소식",
+      "url": "https://game.naver.com/lounge/MushWarrior/board/detail/5241630",
+      "format": "공식 커뮤니티",
+      "lang": "KO",
+      "source_name": "네이버 게임 라운지",
+      "summary_ko": "버섯커 키우기 공식 라운지의 상위 스킬 및 초월 콘텐츠 업데이트 논의로, 고등급일수록 전용 색상 코드(초록->파랑->보라->주황->빨강->금빛)가 엄격히 지켜진다.",
+      "game_apply_ko": "우리 게임의 C(#8fd16a) -> B(#4fb4ff) -> A(#c98bff) -> S(#ffad42) -> SS(#ff5c7a) -> EX(#ffe97a) 6단계 등급 색상이 키우기류 표준 인지 문법과 완벽히 일치함을 재검증.",
+      "verified_fact": "",
+      "tags": [
+        "등급색상코드",
+        "초월연출",
+        "버섯커키우기"
+      ],
+      "id": "VFX-104"
+    },
+    {
+      "category": "07-idle-roguelike-upgrades",
+      "pillar": "upgrade",
+      "title": "슬레이어 키우기 시스템 분석 4편 - 스킬 구조 및 성장 연출",
+      "url": "https://coolcalmjoon.tistory.com/208",
+      "format": "기획 분석",
+      "lang": "KO",
+      "source_name": "Tistory / 게임기획 분석",
+      "summary_ko": "국내 대표 키우기 RPG '슬레이어 키우기'의 액티브/패시브 스킬 등급 확장과 속성별 광역 스킬('전광석화', 화염/빙결/번개 스킬) 구조를 게임 기획 관점에서 분석했다.",
+      "game_apply_ko": "단순 수치 상승형 스킬과 화면 장악형 핵심 스킬을 분리하고, 강화할수록 타격 횟수/범위/잔상이 함께 커지는 구조 참고.",
+      "verified_fact": "원작 확인: 불/물/바람/땅 4대 속성 기반 액티브 스킬 및 등급별 상위 광역기 해금 구조.",
+      "tags": [
+        "슬레이어키우기",
+        "기획분석",
+        "속성스킬"
+      ],
+      "id": "VFX-105"
+    },
+    {
+      "category": "07-idle-roguelike-upgrades",
+      "pillar": "upgrade",
+      "title": "슬레이어 키우기 (나무위키) - 스킬 마스터리 & 정령 전설 해방",
+      "url": "https://namu.wiki/w/%EC%8A%AC%EB%A0%88%EC%9D%B4%EC%96%B4%20%ED%82%A4%EC%9A%B0%EA%B8%B0/%EC%8A%A4%ED%82%AC%20%EB%A7%88%EC%8A%A4%ED%84%B0%EB%A6%AC",
+      "format": "게임 위키",
+      "lang": "KO",
+      "source_name": "나무위키",
+      "summary_ko": "스킬 레벨업이 누적되어 마스터리 노드가 열릴 때 기존 스킬에 추가 효과와 시각적 오라가 덧붙는 2중 성장 구조를 정리한다.",
+      "game_apply_ko": "마법 승급(C~EX)에서 하위 단계의 장점을 버리지 않고(예: C급의 멋진 비행 디테일 유지) 상위 레이어를 누적 추가하는 '가산형 진화' 원칙과 연결.",
+      "verified_fact": "",
+      "tags": [
+        "슬레이어키우기",
+        "마스터리",
+        "누적진화"
+      ],
+      "id": "VFX-106"
+    },
+    {
+      "category": "07-idle-roguelike-upgrades",
+      "pillar": "upgrade",
+      "title": "Vampire Survivors Wiki - Weapons & Evolution 시스템",
+      "url": "https://vampire-survivors.fandom.com/wiki/Weapons",
+      "format": "게임 위키",
+      "lang": "EN",
+      "source_name": "Fandom Wiki",
+      "summary_ko": "뱀서라이크의 원조 Vampire Survivors에서 Lv.1~8 점진 성장(투사체 수/범위/속도 증가) 후 최종 진화(Evolution) 시 색상 반전, 형태 변형, 신규 메커니즘(예: Fire Wand -> Hellfire 관통 거대화염)으로 도약하는 공식을 기록한다.",
+      "game_apply_ko": "C~A는 점진적 스케일/파동 강화, S~EX는 색상 코어 변화(Hellfire형)와 메커니즘 변형(다중 낙하/지속 장판/금주)으로 확실한 도약을 주는 모델.",
+      "verified_fact": "원작 확인: 최대레벨(보통 Lv.8) + 대응 패시브 보유 후 상자 획득 시 이름/색상/관통/범위가 완전히 바뀌는 진화 무기로 전환.",
+      "tags": [
+        "VampireSurvivors",
+        "무기진화",
+        "Hellfire",
+        "점진+도약"
+      ],
+      "id": "VFX-107"
+    },
+    {
+      "category": "07-idle-roguelike-upgrades",
+      "pillar": "upgrade",
+      "title": "Vampire Survivors Guide for All Weapon Evolutions (BlueStacks)",
+      "url": "https://www.bluestacks.com/blog/game-guides/vampire-survivors/vps-weapon-evolution-guide-en.html",
+      "format": "진화 가이드",
+      "lang": "EN",
+      "source_name": "BlueStacks",
+      "summary_ko": "채찍 -> 피눈물(적색 크리티컬), 지팡이 -> 성수/지옥불 등 모든 무기의 진화 전/후 시각 변화와 기능 변화를 비교 정리했다.",
+      "game_apply_ko": "진화 전(기본색/단일 기능) vs 진화 후(극적 색상 전환 + 흡혈/관통/지속장판 추가)의 대비 공식을 우리 S->SS->EX 전환에 적용.",
+      "verified_fact": "",
+      "tags": [
+        "진화비교",
+        "색상전환",
+        "기능추가"
+      ],
+      "id": "VFX-108"
+    },
+    {
+      "category": "07-idle-roguelike-upgrades",
+      "pillar": "upgrade",
+      "title": "Vampire Survivors Weapon Evolution Visual Chart (Reddit 최신판)",
+      "url": "https://www.reddit.com/r/VampireSurvivors/comments/1oilkha/weapon_evolution_chart_incl_dlc_as_of_update_114/",
+      "format": "시각 차트",
+      "lang": "EN",
+      "source_name": "Reddit",
+      "summary_ko": "DLC 포함 전체 무기 진화 계통을 아이콘 색상과 실루엣 변화만으로 한눈에 읽을 수 있게 정리한 커뮤니티 표준 차트다.",
+      "game_apply_ko": "아이콘과 실제 필드 이펙트의 색상/실루엣이 1:1로 동기화되어 유저가 업그레이드 순간을 즉각 인지하게 하는 UX 원칙 참고.",
+      "verified_fact": "",
+      "tags": [
+        "진화차트",
+        "아이콘동기화",
+        "시각인지"
+      ],
+      "id": "VFX-109"
+    },
+    {
+      "category": "07-idle-roguelike-upgrades",
+      "pillar": "upgrade",
+      "title": "Hades Wiki - Duo Boons (이중 속성 결합 마법 진화)",
+      "url": "https://hades.fandom.com/wiki/Duo_Boons",
+      "format": "게임 위키",
+      "lang": "EN",
+      "source_name": "Fandom Wiki",
+      "summary_ko": "로그라이크 액션의 정점 Hades에서 두 신의 속성이 결합(예: 제우스 번개 + 포세이돈 파도, 데메테르 빙결 + 디오니소스 안개)될 때 기존 스킬에 2차 속성 이펙트가 덧씌워지는 진화 방식을 다룬다.",
+      "game_apply_ko": "SS/EX 초월 단계에서 단일 속성 색만 키우지 않고 '화염+태양금빛(EX)', '빙결+오로라 시안', '번개+자주빛 플라즈마'처럼 2차 속성 악센트를 결합하는 아이디어.",
+      "verified_fact": "원작 확인: 두 신의 핵심 은혜를 보유 시 발동하며 기존 투사체/장판에 두 번째 신의 시각 효과와 판정이 중첩 결합.",
+      "tags": [
+        "Hades",
+        "DuoBoons",
+        "복합속성",
+        "시너지"
+      ],
+      "id": "VFX-110"
+    },
+    {
+      "category": "07-idle-roguelike-upgrades",
+      "pillar": "upgrade",
+      "title": "Hades Duo Boons Interactive Matrix & Design Breakdown",
+      "url": "https://orlp.github.io/hades-boons/duo_boons.html",
+      "format": "인터랙티브 매트릭스",
+      "lang": "EN",
+      "source_name": "GitHub Pages / orlp",
+      "summary_ko": "하데스의 모든 듀오 은혜 조합표와 발동 조건, 기존 마법이 어떻게 변형되는지(예: 정지된 장판이 추적형 빔으로 진화)를 체계적으로 보여준다.",
+      "game_apply_ko": "단순 크기 확대 대신 '투사체 -> 추적/연쇄 -> 지속 장판 -> 다중 낙하'로 행동 패턴 자체가 진화하는 설계 참고.",
+      "verified_fact": "",
+      "tags": [
+        "행동패턴변화",
+        "듀오매트릭스",
+        "Hades"
+      ],
+      "id": "VFX-111"
+    },
+    {
+      "category": "07-idle-roguelike-upgrades",
+      "pillar": "upgrade",
+      "title": "Hades Duo Boons Design Critique (Reddit 심층 분석)",
+      "url": "https://www.reddit.com/r/HadesTheGame/comments/ozv06s/duo_boons_1_overall_designbad_duos_chthonic/",
+      "format": "디자인 비평",
+      "lang": "EN",
+      "source_name": "Reddit",
+      "summary_ko": "좋은 업그레이드(플레이 체감과 비주얼이 확실히 바뀜)와 나쁜 업그레이드(숫자만 오르고 티가 안 남)를 사례별로 비평한 명문 분석 글이다.",
+      "game_apply_ko": "사용자가 지적한 '업그레이드되는 느낌이 없음'과 '중복 구간'을 근본적으로 없애기 위한 6단계 차별화 검수 기준으로 활용.",
+      "verified_fact": "",
+      "tags": [
+        "업그레이드비평",
+        "체감차별화",
+        "중복제거"
+      ],
+      "id": "VFX-112"
+    },
+    {
+      "category": "07-idle-roguelike-upgrades",
+      "pillar": "upgrade",
+      "title": "Brotato Wiki - Weapons Tier I~IV 시각/수치 등급 체계",
+      "url": "https://brotato.wiki.spellsandguns.com/Weapons",
+      "format": "게임 위키",
+      "lang": "EN",
+      "source_name": "Spells and Guns Wiki",
+      "summary_ko": "브로테이토의 무기 4등급(회색 I -> 파랑 II -> 보라 III -> 빨강 IV) 합성과 등급 상승 시 발사체 크기, 관통, 폭발 범위 확장을 정리한다.",
+      "game_apply_ko": "등급 컬러 프레임(회/초/파/보/주/빨/금)과 1~2초 내 인지되는 시각적 위력 증가의 직관적 매핑 참고.",
+      "verified_fact": "원작 확인: 동일 무기 2개 합성 시 Tier I(흰색) -> II(파랑) -> III(보라) -> IV(빨강)으로 승급하며 스탯 및 발사/폭발 성능 강화.",
+      "tags": [
+        "Brotato",
+        "티어I-IV",
+        "합성진화"
+      ],
+      "id": "VFX-113"
+    },
+    {
+      "category": "07-idle-roguelike-upgrades",
+      "pillar": "upgrade",
+      "title": "Magic Survival Wiki - Magic Combination (마법 조합/융합 진화)",
+      "url": "https://magic-survival-rpg.fandom.com/wiki/Magic_Combination",
+      "format": "게임 위키",
+      "lang": "EN",
+      "source_name": "Fandom Wiki",
+      "summary_ko": "국산 인디 신화 '매직 서바이벌'에서 기본 마법(Fireball, Electric Zone 등)을 최대 레벨까지 올린 뒤 특성 분기 -> 최종 융합 마법(Nuclear Fusion 등)으로 완전히 탈바꿈시키는 진화 시스템을 정리한다.",
+      "game_apply_ko": "우리 게임의 기본 마법(C~B) -> 특성 각성(A~S) -> 초월/금주 융합(SS~EX)으로 이어지는 3막 구조 서사 설계의 직접적 한국형 모델.",
+      "verified_fact": "원작 확인: 기본 마법 최대 레벨 도달 시 3종 특성 중 택1, 특정 레벨(25/50/75)에서 두 마법을 융합해 형태와 이름이 완전히 바뀐 조합 마법 해방.",
+      "tags": [
+        "매직서바이벌",
+        "마법융합",
+        "국산로그라이크"
+      ],
+      "id": "VFX-114"
+    },
+    {
+      "category": "07-idle-roguelike-upgrades",
+      "pillar": "upgrade",
+      "title": "Magic Survival Reddit - 후반부 마법 이펙트 과밀로 인한 시인성 문제 토론",
+      "url": "https://www.reddit.com/r/magic_survival/comments/1r2jvwj/i_cant_see_clearly_bc_of_all_the_spells_and/",
+      "format": "유저 피드백",
+      "lang": "EN",
+      "source_name": "Reddit",
+      "summary_ko": "후반부 마법 크기와 개수가 과도하게 겹치면서 화면이 완전히 가려져 적과 캐릭터가 안 보이게 되는 '시각적 공해(Visual Clutter)' 실패 사례 토론이다.",
+      "game_apply_ko": "SS/EX 후반 등급이 화려하면서도 몬스터와 화면을 깨뜨리지 않도록 '외곽 투명도 조절 + 코어 집중 + 배경 대비 유지' 안전장치 설계의 반면교사.",
+      "verified_fact": "",
+      "tags": [
+        "시각공해방지",
+        "후반가독성",
+        "반면교사"
+      ],
+      "id": "VFX-115"
+    }
+  ]
+}

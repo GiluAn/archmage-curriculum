@@ -1,0 +1,410 @@
+{
+  "category": {
+    "id": "08-mmo-arpg-moba-jrpg-tiers",
+    "code": "CAT-08",
+    "pillar": "upgrade",
+    "name": "MMO / ARPG / MOBA / JRPG 스킬 등급 및 업그레이드 연출",
+    "short": "MMO / ARPG / MOBA",
+    "desc": "메이플 6차 오리진/마스터리, 던파 진각성, 로아 트라이포드, LoL 스킨/진화, FF Fire~Firaja, 원신, 디아블로4, PoE, 브롤/클래시 사례"
+  },
+  "count": 22,
+  "items": [
+    {
+      "category": "08-mmo-arpg-moba-jrpg-tiers",
+      "pillar": "upgrade",
+      "title": "메이플스토리 공식 가이드 - 6차 전직 & HEXA 매트릭스 시스템",
+      "url": "https://maplestory.nexon.com/Guide/N23GameInformation/Articles/405",
+      "format": "공식 가이드",
+      "lang": "KO",
+      "source_name": "넥슨 메이플스토리",
+      "summary_ko": "260레벨 이후 해방되는 HEXA 매트릭스의 4대 코어(스킬/마스터리/강화/공용) 구조를 공식 안내하며, 특히 마스터리 코어가 기존 주력기의 이펙트와 판정을 완전히 리메이크함을 설명한다.",
+      "game_apply_ko": "우리 게임의 메이플 감성 구현 시 'C~B 기본기 -> A~S 마스터리 리메이크 -> EX 오리진 금주 연출' 3단 도약 구조의 공식 원전.",
+      "verified_fact": "원작 확인: 260레벨 해방, 오리진 스킬(전용 컷신+광역 무적 극딜)과 마스터리 코어(기존 4차 이하 주력기 이펙트/타수/범위 전면 강화)로 구성.",
+      "tags": [
+        "메이플스토리",
+        "6차전직",
+        "HEXA",
+        "마스터리코어"
+      ],
+      "id": "VFX-116"
+    },
+    {
+      "category": "08-mmo-arpg-moba-jrpg-tiers",
+      "pillar": "upgrade",
+      "title": "메이플스토리 공식 테스트월드 - 6차 전직 스킬 및 이펙트 업데이트 노트",
+      "url": "https://maplestory.nexon.com/testworld/news/update/198",
+      "format": "공식 패치노트",
+      "lang": "KO",
+      "source_name": "넥슨 메이플스토리",
+      "summary_ko": "신규 마스터리 코어와 6차 스킬 도입 시 기존 스킬의 시전 모션, 투사체 형태, 피격 이펙트, 후딜레이가 구체적으로 어떻게 업그레이드되는지 상세 기록되어 있다.",
+      "game_apply_ko": "업그레이드 시 투사체만 바꾸지 않고 '시전 오라 + 비행 디테일 + 피격 히트 이펙트' 3박자를 세트로 업그레이드해야 체감이 살아남을 확인.",
+      "verified_fact": "",
+      "tags": [
+        "메이플공식",
+        "히트이펙트",
+        "세트업그레이드"
+      ],
+      "id": "VFX-117"
+    },
+    {
+      "category": "08-mmo-arpg-moba-jrpg-tiers",
+      "pillar": "upgrade",
+      "title": "메이플스토리 6차 전직 (나무위키) - 오리진 스킬 & 마스터리 코어 총정리",
+      "url": "https://namu.wiki/w/%EB%A9%94%EC%9D%B4%ED%94%8C%EC%8A%A4%ED%86%A0%EB%A6%AC/6%EC%B0%A8%20%EC%A0%84%EC%A7%81",
+      "format": "게임 위키",
+      "lang": "KO",
+      "source_name": "나무위키",
+      "summary_ko": "전 직업 6차 오리진 스킬의 연출 문법(화면 암전 -> 배경 변환/거대 마법진 -> 다단 히트 피니시)과 기존 4차 스킬의 마스터리 리메이크 사례를 망라한다.",
+      "game_apply_ko": "EX(신화) 금주 연출의 3박자(전용 대형 마법진 전개 -> 다중/집중 낙하 -> 최종 대폭발 여운)를 2D 경량 구조로 압축 설계하는 핵심 모델.",
+      "verified_fact": "",
+      "tags": [
+        "오리진스킬",
+        "금주연출",
+        "메이플6차"
+      ],
+      "id": "VFX-118"
+    },
+    {
+      "category": "08-mmo-arpg-moba-jrpg-tiers",
+      "pillar": "upgrade",
+      "title": "[투표] 전 직업 6차 모아보기! 최고로 멋진 오리진 스킬은? (메이플 인벤)",
+      "url": "https://www.inven.co.kr/webzine/news/?news=285674&site=maple",
+      "format": "웹진 기사",
+      "lang": "KO",
+      "source_name": "인벤",
+      "summary_ko": "유저들이 열광한 6차 오리진 스킬들의 공통점(직업 정체성 상징물, 강렬한 색 대비, 컷신 후 화면을 가르는 시원한 피니시)과 혹평받은 스킬(단순 빔/반복 컷)의 차이를 보여준다.",
+      "game_apply_ko": "후반 SS/EX가 '앞에 나왔던 이펙트 2번 반복'처럼 보이지 않게 매 등급 고유한 상징 모티프(링, 성좌, 왕관, 균열)를 부여해야 함을 입증.",
+      "verified_fact": "",
+      "tags": [
+        "유저선호분석",
+        "상징모티프",
+        "반복금지"
+      ],
+      "id": "VFX-119"
+    },
+    {
+      "category": "08-mmo-arpg-moba-jrpg-tiers",
+      "pillar": "upgrade",
+      "title": "[메이플] 전직업 6차 신규 마스터리 코어 모음 (유튜브 비교 영상)",
+      "url": "https://www.youtube.com/watch?v=05mZYmnBl9g",
+      "format": "비교 영상",
+      "lang": "KO",
+      "source_name": "유튜브 / 김카링",
+      "summary_ko": "기존 4차 주력 스킬이 6차 마스터리 코어를 얻었을 때 실루엣, 잔상, 타격 파편, 색감이 얼마나 극적으로 고급스러워지는지 실제 인게임 영상으로 비교한다.",
+      "game_apply_ko": "우리 게임 C(기본 파이어볼)의 날렵한 비행감을 유지하면서 S/SS/EX로 갈수록 화염 궤적과 피격 불꽃 밀도만 정교하게 끌어올리는 레퍼런스.",
+      "verified_fact": "",
+      "tags": [
+        "마스터리비교",
+        "인게임영상",
+        "메이플VFX"
+      ],
+      "id": "VFX-120"
+    },
+    {
+      "category": "08-mmo-arpg-moba-jrpg-tiers",
+      "pillar": "upgrade",
+      "title": "던전앤파이터 최고레벨 확장 및 '진 각성' 업데이트 (인벤)",
+      "url": "https://www.inven.co.kr/webzine/news/?news=232584",
+      "format": "웹진 기사",
+      "lang": "KO",
+      "source_name": "인벤",
+      "summary_ko": "2D 도트 액션 RPG의 정점 던파에서 1차 각성 -> 2차 각성 -> 진(3차) 각성으로 올라가며 도트 스케일, 화면 장악력, 이펙트 레이어 밀도가 진화하는 과정을 다룬다.",
+      "game_apply_ko": "2D 픽셀/도트 그래픽에서 해상도가 깨지지 않으면서도 최상위 궁극기의 스케일을 키우는 법(고밀도 작은 픽셀 입자 + 대형 기하 실루엣 조합) 참고.",
+      "verified_fact": "원작 확인: 1각 -> 2각 -> 진각성(100레벨)으로 확장되며 전용 애니메이션 컷신과 도트 기반 초광역 피니시 연출을 도입.",
+      "tags": [
+        "던전앤파이터",
+        "진각성",
+        "2D도트스케일"
+      ],
+      "id": "VFX-121"
+    },
+    {
+      "category": "08-mmo-arpg-moba-jrpg-tiers",
+      "pillar": "upgrade",
+      "title": "던전앤파이터 총검사 '진 각성' 연출 분석 (인벤)",
+      "url": "https://m.inven.co.kr/webzine/wznews.php?idx=254568&iskin=lostark",
+      "format": "웹진 기사",
+      "lang": "KO",
+      "source_name": "인벤",
+      "summary_ko": "진 각성 업데이트에서 기존 스킬의 연계감, 피격 이펙트 개선, 최상위 각성기의 3단 빌드업(준비-연타-마무리 폭발) 리듬을 소개한다.",
+      "game_apply_ko": "후반 등급에서 두 번 터지는 이펙트의 뒷부분이 허접해 보이지 않도록 '1차 선행 타격(작고 빠름) -> 2차 본 피니시(크고 묵직함)' 강약 역전 구조를 적용.",
+      "verified_fact": "",
+      "tags": [
+        "빌드업리듬",
+        "강약설계",
+        "진각성"
+      ],
+      "id": "VFX-122"
+    },
+    {
+      "category": "08-mmo-arpg-moba-jrpg-tiers",
+      "pillar": "upgrade",
+      "title": "로스트아크 공식 리샤의 편지 - 핵심 전투 시스템 트라이포드 가이드",
+      "url": "https://m-lostark.game.onstove.com/News/GMNote/Views/12?page=4&searchtype=0&searchtext=",
+      "format": "공식 개발노트",
+      "lang": "KO",
+      "source_name": "스마일게이트 로스트아크",
+      "summary_ko": "스킬 레벨 4/7/10마다 1/2/3티어 트라이포드를 선택해 스킬의 속성(화염/냉기/번개), 형태(단일->광역/다중 투사체), 잔류 장판으로 완전히 변형시키는 시스템을 공식 해설한다.",
+      "game_apply_ko": "우리 게임의 등급별 체감 변화표(C 단일 -> B 투사체/범위 -> A 2연파동/디버프 -> S 코어색/지속장판 -> SS 다중분기 -> EX 금주)는 트라이포드식 구조 변형의 정석.",
+      "verified_fact": "원작 확인: 스킬 레벨 4/7/10 도달 시 1/2/3티어 트라이포드가 해금되며 속성 전환, 범위/형태 변경, 특수 메커니즘 추가를 선택 가능.",
+      "tags": [
+        "로스트아크",
+        "트라이포드",
+        "형태변형"
+      ],
+      "id": "VFX-123"
+    },
+    {
+      "category": "08-mmo-arpg-moba-jrpg-tiers",
+      "pillar": "upgrade",
+      "title": "Final Fantasy Wiki - Magic Tier System (Fire -> Fira -> Firaga -> Firaja)",
+      "url": "https://finalfantasy.fandom.com/wiki/Magic_tier_system",
+      "format": "게임 위키",
+      "lang": "EN",
+      "source_name": "Fandom Wiki",
+      "summary_ko": "JRPG 마법 업그레이드 표현의 원형인 파이널 판타지 4단계 계층(Fire 단발 불씨 -> Fira 화염 기둥/폭발 -> Firaga 거대 화염구 폭발 -> Firaja 대재앙 연쇄 폭발)을 정리했다.",
+      "game_apply_ko": "단순 크기 배수가 아니라 1단계(구체) -> 2단계(링/폭발) -> 3단계(기둥/구체폭발) -> 4단계(대지/공간 붕괴)로 '물리 현상 자체'를 승격시키는 고전 황금 공식.",
+      "verified_fact": "원작 확인: -ra(2단), -ga(3단), -ja(4단) 접미사 체계로 단일 소형 화염에서 광역 대폭발 및 연쇄 재앙 연출로 단계별 승격.",
+      "tags": [
+        "FinalFantasy",
+        "Fire-Firaja",
+        "현상승격"
+      ],
+      "id": "VFX-124"
+    },
+    {
+      "category": "08-mmo-arpg-moba-jrpg-tiers",
+      "pillar": "upgrade",
+      "title": "Final Fantasy Wiki - Firaja (최종 4단계 화염 마법 연출 계보)",
+      "url": "https://finalfantasy.fandom.com/wiki/Firaja",
+      "format": "게임 위키",
+      "lang": "EN",
+      "source_name": "Fandom Wiki",
+      "summary_ko": "FF12, FFT, 킹덤하츠 등에서 최고위 화염 마법 Firaja가 어떤 거대 구체/용암 균열/연쇄 폭발로 하위 마법과 격차를 두는지 계보를 정리했다.",
+      "game_apply_ko": "EX 등급 파이어볼의 '태양 코어 + 지면 용암 균열 + 다중 여진 폭발' 피니시 콘셉트 원천.",
+      "verified_fact": "",
+      "tags": [
+        "Firaja",
+        "최종마법",
+        "용암균열"
+      ],
+      "id": "VFX-125"
+    },
+    {
+      "category": "08-mmo-arpg-moba-jrpg-tiers",
+      "pillar": "upgrade",
+      "title": "Final Fantasy VII Rebirth Wiki - Firaga (현대 ARPG 3단계 마법 연출)",
+      "url": "https://finalfantasy7rebirth.wiki.fextralife.com/Firaga",
+      "format": "게임 위키",
+      "lang": "EN",
+      "source_name": "Fextralife",
+      "summary_ko": "현대 액션 RPG로 재해석된 FF7 리버스의 Fire/Fira/Firaga가 시전 시간, 추적성, 폭발 반경, 충격파 단계에서 어떻게 차등을 두는지 보여준다.",
+      "game_apply_ko": "상위 마법일수록 '시전 준비 마법진의 웅장함'과 '폭발 후 남는 열기/연기 여운'이 함께 길어지는 연출 균형 참고.",
+      "verified_fact": "",
+      "tags": [
+        "FF7Rebirth",
+        "Firaga",
+        "충격파"
+      ],
+      "id": "VFX-126"
+    },
+    {
+      "category": "08-mmo-arpg-moba-jrpg-tiers",
+      "pillar": "upgrade",
+      "title": "Genshin Impact Wiki - Elemental Burst (4성 vs 5성 궁극기 연출 위계)",
+      "url": "https://genshin-impact.fandom.com/wiki/Elemental_Burst",
+      "format": "게임 위키",
+      "lang": "EN",
+      "source_name": "Fandom Wiki",
+      "summary_ko": "원신에서 4성 캐릭터(실시간 필드 내 깔끔한 원소 이펙트)와 5성 캐릭터(전용 카메라/연출 + 압도적 상징 이펙트) 간 등급별 시각 격차를 만드는 설계를 정리한다.",
+      "game_apply_ko": "C~S 등급은 실시간 빠른 템포 유지, 최상위 EX 등급만 짧은 화면 암전+전용 대형 마법진 전개로 '5성 궁극기급' 특별함을 부여.",
+      "verified_fact": "원작 확인: 4성은 인게임 실시간 연출만 수행, 5성은 전용 클로즈업 컷인 연출과 함께 대형 원소 폭발 이펙트를 발동.",
+      "tags": [
+        "원신",
+        "원소폭발",
+        "4성vs5성위계"
+      ],
+      "id": "VFX-127"
+    },
+    {
+      "category": "08-mmo-arpg-moba-jrpg-tiers",
+      "pillar": "upgrade",
+      "title": "Genshin Impact Reddit - 4성 vs 5성 원소폭발 연출 차이 커뮤니티 분석",
+      "url": "https://www.reddit.com/r/Genshin_Impact/comments/msuzdz/elemebtal_burst_animations_for_4_star_characters/",
+      "format": "유저 분석",
+      "lang": "EN",
+      "source_name": "Reddit",
+      "summary_ko": "유저들이 컷신 유무와 이펙트 체류 시간만으로 4성과 5성의 등급 차이를 즉각 체감하면서도, 반복 전투에서 피로감을 느끼는 지점을 토론한다.",
+      "game_apply_ko": "자동 사냥 반복 빈도가 높은 키우기 RPG에서는 풀스크린 컷신 대신 0.3초 이내의 '경량 시그니처 마법진+코어 변색'으로 피로 없이 5성 감각 구현.",
+      "verified_fact": "",
+      "tags": [
+        "반복전투피로",
+        "경량궁극기",
+        "원신"
+      ],
+      "id": "VFX-128"
+    },
+    {
+      "category": "08-mmo-arpg-moba-jrpg-tiers",
+      "pillar": "upgrade",
+      "title": "League of Legends - Kai'Sa 스킬 진화 메커니즘 (Wiki / Liquipedia)",
+      "url": "https://liquipedia.net/leagueoflegends/Kai%27Sa",
+      "format": "게임 위키",
+      "lang": "EN",
+      "source_name": "Liquipedia",
+      "summary_ko": "카이사(Kai'Sa)가 경기 중 스탯 임계치에 도달하면 Q(미사일 수 6발->12발), W(강화 폭발), E(은신 오라)가 영구 진화하며 VFX와 실루엣이 즉시 격상되는 대표 사례다.",
+      "game_apply_ko": "단순 데미지 증가가 아니라 '발사체 수 증가 + 궤적 보강 + 착탄 2차 폭발'로 즉각 눈으로 보이는 인게임 진화 모델.",
+      "verified_fact": "원작 확인: 공격력/주문력/공격속도 임계치 달성 시 기본 스킬 Q/W/E가 개별 진화하며 미사일 수 증가(6->12발) 등 시각/기능 업그레이드.",
+      "tags": [
+        "LoL",
+        "카이사",
+        "투사체진화"
+      ],
+      "id": "VFX-129"
+    },
+    {
+      "category": "08-mmo-arpg-moba-jrpg-tiers",
+      "pillar": "upgrade",
+      "title": "Syndra Visual Effect Update Comparison (SkinSpotlights 비교 영상)",
+      "url": "https://www.youtube.com/watch?v=2YJslhV4oOo",
+      "format": "VFX 비교 영상",
+      "lang": "EN",
+      "source_name": "SkinSpotlights",
+      "summary_ko": "마법사 챔피언 신드라(Syndra)의 구버전 vs 리메이크 VFX와 스킨 티어별 어둠 구체, 바닥 균열, 파동 이펙트의 퀄리티 상승 포인트를 나란히 비교한다.",
+      "game_apply_ko": "구체 마법이 '그냥 떠다니는 동그라미'가 되지 않으려면 내부 소용돌이, 외곽 오라 링, 지면 그림자/반사광이 필수임을 시각적으로 증명.",
+      "verified_fact": "",
+      "tags": [
+        "신드라",
+        "구체디테일",
+        "VFX리메이크"
+      ],
+      "id": "VFX-130"
+    },
+    {
+      "category": "08-mmo-arpg-moba-jrpg-tiers",
+      "pillar": "upgrade",
+      "title": "All Viktor Skins VFX Update & This Epic Skin Is Better Than Legendary",
+      "url": "https://www.youtube.com/watch?v=KKj4PUQbOPs",
+      "format": "티어 비교 분석",
+      "lang": "EN",
+      "source_name": "YouTube / exoLL",
+      "summary_ko": "LoL의 에픽(1350 RP) vs 레전더리(1820 RP) 스킨 VFX의 차이를 비교하며, 유저들이 '고등급'이라 느끼는 핵심 요인이 모델 크기보다 '고유한 실루엣, 변형 모션, 잔여 지면 데칼'임을 밝힌다.",
+      "game_apply_ko": "S -> SS -> EX 등급에서 크기만 키우면 오히려 저퀄리티로 보인다는 사용자 피드백과 완벽히 일치! '고유 문양 + 모션 변형 + 지면 잔류'로 승부.",
+      "verified_fact": "",
+      "tags": [
+        "스킨티어",
+        "에픽vs레전더리",
+        "지면데칼"
+      ],
+      "id": "VFX-131"
+    },
+    {
+      "category": "08-mmo-arpg-moba-jrpg-tiers",
+      "pillar": "upgrade",
+      "title": "Diablo IV (Maxroll) - Skill Trees & Sorcerer Class Overview",
+      "url": "https://maxroll.gg/d4/getting-started/skill-trees",
+      "format": "시스템 가이드",
+      "lang": "EN",
+      "source_name": "Maxroll.gg",
+      "summary_ko": "디아블로4 원소술사(Sorcerer)의 6단계 클러스터(Basic -> Core -> Defensive -> Conjuration -> Mastery -> Ultimate)와 랭크 상승/강화 분기 구조를 정리한다.",
+      "game_apply_ko": "초급 화염탄(Basic) -> 화염구(Core) -> 유성(Mastery) -> 지옥불(Ultimate)로 이어지는 원소술사 마법 위계 서사를 6등급 진화에 매핑.",
+      "verified_fact": "원작 확인: 기본(Basic) -> 핵심(Core) -> 방어/구현/숙련 -> 궁극기(Ultimate) 6클러스터 및 스킬별 강화(Enhancement)+2택 업그레이드 분기.",
+      "tags": [
+        "디아블로4",
+        "원소술사",
+        "스킬클러스터"
+      ],
+      "id": "VFX-132"
+    },
+    {
+      "category": "08-mmo-arpg-moba-jrpg-tiers",
+      "pillar": "upgrade",
+      "title": "Diablo IV (Maxroll) - Meteor & Blizzard Sorcerer Endgame VFX 구조",
+      "url": "https://maxroll.gg/d4/build-guides/meteor-sorcerer-guide",
+      "format": "빌드 가이드",
+      "lang": "EN",
+      "source_name": "Maxroll.gg",
+      "summary_ko": "엔드게임 메테오/블리자드 빌드가 단발 마법에서 다중 낙하(Multi-drop)와 지속 화염/빙결 장판 중첩으로 화면을 지배하는 메커니즘을 보여준다.",
+      "game_apply_ko": "파이어볼/프로스트 SS~EX 단계에서 단일 착탄 이후 다중 보조 낙하와 지속 장판 중첩으로 이어지는 상위 마법 판타지 레퍼런스.",
+      "verified_fact": "",
+      "tags": [
+        "메테오",
+        "블리자드",
+        "다중낙하"
+      ],
+      "id": "VFX-133"
+    },
+    {
+      "category": "08-mmo-arpg-moba-jrpg-tiers",
+      "pillar": "upgrade",
+      "title": "Path of Exile Wiki - Support Gems (스킬 변형 메커니즘)",
+      "url": "https://www.poewiki.net/wiki/Support_gem",
+      "format": "게임 위키",
+      "lang": "EN",
+      "source_name": "PoE Wiki",
+      "summary_ko": "단일 파이어볼 액티브 젬에 다중 투사체(GMP), 연쇄(Chain), 분기(Fork), 주문 메아리(Spell Echo), 범위 증가(AoE) 보조 젬을 꽂아 시각/기능을 조합 진화시키는 ARPG 최고봉 시스템이다.",
+      "game_apply_ko": "우리 게임 등급 업그레이드 시 추가할 수 있는 '5대 시각 변형 축'(개수/연쇄/분기/2연파동/장판)의 완벽한 분류 체계.",
+      "verified_fact": "원작 확인: 액티브 스킬 젬에 다중 투사체, 분기, 연쇄, 광역 확대 등 보조 젬을 연결해 투사체 수와 폭발 패턴을 실시간 변형.",
+      "tags": [
+        "PathOfExile",
+        "보조젬",
+        "5대변형축"
+      ],
+      "id": "VFX-134"
+    },
+    {
+      "category": "08-mmo-arpg-moba-jrpg-tiers",
+      "pillar": "upgrade",
+      "title": "Path of Exile 공식 샵 - Alternate Skill Effects (스킬 MTX 테마 변형)",
+      "url": "https://www.pathofexile.com/shop/category/alternate-skill-effects",
+      "format": "공식 카탈로그",
+      "lang": "EN",
+      "source_name": "Grinding Gear Games",
+      "summary_ko": "동일한 파이어볼/번개/빙결 스킬을 용(Dragon), 성운(Celestial), 흑염(Stygian), 황금(Solaris) 테마로 재해석한 수백 종의 상용 스킬 VFX 카탈로그다.",
+      "game_apply_ko": "EX(신화) 등급에서 단순 원색 화염을 넘어 '성운/태양/신화 금빛' 테마로 격을 올릴 때 색상 팔레트와 상징 모티프 영감 원천.",
+      "verified_fact": "",
+      "tags": [
+        "PoE_MTX",
+        "테마변형",
+        "성운황금"
+      ],
+      "id": "VFX-135"
+    },
+    {
+      "category": "08-mmo-arpg-moba-jrpg-tiers",
+      "pillar": "upgrade",
+      "title": "Clash Royale Wiki - Card Evolution & Star Levels (카드 진화 & 스타 레벨)",
+      "url": "https://clashroyale.fandom.com/wiki/Card_Evolution",
+      "format": "게임 위키",
+      "lang": "EN",
+      "source_name": "Fandom Wiki",
+      "summary_ko": "슈퍼셀 클래시 로얄의 2가지 업그레이드 표현: ① Card Evolution(보라색 진화 오라 + 게임 판도를 바꾸는 2차 효과) ② Star Levels(스탯 불변, 황금 틴트/스폰 반짝임으로만 고급감 부여).",
+      "game_apply_ko": "우리 게임의 S/SS(기능+오라 진화)와 EX(황금/신화 금빛 마감 + 전용 소환 이펙트)를 구분하는 모바일 액션 게임 최고 수준의 시각 피드백 사례.",
+      "verified_fact": "원작 확인: Card Evolution은 주기 도달 시 보라색 진화 상태와 특수 효과 발동, Star Levels는 최대 3단계 황금 외형/등장 이펙트 부여.",
+      "tags": [
+        "클래시로얄",
+        "카드진화",
+        "황금스타레벨"
+      ],
+      "id": "VFX-136"
+    },
+    {
+      "category": "08-mmo-arpg-moba-jrpg-tiers",
+      "pillar": "upgrade",
+      "title": "Brawl Stars - Hypercharge 시각/기능 증폭 시스템 (Brawldle / Fandom)",
+      "url": "https://www.brawldle.gg/hypercharge",
+      "format": "게임 DB",
+      "lang": "EN",
+      "source_name": "Brawldle",
+      "summary_ko": "브롤스타즈의 하이퍼차지(Hypercharge) 발동 시 보라색 불꽃 오라가 캐릭터를 감싸고 기존 궁극기에 거대화, 잔류 장판, 추가 투사체 같은 2차 진화 효과가 붙는 연출을 정리했다.",
+      "game_apply_ko": "모바일 2D 탑뷰/쿼터뷰 화면에서 '시전자 오라 점화 + 기존 스킬의 명확한 2차 변이(예: 폭탄 후 장판 생성)'만으로 최고조의 업그레이드 쾌감을 주는 공식.",
+      "verified_fact": "원작 확인: 파워 11 해금, 발동 시 보라색 화염 오라+스탯 버프와 함께 궁극기에 범위 확대/장판/추가 효과 등 고유 증폭 VFX 적용.",
+      "tags": [
+        "브롤스타즈",
+        "하이퍼차지",
+        "시전자오라"
+      ],
+      "id": "VFX-137"
+    }
+  ]
+}

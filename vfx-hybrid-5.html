@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23121c34' stroke='%23b078ff' stroke-width='3'/><circle cx='16' cy='16' r='6' fill='%23ffe284'/></svg>" />
+  <title>대마법사 신규 5종 마법 VFX — 상용 하이브리드 V2 (8FPS 고대비 다색 유체)</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f1626;
+      --card: #141e33;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #ffe284;
+      --violet: #b078ff;
+      --cyan: #28f0e2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 50% 10%, #16213d 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: rgba(9, 14, 26, 0.94);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .badge {
+      font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      background: rgba(176, 120, 255, 0.18); color: #e9d5ff; border: 1px solid rgba(176, 120, 255, 0.45);
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.13); }
+    .btn.on { background: rgba(255, 226, 132, 0.22); border-color: var(--accent); color: #fff8dc; }
+    .btn.cyan.on { background: rgba(40, 240, 226, 0.20); border-color: var(--cyan); color: #ccfbf1; }
+    .btn.primary {
+      background: linear-gradient(135deg, #b078ff, #ff4898);
+      border-color: rgba(255, 255, 255, 0.30);
+      color: #fff;
+    }
+
+    .wrap {
+      width: min(1240px, 96vw);
+      margin: 14px auto 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .spell-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .spell-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.14s, background 0.14s, transform 0.08s;
+    }
+    .spell-btn:hover { background: #172440; }
+    .spell-btn.on {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(176, 120, 255, 0.22), rgba(15, 22, 38, 0.96));
+    }
+    .spell-btn .s-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .spell-btn strong { font-size: 13px; font-weight: 800; }
+    .spell-btn span { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .swatches { display: flex; gap: 3px; }
+    .dot { width: 9px; height: 9px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.45); }
+
+    /* Single Stage */
+    .stage-card {
+      background: var(--panel);
+      border: 1px solid rgba(176, 120, 255, 0.42);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 54px rgba(0, 0, 0, 0.45);
+    }
+    .stage-head {
+      padding: 9px 14px;
+      background: rgba(7, 11, 20, 0.72);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .stage-head .hint { color: var(--muted); font-weight: 500; font-size: 11.5px; }
+    .cv-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0a101d;
+      cursor: crosshair;
+    }
+    .cv-box canvas { width: 100%; height: 100%; display: block; }
+
+    /* 5-Up Grid */
+    .grid-5 {
+      display: none;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .grid-5.show { display: grid; }
+    .mini-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .mini-card:hover { border-color: var(--accent); }
+    .mini-head {
+      padding: 6px 10px;
+      background: rgba(7, 11, 20, 0.75);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    /* Reference & Spec Card */
+    .spec-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .info-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+    .info-card h2 {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--cyan);
+      margin-bottom: 7px;
+    }
+    .info-card ul { padding-left: 16px; display: grid; gap: 4px; }
+    .info-card strong { color: #f8fafc; }
+
+    @media (max-width: 960px) {
+      .spell-bar { grid-template-columns: repeat(2, 1fr); }
+      .grid-5.show { grid-template-columns: 1fr; }
+      .spec-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>신규 5종 마법 VFX (상용 하이브리드 V2)</h1>
+      <span class="badge">GLSL + CC0 SOFT MASKS + 8FPS EROSION</span>
+    </div>
+    <div class="controls">
+      <button class="btn on" id="btn-palette">색상: 다채로운 5색 속성</button>
+      <button class="btn cyan" id="btn-view">보기: 단독 크게</button>
+      <button class="btn on" id="btn-bg">배경: 초원</button>
+      <button class="btn on" id="btn-auto">자동 반복 ON</button>
+      <button class="btn" id="btn-spd">속도 1.0x</button>
+      <button class="btn" id="btn-pause">일시정지</button>
+      <button class="btn" id="btn-step">+1프레임</button>
+      <button class="btn primary" id="btn-cast">지금 발사 (Space)</button>
+      <a class="btn" href="vfx-prompt-examples.html">프롬프트 6선</a>
+      <a class="btn" href="vfx-lab.html">VFX 실험실</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="spell-bar" id="spell-bar"></div>
+
+    <!-- Single Focus Stage -->
+    <section class="stage-card" id="single-stage">
+      <div class="stage-head">
+        <span id="stage-title">1. 화염구 | 홍염 화염구</span>
+        <span class="hint">화면을 클릭하면 클릭한 위치로 즉시 발사됩니다 (Space 재발사 / P 정지 / . +1프레임)</span>
+      </div>
+      <div class="cv-box"><canvas id="cv-main" width="720" height="405"></canvas></div>
+    </section>
+
+    <!-- 5-Up Simultaneous Grid -->
+    <section class="grid-5" id="grid-5"></section>
+
+    <!-- Reference vs Custom Spec Summary -->
+    <section class="spec-grid">
+      <div class="info-card">
+        <h2>참고한 실무 사례 및 오픈소스 출처 (원리)</h2>
+        <ul>
+          <li><strong>League of Legends (Brand / Aurelion Sol)</strong>: 초원 배경 위에서도 실루엣이 뚜렷한 고대비 알파 침식(8FPS 애니 스텝)과 동계열 원소 색상 대비 원리 적용.</li>
+          <li><strong>Kenney Particle Pack (CC0)</strong>: 검수 완료된 유기적 소프트 알파 마스크(fire_01, flame_04, smoke_07, twirl_02, circle_03)를 실시간 색상 틴트와 회전으로 재활용.</li>
+          <li><strong>상용 하이브리드 아키텍처</strong>: GLSL 월드공간 유체 코어 + CC0 소프트 마스크 + 물리 리본/부력 스파크 + 어두운 바닥 원판 배제(가산 잔광/파동만 사용).</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h2>5종 마법 상용 하이브리드 V2 커스텀 구성</h2>
+        <ul>
+          <li><strong>1. 화염구</strong>: 백열-황금 코어 + 주홍 홍염 실루엣 + 포물선 월드 연소 궤적 &amp; 폭발.</li>
+          <li><strong>2. 서리 폭풍</strong>: 설백-하늘 빙청 회전 기류 + 소용돌이 소프트 마스크 + 상승 서리 입자.</li>
+          <li><strong>3. 연쇄 번개</strong>: 고압 백청 코발트 이중 전격 + 곡선 방전 아크 + 5체 연쇄 타격.</li>
+          <li><strong>4. 아케인 빔</strong>: 로열 골드-로즈 마력 예고 파동선 + 직진 고밀도 아케인 포격.</li>
+          <li><strong>5. 은하 대심판</strong>: 상공 성운 균열 + <code>#fff8e6 -&gt; #ffe284 -&gt; #b078ff -&gt; #3a1ea0</code> 천체 노바.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      HYBRID_V2_SPEC, MULTI_HUE_PALETTES, SIGNATURE_PALETTE, SPELL_META,
+      loadHybridV2Assets, createHybridV2Engine,
+    } from './vfx-hybrid-v2/hybrid-engine-esm.js';
+
+    const W = 720, H = 405;
+    const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+    const HERO = { x: 178, y: 244 };
+    const DEFAULT_TARGET = { x: 486, y: 238 };
+    const MONSTERS = [
+      { idx: 0, row: 1, x: 452, y: 210, phase: 0.1 },
+      { idx: 1, row: 8, x: 522, y: 214, phase: 1.3 },
+      { idx: 2, row: 0, x: 486, y: 236, phase: 2.2 },
+      { idx: 3, row: 4, x: 446, y: 262, phase: 3.4 },
+      { idx: 4, row: 2, x: 526, y: 264, phase: 4.5 },
+    ];
+
+    const BGS = [
+      { key: 'meadow', label: '초원', src: './art-preview/bg-meadow.webp' },
+      { key: 'grove', label: '어둠숲', src: './art-preview/bg-grove.webp' },
+      { key: 'maples', label: '단풍협곡', src: './art-preview/bg-maples.webp' },
+      { key: 'dark', label: '다크', src: null },
+    ];
+
+    const images = {};
+    function loadImg(k, src) {
+      if (!src) return Promise.resolve(null);
+      return new Promise((res) => {
+        const im = new Image();
+        im.onload = () => { images[k] = im; res(im); };
+        im.onerror = () => res(null);
+        im.src = src;
+      });
+    }
+
+    let currentSpell = 'fireball';
+    let useSignaturePalette = false;
+    let gridMode = false;
+    let bgIdx = 0;
+    let autoLoop = true;
+    const SPEEDS = [1.0, 0.5, 0.25];
+    let spdIdx = 0;
+    let paused = false;
+    let autoTimer = 0;
+    let animClock = 0;
+    let targetPt = { ...DEFAULT_TARGET };
+
+    const mainPane = {
+      cv: document.getElementById('cv-main'),
+      ctx: document.getElementById('cv-main').getContext('2d'),
+      eng: createHybridV2Engine(),
+      shake: 0, hit: 0, castT: 0,
+    };
+
+    const gridPanes = [];
+    const spellBar = document.getElementById('spell-bar');
+    const gridEl = document.getElementById('grid-5');
+
+    SPELL_META.forEach((sp) => {
+      const pal = MULTI_HUE_PALETTES[sp.id];
+      const btn = document.createElement('button');
+      btn.className = 'spell-btn' + (sp.id === currentSpell ? ' on' : '');
+      btn.dataset.spell = sp.id;
+      btn.innerHTML = `
+        <div class="s-top">
+          <strong>${sp.name}</strong>
+          <div class="swatches">
+            <span class="dot" style="background:${pal.cMid1}"></span>
+            <span class="dot" style="background:${pal.cMid2}"></span>
+            <span class="dot" style="background:${pal.cAccent}"></span>
+            <span class="dot" style="background:${pal.cRim}"></span>
+          </div>
+        </div>
+        <span>${sp.sub}</span>
+      `;
+      btn.addEventListener('click', () => {
+        currentSpell = sp.id;
+        targetPt = { ...DEFAULT_TARGET };
+        if (gridMode) toggleGridMode(false);
+        syncHeader();
+        castAll();
+      });
+      spellBar.appendChild(btn);
+
+      // Mini card for 5-Up Grid mode
+      const card = document.createElement('div');
+      card.className = 'mini-card';
+      card.innerHTML = `
+        <div class="mini-head">
+          <span>${sp.name}</span>
+          <div class="swatches">
+            <span class="dot" style="background:${pal.cMid1}"></span>
+            <span class="dot" style="background:${pal.cMid2}"></span>
+            <span class="dot" style="background:${pal.cAccent}"></span>
+          </div>
+        </div>
+        <div class="cv-box"><canvas width="720" height="405"></canvas></div>
+      `;
+      card.addEventListener('click', () => {
+        currentSpell = sp.id;
+        toggleGridMode(false);
+        syncHeader();
+        castAll();
+      });
+      gridEl.appendChild(card);
+      const cv = card.querySelector('canvas');
+      gridPanes.push({
+        spellId: sp.id,
+        cv, ctx: cv.getContext('2d'),
+        eng: createHybridV2Engine(),
+        shake: 0, hit: 0, castT: 0,
+      });
+    });
+
+    function syncHeader() {
+      document.querySelectorAll('#spell-bar .spell-btn').forEach((b) => {
+        b.classList.toggle('on', b.dataset.spell === currentSpell);
+      });
+      const sp = SPELL_META.find((s) => s.id === currentSpell) || SPELL_META[0];
+      const pal = useSignaturePalette ? SIGNATURE_PALETTE : MULTI_HUE_PALETTES[currentSpell];
+      document.getElementById('stage-title').textContent = `${sp.name} | ${pal.label}`;
+    }
+
+    function toggleGridMode(forceVal = null) {
+      gridMode = forceVal !== null ? forceVal : !gridMode;
+      document.getElementById('single-stage').style.display = gridMode ? 'none' : 'block';
+      gridEl.classList.toggle('show', gridMode);
+      const b = document.getElementById('btn-view');
+      b.classList.toggle('on', gridMode);
+      b.textContent = gridMode ? '보기: 5종 동시 비교' : '보기: 단독 크게';
+      castAll();
+    }
+
+    function castAll(customPt = null) {
+      if (customPt) targetPt = customPt;
+      autoTimer = 0;
+      const opts = { useSignaturePalette };
+      mainPane.eng.clear();
+      mainPane.shake = 0; mainPane.hit = 0; mainPane.castT = 0.42;
+      mainPane.eng.cast(currentSpell, HERO, targetPt, MONSTERS, opts, (b) => {
+        mainPane.shake = Math.max(mainPane.shake, b?.shake || 0);
+        if (b?.flash) mainPane.hit = 0.16;
+      });
+      if (gridMode) {
+        gridPanes.forEach((gp) => {
+          gp.eng.clear();
+          gp.shake = 0; gp.hit = 0; gp.castT = 0.42;
+          gp.eng.cast(gp.spellId, HERO, DEFAULT_TARGET, MONSTERS, opts, (b) => {
+            gp.shake = Math.max(gp.shake, b?.shake || 0);
+            if (b?.flash) gp.hit = 0.16;
+          });
+        });
+      }
+    }
+
+    function drawPane(p) {
+      const ctx = p.ctx;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      ctx.filter = 'none';
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      if (p.shake > 0.2) {
+        ctx.translate((Math.random() - 0.5) * p.shake * 1.4, (Math.random() - 0.5) * p.shake * 1.0);
+      }
+      const bgInfo = BGS[bgIdx];
+      if (bgInfo.src && images[bgInfo.key]) {
+        ctx.drawImage(images[bgInfo.key], 0, 0, W, H);
+      } else {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#090e1c');
+        g.addColorStop(1, '#121b30');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      p.eng.drawBack(ctx);
+
+      ctx.fillStyle = 'rgba(12,18,30,0.32)';
+      ctx.beginPath(); ctx.ellipse(HERO.x, HERO.y + 8, 22, 9, 0, 0, Math.PI * 2); ctx.fill();
+      for (const m of MONSTERS) {
+        ctx.beginPath(); ctx.ellipse(m.x, m.y + 8, 20, 8, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      if (images.heroActions && p.castT > 0) {
+        const cwA = images.heroActions.width / 12, chA = images.heroActions.height / 4;
+        const fr = Math.min(5, Math.floor((1 - p.castT / 0.42) * 6));
+        ctx.drawImage(images.heroActions, fr * cwA, 0, cwA, chA, HERO.x - 40, HERO.y - 64, 80, 80);
+      } else if (images.heroMain) {
+        const cwM = images.heroMain.width / 11, chM = images.heroMain.height / 9;
+        ctx.drawImage(images.heroMain, (Math.floor(animClock * 5) % 4) * cwM, 0, cwM, chM, HERO.x - 40, HERO.y - 64, 80, 80);
+      }
+      if (images.monsters) {
+        const fw = images.monsters.width / 4, fh = images.monsters.height / 16;
+        for (const m of [...MONSTERS].sort((a, b) => a.y - b.y)) {
+          const col = p.hit > 0 ? 2 : (Math.floor(animClock * 3.5 + m.phase) % 2);
+          ctx.save();
+          if (p.hit > 0) ctx.filter = 'brightness(1.58)';
+          ctx.drawImage(images.monsters, col * fw, m.row * fh, fw, fh, m.x - 30, m.y - 48, 60, 60);
+          ctx.restore();
+        }
+      }
+
+      p.eng.drawFront(ctx);
+      ctx.restore();
+    }
+
+    function stepFrame(dt) {
+      animClock += dt;
+      const list = gridMode ? gridPanes : [mainPane];
+      for (const p of list) {
+        p.eng.update(dt);
+        p.shake = Math.max(0, p.shake - dt * 18);
+        p.hit = Math.max(0, p.hit - dt);
+        p.castT = Math.max(0, p.castT - dt);
+        drawPane(p);
+      }
+    }
+
+    // Expose deterministic frame test hook for browser visual verification
+    window.__hybridTest = {
+      castAndAdvance(spellId, seconds, opts = {}) {
+        paused = true;
+        autoLoop = false;
+        currentSpell = spellId;
+        if (opts.useSignaturePalette !== undefined) useSignaturePalette = opts.useSignaturePalette;
+        toggleGridMode(Boolean(opts.grid));
+        syncHeader();
+        castAll();
+        const steps = Math.max(1, Math.round(seconds * 60));
+        for (let i = 0; i < steps; i++) stepFrame(1 / 60);
+      },
+    };
+
+    document.getElementById('btn-palette').addEventListener('click', (e) => {
+      useSignaturePalette = !useSignaturePalette;
+      e.target.textContent = useSignaturePalette ? '색상: 은하 시그니처 통일' : '색상: 다채로운 5색 속성';
+      syncHeader();
+      castAll();
+    });
+    document.getElementById('btn-view').addEventListener('click', () => toggleGridMode());
+    document.getElementById('btn-bg').addEventListener('click', (e) => {
+      bgIdx = (bgIdx + 1) % BGS.length;
+      e.target.textContent = `배경: ${BGS[bgIdx].label}`;
+      if (paused) stepFrame(0);
+    });
+    document.getElementById('btn-auto').addEventListener('click', (e) => {
+      autoLoop = !autoLoop;
+      e.target.classList.toggle('on', autoLoop);
+      e.target.textContent = autoLoop ? '자동 반복 ON' : '자동 반복 OFF';
+    });
+    document.getElementById('btn-spd').addEventListener('click', (e) => {
+      spdIdx = (spdIdx + 1) % SPEEDS.length;
+      e.target.textContent = `속도 ${SPEEDS[spdIdx]}x`;
+    });
+    document.getElementById('btn-pause').addEventListener('click', (e) => {
+      paused = !paused;
+      e.target.textContent = paused ? '재생' : '일시정지';
+      e.target.classList.toggle('on', paused);
+    });
+    document.getElementById('btn-step').addEventListener('click', () => {
+      paused = true;
+      document.getElementById('btn-pause').textContent = '재생';
+      document.getElementById('btn-pause').classList.add('on');
+      stepFrame(1 / 30);
+    });
+    document.getElementById('btn-cast').addEventListener('click', () => {
+      paused = false;
+      document.getElementById('btn-pause').textContent = '일시정지';
+      document.getElementById('btn-pause').classList.remove('on');
+      castAll();
+    });
+
+    document.getElementById('cv-main').addEventListener('click', (e) => {
+      const rect = e.target.getBoundingClientRect();
+      const x = clamp(((e.clientX - rect.left) / rect.width) * W, 220, 670);
+      const y = clamp(((e.clientY - rect.top) / rect.height) * H, 110, 355);
+      paused = false;
+      document.getElementById('btn-pause').textContent = '일시정지';
+      document.getElementById('btn-pause').classList.remove('on');
+      castAll({ x, y });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') { e.preventDefault(); document.getElementById('btn-cast').click(); }
+      else if (e.key === 'p' || e.key === 'P') document.getElementById('btn-pause').click();
+      else if (e.key === '.') document.getElementById('btn-step').click();
+    });
+
+    Promise.all([
+      loadHybridV2Assets(),
+      ...BGS.map((b) => loadImg(b.key, b.src)),
+      loadImg('heroMain', './art-preview/cute-hero-main.webp'),
+      loadImg('heroActions', './art-preview/cute-hero-actions.webp'),
+      loadImg('monsters', './art-preview/cute-monsters.webp'),
+    ]).then(() => {
+      syncHeader();
+      castAll();
+      let last = performance.now();
+      function loop(now) {
+        const rawDt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        if (!paused) {
+          const dt = rawDt * SPEEDS[spdIdx];
+          if (autoLoop) {
+            autoTimer += dt;
+            const cycle = HYBRID_V2_SPEC.chargeDur + HYBRID_V2_SPEC.flightDur + HYBRID_V2_SPEC.impactDur + 0.45;
+            if (autoTimer >= cycle) castAll();
+          }
+          stepFrame(dt);
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>

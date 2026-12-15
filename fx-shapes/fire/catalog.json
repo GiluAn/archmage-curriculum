@@ -1,0 +1,268 @@
+{
+ "lobe": [
+  {
+   "file": "lobe_01.png",
+   "w": 208,
+   "h": 225,
+   "area": 26952
+  },
+  {
+   "file": "lobe_02.png",
+   "w": 196,
+   "h": 231,
+   "area": 24940
+  },
+  {
+   "file": "lobe_03.png",
+   "w": 189,
+   "h": 227,
+   "area": 24998
+  },
+  {
+   "file": "lobe_04.png",
+   "w": 139,
+   "h": 169,
+   "area": 13274
+  },
+  {
+   "file": "lobe_05.png",
+   "w": 190,
+   "h": 226,
+   "area": 25137
+  },
+  {
+   "file": "lobe_06.png",
+   "w": 157,
+   "h": 188,
+   "area": 17885
+  },
+  {
+   "file": "lobe_07.png",
+   "w": 192,
+   "h": 224,
+   "area": 24186
+  },
+  {
+   "file": "lobe_08.png",
+   "w": 192,
+   "h": 215,
+   "area": 23338
+  },
+  {
+   "file": "lobe_09.png",
+   "w": 187,
+   "h": 228,
+   "area": 26369
+  },
+  {
+   "file": "lobe_10.png",
+   "w": 224,
+   "h": 195,
+   "area": 26089
+  },
+  {
+   "file": "lobe_11.png",
+   "w": 193,
+   "h": 211,
+   "area": 23793
+  },
+  {
+   "file": "lobe_12.png",
+   "w": 207,
+   "h": 162,
+   "area": 21606
+  }
+ ],
+ "tongue": [
+  {
+   "file": "tongue_01.png",
+   "w": 138,
+   "h": 184,
+   "area": 13885
+  },
+  {
+   "file": "tongue_02.png",
+   "w": 136,
+   "h": 184,
+   "area": 15208
+  },
+  {
+   "file": "tongue_03.png",
+   "w": 140,
+   "h": 186,
+   "area": 11927
+  },
+  {
+   "file": "tongue_04.png",
+   "w": 122,
+   "h": 203,
+   "area": 12054
+  },
+  {
+   "file": "tongue_05.png",
+   "w": 158,
+   "h": 176,
+   "area": 17431
+  },
+  {
+   "file": "tongue_06.png",
+   "w": 164,
+   "h": 185,
+   "area": 14056
+  },
+  {
+   "file": "tongue_07.png",
+   "w": 138,
+   "h": 184,
+   "area": 14188
+  },
+  {
+   "file": "tongue_08.png",
+   "w": 145,
+   "h": 205,
+   "area": 15718
+  }
+ ],
+ "chip": [
+  {
+   "file": "chip_01.png",
+   "w": 48,
+   "h": 55,
+   "area": 1005
+  },
+  {
+   "file": "chip_02.png",
+   "w": 45,
+   "h": 66,
+   "area": 1210
+  },
+  {
+   "file": "chip_03.png",
+   "w": 52,
+   "h": 56,
+   "area": 1106
+  },
+  {
+   "file": "chip_04.png",
+   "w": 17,
+   "h": 26,
+   "area": 109
+  },
+  {
+   "file": "chip_05.png",
+   "w": 25,
+   "h": 38,
+   "area": 318
+  },
+  {
+   "file": "chip_06.png",
+   "w": 58,
+   "h": 79,
+   "area": 1891
+  },
+  {
+   "file": "chip_07.png",
+   "w": 29,
+   "h": 28,
+   "area": 238
+  },
+  {
+   "file": "chip_08.png",
+   "w": 24,
+   "h": 36,
+   "area": 274
+  },
+  {
+   "file": "chip_09.png",
+   "w": 49,
+   "h": 68,
+   "area": 1315
+  },
+  {
+   "file": "chip_10.png",
+   "w": 30,
+   "h": 45,
+   "area": 448
+  },
+  {
+   "file": "chip_11.png",
+   "w": 22,
+   "h": 30,
+   "area": 192
+  },
+  {
+   "file": "chip_12.png",
+   "w": 33,
+   "h": 52,
+   "area": 729
+  },
+  {
+   "file": "chip_13.png",
+   "w": 44,
+   "h": 64,
+   "area": 1069
+  },
+  {
+   "file": "chip_14.png",
+   "w": 40,
+   "h": 56,
+   "area": 974
+  },
+  {
+   "file": "chip_15.png",
+   "w": 27,
+   "h": 38,
+   "area": 320
+  },
+  {
+   "file": "chip_16.png",
+   "w": 48,
+   "h": 53,
+   "area": 930
+  },
+  {
+   "file": "chip_17.png",
+   "w": 28,
+   "h": 27,
+   "area": 202
+  },
+  {
+   "file": "chip_18.png",
+   "w": 36,
+   "h": 29,
+   "area": 311
+  },
+  {
+   "file": "chip_19.png",
+   "w": 28,
+   "h": 24,
+   "area": 184
+  }
+ ],
+ "soot": [
+  {
+   "file": "soot_01.png",
+   "w": 141,
+   "h": 97,
+   "area": 8426
+  },
+  {
+   "file": "soot_02.png",
+   "w": 114,
+   "h": 124,
+   "area": 8926
+  },
+  {
+   "file": "soot_03.png",
+   "w": 122,
+   "h": 117,
+   "area": 7329
+  },
+  {
+   "file": "soot_04.png",
+   "w": 135,
+   "h": 104,
+   "area": 8224
+  }
+ ]
+}

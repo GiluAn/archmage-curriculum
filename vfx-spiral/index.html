@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>나선 스타일 파이어볼 VFX (6선 레퍼런스 기반 C ~ EX)</title>
+  <style>
+    :root {
+      --bg: #0b0e17;
+      --panel: #131827;
+      --card: #161d2f;
+      --line: rgba(255, 255, 255, 0.11);
+      --line-hi: rgba(255, 186, 73, 0.72);
+      --text: #eef3ff;
+      --dim: #9aa8c7;
+      --gold: #ffce54;
+      --orange: #ff6b1a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+    .wrap {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 14px 16px;
+    }
+    header.top {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 14, 23, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(16px, 2.2vw, 21px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--dim);
+    }
+    .nav-links {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .pill:hover { border-color: rgba(255, 255, 255, 0.28); }
+    .pill.active {
+      background: rgba(255, 168, 52, 0.18);
+      border-color: var(--line-hi);
+      color: #ffe399;
+    }
+
+    /* Hero Stage */
+    .hero-panel {
+      margin-top: 14px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .hero-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .grade-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .gtab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .gtab .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .gtab.active {
+      border-color: var(--line-hi);
+      background: rgba(255, 174, 58, 0.2);
+      color: #fff3cc;
+    }
+    .ctrl-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .hero-stage-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 7;
+      min-height: 240px;
+      max-height: 440px;
+      background: #0d111d;
+      cursor: pointer;
+    }
+    @media (max-width: 680px) {
+      .hero-stage-box { aspect-ratio: 16 / 10; min-height: 220px; }
+    }
+    .hero-stage-box canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .stage-overlay {
+      position: absolute;
+      left: 12px;
+      top: 10px;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(10, 13, 22, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+    .stage-badge {
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 900;
+      color: #0b0e17;
+      font-size: 11.5px;
+    }
+    .stage-hint {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      pointer-events: none;
+      background: rgba(10, 13, 22, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      color: var(--dim);
+    }
+    .hero-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-top: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--dim);
+    }
+    .beat-bar {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    /* Comparison Grid */
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 22px 0 10px;
+    }
+    .sec-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+    }
+    .sec-head span {
+      font-size: 12px;
+      color: var(--dim);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .card:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
+    }
+    .card.selected {
+      border-color: var(--line-hi);
+      box-shadow: 0 0 0 1px rgba(255, 186, 73, 0.35);
+    }
+    .card-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0d111d;
+    }
+    .card-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .card-meta {
+      padding: 9px 11px 11px;
+      border-top: 1px solid var(--line);
+    }
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .card-name {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+    .card-mult {
+      font-size: 11.5px;
+      color: #fde68a;
+      font-weight: 800;
+    }
+    .card-desc {
+      font-size: 11.5px;
+      color: var(--dim);
+      margin: 0;
+    }
+
+    /* Reference Record Panel */
+    .ref-panel {
+      margin-top: 22px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .ref-panel h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: #ffe399;
+    }
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 820px) {
+      .ref-grid { grid-template-columns: 1fr; }
+    }
+    .ref-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+    }
+    .ref-item strong {
+      display: block;
+      color: #fff3cc;
+      margin-bottom: 3px;
+    }
+    .ref-item span { color: var(--dim); }
+    .custom-note {
+      margin: 10px 0 0;
+      font-size: 11.5px;
+      color: var(--dim);
+      border-top: 1px solid var(--line);
+      padding-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <div class="top-row">
+        <div>
+          <h1>나선 스타일 파이어볼 VFX (6선 레퍼런스 반영 / C ~ EX)</h1>
+          <p class="subtitle">선택하신 #03 #11 #12 #15 #31 #35의 공통 DNA (나선 리본 + 2D 초승달 연기 침식 + 스캘롭 충격파 + 3D 화염 회오리)를 파이어볼 등급에 맞게 구현했습니다.</p>
+        </div>
+        <div class="nav-links">
+          <a class="pill active" id="btnOpenInGame" href="../?sample=spells&spell=fireball&fbGrade=C">인게임에서 보기 (C)</a>
+          <a class="pill" href="../vfx-board/index.html">선택 보드로 돌아가기</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Hero Focus Stage -->
+    <section class="hero-panel">
+      <div class="hero-head">
+        <div class="grade-tabs" id="gradeTabs"></div>
+        <div class="ctrl-bar">
+          <button type="button" class="pill active" data-bg="dark">다크 스튜디오</button>
+          <button type="button" class="pill" data-bg="meadow">실제 게임 초원</button>
+          <button type="button" class="pill active" data-spd="1">1.0x</button>
+          <button type="button" class="pill" data-spd="0.5">0.5x</button>
+          <button type="button" class="pill" data-spd="0.25">0.25x</button>
+        </div>
+      </div>
+
+      <div class="hero-stage-box" id="heroBox">
+        <canvas id="heroCanvas"></canvas>
+        <div class="stage-overlay">
+          <span class="stage-badge" id="heroBadge">C</span>
+          <strong id="heroTitle">초급 불씨 탄</strong>
+          <span id="heroMult" style="color:#fde68a;font-weight:800;">x1.00</span>
+        </div>
+        <div class="stage-hint">화면을 클릭하면 즉시 재발사됩니다</div>
+      </div>
+
+      <div class="hero-foot">
+        <div id="heroSummary">단일 나선 불꽃 꼬리 + 스냅 화약 2D 착탄 (미니멀 기본기)</div>
+        <div class="beat-bar" id="beatBar">
+          <button type="button" class="pill active" data-beat="play">연속 재생</button>
+          <button type="button" class="pill" data-beat="cast">시전</button>
+          <button type="button" class="pill" data-beat="flight">비행</button>
+          <button type="button" class="pill" data-beat="impact">착탄</button>
+          <button type="button" class="pill" data-beat="vortex">회오리/구름</button>
+          <button type="button" class="pill" data-beat="erode">연기 소멸</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- All 6 Grades Comparison Grid -->
+    <div class="sec-head">
+      <h2>C ~ EX 6단계 동시 비교</h2>
+      <span>카드를 누르면 상단 대형 화면에서 자세히 볼 수 있습니다</span>
+    </div>
+    <section class="grid" id="compareGrid"></section>
+
+    <!-- Reference Provenance Record (AGENTS.md) -->
+    <section class="ref-panel">
+      <h3>참고한 레퍼런스 반영 내역 (RealTimeVFX 6선 vs 우리 게임 커스텀 수치)</h3>
+      <div class="ref-grid">
+        <div class="ref-item">
+          <strong>#03 Spiral Flame / #35 Magic Pack</strong>
+          <span>양끝이 날카롭게 좁아지는 나선 초승달 리본, 대각선 섬광 바늘, 회전 시전진을 비행 궤적과 시전 연출에 반영</span>
+        </div>
+        <div class="ref-item">
+          <strong>#11 Vortex Flame / #12 Gunpowder 2D</strong>
+          <span>타이트한 발광 보텍스 코어, 2프레임 착탄 링+십자 섬광, 어두운 숯색 연기 위 주황 림라이트와 초승달 침식 소멸 구현</span>
+        </div>
+        <div class="ref-item">
+          <strong>#15 Stylized Cloud / #31 Fire Tornado</strong>
+          <span>매끄러운 비행 꼬리, 원근 스캘롭 지면 충격파와 용암 균열 데칼, S~EX 착탄 시 컴팩트 3D 화염 토네이도 리본 기둥 적용</span>
+        </div>
+      </div>
+      <p class="custom-note">
+        우리 게임 커스텀 수치: C~EX 6단계 배율(x1.00 ~ x5.20), 파이어볼 하위 마법 예산에 맞춘 컴팩트 화염 회오리 높이(S 62px / SS 94px / EX 116px), 비행 시간(0.42s ~ 0.47s) 및 색상 일관성 유지(화염 계열 고정).
+      </p>
+    </section>
+  </main>
+
+  <script src="./spiral-fireball.js"></script>
+  <script>
+    (function () {
+      const { GRADE_SPECS, SpiralFireballStage } = window.SpiralFireballVFX;
+
+      let selectedGrade = 0;
+      let currentBg = "dark";
+      let currentSpeed = 1.0;
+
+      const meadowImg = new Image();
+      meadowImg.src = "../asset-handoff/meadow.webp";
+
+      const heroBox = document.getElementById("heroBox");
+      const heroCanvas = document.getElementById("heroCanvas");
+      const heroBadge = document.getElementById("heroBadge");
+      const heroTitle = document.getElementById("heroTitle");
+      const heroMult = document.getElementById("heroMult");
+      const heroSummary = document.getElementById("heroSummary");
+      const gradeTabs = document.getElementById("gradeTabs");
+      const compareGrid = document.getElementById("compareGrid");
+      const beatBar = document.getElementById("beatBar");
+
+      const heroStage = new SpiralFireballStage(heroCanvas, {
+        gradeIndex: 0,
+        backdrop: currentBg,
+        meadowImg,
+        speed: currentSpeed,
+        autoFire: true,
+        initialDelay: 0.05,
+      });
+
+      const miniStages = [];
+
+      // Build grade tabs & 6-card comparison grid
+      GRADE_SPECS.forEach((spec, idx) => {
+        const tab = document.createElement("button");
+        tab.type = "button";
+        tab.className = "gtab" + (idx === 0 ? " active" : "");
+        tab.dataset.idx = String(idx);
+        tab.innerHTML = `<span class="dot" style="background:${spec.badgeColor}"></span>${spec.code} ${spec.rank}`;
+        tab.addEventListener("click", () => selectGrade(idx));
+        gradeTabs.appendChild(tab);
+
+        const card = document.createElement("article");
+        card.className = "card" + (idx === 0 ? " selected" : "");
+        card.dataset.idx = String(idx);
+        card.innerHTML = `
+          <div class="card-stage"><canvas></canvas></div>
+          <div class="card-meta">
+            <div class="card-title-row">
+              <div class="card-name">
+                <span class="stage-badge" style="background:${spec.badgeColor}">${spec.code}</span>
+                <span>${spec.rank} ${spec.name}</span>
+              </div>
+              <span class="card-mult">${spec.dmgMult}</span>
+            </div>
+            <p class="card-desc">${spec.summary}</p>
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          selectGrade(idx);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        compareGrid.appendChild(card);
+
+        const cnv = card.querySelector("canvas");
+        const st = new SpiralFireballStage(cnv, {
+          gradeIndex: idx,
+          backdrop: currentBg,
+          meadowImg,
+          speed: currentSpeed,
+          autoFire: true,
+          initialDelay: 0.05 + idx * 0.08,
+        });
+        miniStages.push({ stage: st, box: card.querySelector(".card-stage"), card });
+      });
+
+      function updateHeroLabels(idx) {
+        const spec = GRADE_SPECS[idx];
+        heroBadge.textContent = spec.code;
+        heroBadge.style.background = spec.badgeColor;
+        heroTitle.textContent = `${spec.rank} ${spec.name}`;
+        heroMult.textContent = spec.dmgMult;
+        heroSummary.textContent = spec.summary;
+        const inGameBtn = document.getElementById("btnOpenInGame");
+        if (inGameBtn) {
+          inGameBtn.href = `../?sample=spells&spell=fireball&fbGrade=${spec.code}`;
+          inGameBtn.textContent = `인게임에서 보기 (${spec.code})`;
+        }
+      }
+
+      function setBeatActive(name) {
+        beatBar.querySelectorAll("button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.beat === name);
+        });
+      }
+
+      function selectGrade(idx) {
+        selectedGrade = idx;
+        updateHeroLabels(idx);
+        gradeTabs.querySelectorAll(".gtab").forEach((el) => {
+          el.classList.toggle("active", Number(el.dataset.idx) === idx);
+        });
+        miniStages.forEach((m, i) => m.card.classList.toggle("selected", i === idx));
+        setBeatActive("play");
+        heroStage.resume();
+        heroStage.setGrade(idx);
+      }
+
+      // Click hero stage to fire immediately
+      heroBox.addEventListener("click", () => {
+        setBeatActive("play");
+        heroStage.resume();
+        heroStage.fire();
+      });
+
+      // Backdrop buttons
+      document.querySelectorAll("[data-bg]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentBg = btn.dataset.bg;
+          document.querySelectorAll("[data-bg]").forEach((b) => b.classList.toggle("active", b === btn));
+          heroStage.setBackdrop(currentBg, meadowImg);
+          miniStages.forEach((m) => m.stage.setBackdrop(currentBg, meadowImg));
+          if (heroStage.paused) heroStage.render();
+        });
+      });
+
+      // Speed buttons
+      document.querySelectorAll("[data-spd]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentSpeed = Number(btn.dataset.spd);
+          document.querySelectorAll("[data-spd]").forEach((b) => b.classList.toggle("active", b === btn));
+          heroStage.setSpeed(currentSpeed);
+          miniStages.forEach((m) => m.stage.setSpeed(currentSpeed));
+        });
+      });
+
+      // Beat scrub buttons
+      beatBar.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const beat = btn.dataset.beat;
+          setBeatActive(beat);
+          if (beat === "play") {
+            heroStage.resume();
+            miniStages.forEach((m) => m.stage.resume());
+          } else {
+            heroStage.scrubToPhase(beat);
+            miniStages.forEach((m) => m.stage.scrubToPhase(beat));
+          }
+        });
+      });
+
+      // Query params support for automated screenshot inspection (?grade=5&bg=meadow&beat=vortex)
+      const params = new URLSearchParams(window.location.search);
+      function applyQueryParams() {
+        if (params.has("bg")) {
+          const bg = params.get("bg");
+          if (bg === "meadow" || bg === "dark") {
+            currentBg = bg;
+            document.querySelectorAll("[data-bg]").forEach((b) => b.classList.toggle("active", b.dataset.bg === bg));
+            heroStage.setBackdrop(bg, meadowImg);
+            miniStages.forEach((m) => m.stage.setBackdrop(bg, meadowImg));
+          }
+        }
+        if (params.has("grade")) {
+          const g = Number(params.get("grade"));
+          if (!Number.isNaN(g) && g >= 0 && g < GRADE_SPECS.length) {
+            selectGrade(g);
+          }
+        }
+        if (params.has("beat")) {
+          const beat = params.get("beat");
+          if (["cast", "flight", "impact", "vortex", "erode"].includes(beat)) {
+            setBeatActive(beat);
+            heroStage.scrubToPhase(beat);
+            miniStages.forEach((m) => m.stage.scrubToPhase(beat));
+          }
+        }
+      }
+
+      function resizeAll() {
+        const hb = heroBox.getBoundingClientRect();
+        heroStage.resize(hb.width, hb.height);
+        miniStages.forEach((m) => {
+          const r = m.box.getBoundingClientRect();
+          m.stage.resize(r.width, r.height);
+        });
+      }
+
+      window.addEventListener("resize", () => {
+        resizeAll();
+        if (heroStage.paused) {
+          heroStage.render();
+          miniStages.forEach((m) => m.stage.render());
+        }
+      });
+
+      meadowImg.onload = () => {
+        if (currentBg === "meadow") {
+          heroStage.render();
+          miniStages.forEach((m) => m.stage.render());
+        }
+      };
+
+      resizeAll();
+      updateHeroLabels(0);
+      applyQueryParams();
+
+      let last = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        heroStage.step(dt);
+        heroStage.render();
+        for (let i = 0; i < miniStages.length; i++) {
+          miniStages[i].stage.step(dt);
+          miniStages[i].stage.render();
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>WebGL2 GPU 파이어볼 VFX 스튜디오 (C-EX 백지 신작)</title>
+  <style>
+    :root {
+      --bg: #080b14;
+      --panel: #101626;
+      --line: rgba(255, 255, 255, 0.11);
+      --text: #eef3ff;
+      --muted: #93a4c7;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    }
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    .topbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+      background: linear-gradient(180deg, #141d34, #0d1424);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .pill {
+      flex: 0 0 auto;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #ffe89e;
+      background: linear-gradient(135deg, rgba(255, 110, 30, 0.30), rgba(255, 200, 60, 0.22));
+      border: 1px solid rgba(255, 194, 72, 0.55);
+    }
+    .title {
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-group { display: flex; gap: 6px; flex: 0 0 auto; }
+    .nav-link {
+      padding: 5px 9px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #dbe6ff;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--line);
+    }
+
+    .stage-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      position: relative;
+      background: #0d1512;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stage-box {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+    canvas#glStage, canvas#fxOverlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    canvas#fxOverlay {
+      pointer-events: none;
+    }
+    canvas#glStage {
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .hud-top {
+      position: absolute;
+      z-index: 5;
+      top: 10px; left: 10px; right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .hud-badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: rgba(9, 13, 24, 0.84);
+      border: 1px solid rgba(255, 198, 92, 0.55);
+      color: #ffe299;
+      backdrop-filter: blur(6px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hud-tools {
+      display: flex;
+      gap: 5px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .mini-btn {
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: rgba(11, 16, 28, 0.84);
+      color: #c7d6f2;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+    .mini-btn.active {
+      background: rgba(255, 148, 42, 0.25);
+      border-color: rgba(255, 196, 86, 0.72);
+      color: #fff2be;
+    }
+
+    .hud-bottom-note {
+      position: absolute;
+      z-index: 5;
+      bottom: 8px; left: 10px; right: 10px;
+      text-align: center;
+      font-size: 11px;
+      color: #cbd8f5;
+      background: rgba(8, 12, 22, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      padding: 4px 10px;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+
+    .deck {
+      flex: 0 0 auto;
+      background: linear-gradient(180deg, #11182b, #0b101d);
+      border-top: 1px solid var(--line);
+      padding: 9px 10px calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .grade-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+    }
+    .g-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 2px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: #cbd5f0;
+      cursor: pointer;
+    }
+    .g-btn strong { font-size: 14px; font-weight: 900; color: var(--gc); line-height: 1.1; }
+    .g-btn span { font-size: 10px; color: var(--muted); margin-top: 1px; }
+    .g-btn.active {
+      background: color-mix(in srgb, var(--gc) 20%, rgba(16, 22, 38, 0.94));
+      border-color: var(--gc);
+      box-shadow: 0 0 14px color-mix(in srgb, var(--gc) 35%, transparent);
+    }
+    .g-btn.active span { color: #ffffff; }
+
+    .desc-box {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      line-height: 1.45;
+      color: #d6e2fc;
+    }
+    .desc-box strong { color: #ffe79a; }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr 1fr;
+      gap: 6px;
+    }
+    .act-btn {
+      padding: 9px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .act-fire {
+      background: linear-gradient(135deg, #f97316, #dc2626);
+      border-color: rgba(255, 210, 120, 0.65);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(234, 88, 12, 0.35);
+    }
+    .act-sub {
+      background: rgba(255, 255, 255, 0.07);
+      color: #dbe6ff;
+    }
+    .act-sub.active {
+      background: rgba(96, 165, 250, 0.24);
+      border-color: rgba(125, 195, 255, 0.72);
+      color: #e0f2fe;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="pill">WebGL2 GPU</span>
+        <span class="title">파이어볼 C-EX 셰이더 스튜디오</span>
+      </div>
+      <div class="nav-group">
+        <a class="nav-link" href="../vfx-research/index.html">리서치 137</a>
+        <a class="nav-link" href="../vfx-test.html">기존 비교</a>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <div class="stage-box" id="stageBox">
+        <canvas id="glStage"></canvas>
+        <canvas id="fxOverlay"></canvas>
+      </div>
+
+      <div class="hud-top">
+        <span class="hud-badge" id="hudStatus">C 초급: 엠버 파이어볼</span>
+        <div class="hud-tools">
+          <button type="button" class="mini-btn active" id="btnBloom">블룸</button>
+          <button type="button" class="mini-btn active" id="btnDistort">굴절</button>
+          <button type="button" class="mini-btn" id="btnBg">어둠숲</button>
+          <button type="button" class="mini-btn active" id="btnAuto">자동</button>
+        </div>
+      </div>
+
+      <div class="hud-bottom-note" id="hudNote">
+        저등급 기본 마법 예산 적용 / 연결된 유선형 물방울 화염 꼬리 + 절제된 침식 폭발
+      </div>
+    </main>
+
+    <section class="deck">
+      <div class="grade-grid" id="gradeBar" role="group" aria-label="파이어볼 그레이드 C-EX">
+        <button type="button" class="g-btn active" data-grade="0" style="--gc:#8fd16a"><strong>C</strong><span>초급</span></button>
+        <button type="button" class="g-btn" data-grade="1" style="--gc:#4fb4ff"><strong>B</strong><span>중급</span></button>
+        <button type="button" class="g-btn" data-grade="2" style="--gc:#c98bff"><strong>A</strong><span>상급</span></button>
+        <button type="button" class="g-btn" data-grade="3" style="--gc:#ffad42"><strong>S</strong><span>특급</span></button>
+        <button type="button" class="g-btn" data-grade="4" style="--gc:#ff5c7a"><strong>SS</strong><span>초월</span></button>
+        <button type="button" class="g-btn" data-grade="5" style="--gc:#ffe97a"><strong>EX</strong><span>신화</span></button>
+      </div>
+
+      <div class="desc-box" id="descBox"></div>
+
+      <div class="action-row">
+        <button type="button" class="act-btn act-fire" id="btnFire">파이어볼 발사 (화면 터치)</button>
+        <button type="button" class="act-btn act-sub" id="btnSpeed">1.0x</button>
+        <button type="button" class="act-btn act-sub" id="btnBgAlt">배경: 어둠숲</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { SCRATCH_GRADES, createWebGLFireEngine } from './webgl-fire-engine.js';
+
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    let W = 540, H = 360;
+    let sceneOffsetY = 0;
+
+    const BG_LIST = [
+      { key: 'meadow', label: '초원' },
+      { key: 'grove', label: '어둠숲' },
+      { key: 'dunes', label: '사막' },
+      { key: 'dark', label: '심연' },
+    ];
+    const SPEEDS = [
+      { mul: 1.0, label: '1.0x' },
+      { mul: 0.35, label: '슬로 0.35x' },
+      { mul: 0.15, label: '분해 0.15x' },
+    ];
+
+    const glCv = document.getElementById('glStage');
+    const ovCv = document.getElementById('fxOverlay');
+    const stageBox = document.getElementById('stageBox');
+
+    // Offscreen Canvas2D for scene (background + hero + monsters) uploaded cleanly to WebGL2!
+    const sceneCv = document.createElement('canvas');
+    sceneCv.width = W * 2;
+    sceneCv.height = H * 2;
+    const sctx = sceneCv.getContext('2d');
+
+    const gpuEngine = createWebGLFireEngine(glCv, ovCv, W, H);
+
+    const images = {};
+    let monsterFlashCanvas = null;
+    function loadImg(key, src) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          images[key] = img;
+          if (key === 'monsters') {
+            const c = document.createElement('canvas');
+            c.width = img.width; c.height = img.height;
+            const cx = c.getContext('2d');
+            cx.drawImage(img, 0, 0);
+            cx.globalCompositeOperation = 'source-in';
+            cx.fillStyle = '#ffffff';
+            cx.fillRect(0, 0, c.width, c.height);
+            monsterFlashCanvas = c;
+          }
+          resolve();
+        };
+        img.onerror = () => resolve();
+        img.src = src;
+      });
+    }
+
+    const heroPos = { x: 108, y: 244 };
+    const staffTip = { x: 138, y: 210 };
+    const defaultTarget = { x: 382, y: 244 };
+
+    function relayoutEntities() {
+      const baseY = Math.round(H * 0.62);
+      heroPos.x = 108; heroPos.y = baseY;
+      staffTip.x = 138; staffTip.y = baseY - 34;
+      defaultTarget.x = 382; defaultTarget.y = baseY;
+      const offs = [[0, 0], [-38, -30], [40, -24], [-24, 34], [34, 30]];
+      for (let i = 0; i < monsters.length; i++) {
+        monsters[i].baseX = 382 + offs[i][0];
+        monsters[i].baseY = baseY + offs[i][1];
+        monsters[i].x = monsters[i].baseX;
+        monsters[i].y = monsters[i].baseY;
+      }
+    }
+
+    const monsters = [
+      { baseX: 382, baseY: 244, x: 382, y: 244, z: 0, vx: 0, vy: 0, vz: 0, flash: 0, squash: 1, row: 0, phase: 0 },
+      { baseX: 344, baseY: 214, x: 344, y: 214, z: 0, vx: 0, vy: 0, vz: 0, flash: 0, squash: 1, row: 4, phase: 1.1 },
+      { baseX: 422, baseY: 220, x: 422, y: 220, z: 0, vx: 0, vy: 0, vz: 0, flash: 0, squash: 1, row: 8, phase: 2.2 },
+      { baseX: 358, baseY: 278, x: 358, y: 278, z: 0, vx: 0, vy: 0, vz: 0, flash: 0, squash: 1, row: 12, phase: 3.3 },
+      { baseX: 416, baseY: 274, x: 416, y: 274, z: 0, vx: 0, vy: 0, vz: 0, flash: 0, squash: 1, row: 2, phase: 1.8 },
+    ];
+
+    const popups = [];
+    const qs = new URLSearchParams(location.search);
+    let currentGrade = clamp(Number(qs.get('grade') ?? 0) || 0, 0, 5) | 0;
+    let bgIdx = 0; // Default 어둠숲 (best showcase for HDR bloom, meadow also 1-tap!)
+    if (qs.get('bg')) {
+      const i = BG_LIST.findIndex(b => b.key === qs.get('bg'));
+      if (i >= 0) bgIdx = i;
+    }
+    let speedIdx = 0;
+    let bloomOn = true;
+    let distortOn = true;
+    let autoMode = true;
+    let manualPaused = false;
+    let cycleTimer = 0.2;
+    let time = 0, shake = 0, hitstop = 0, heroCastTimer = 0;
+    let exTitleTimer = 0;
+
+    function resetArena(seed = 1337) {
+      time = 0; shake = 0; hitstop = 0; heroCastTimer = 0; exTitleTimer = 0;
+      popups.length = 0;
+      gpuEngine.clear(seed);
+      for (const m of monsters) {
+        m.x = m.baseX; m.y = m.baseY; m.z = 0;
+        m.vx = 0; m.vy = 0; m.vz = 0;
+        m.flash = 0; m.squash = 1;
+      }
+    }
+
+    function applyImpact(beat) {
+      const g = SCRATCH_GRADES[currentGrade];
+      shake = Math.max(shake, beat.shake || g.shake);
+      if (beat.stop) hitstop = Math.max(hitstop, beat.stop);
+      const hitR = beat.grand ? 150 : 88 + currentGrade * 12;
+      const baseDmg = Math.round(140 * g.mult * (beat.dmgMul || 1));
+
+      for (const m of monsters) {
+        const dx = m.x - beat.x, dy = m.y - beat.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= hitR) {
+          const nx = dist > 1 ? dx / dist : 0.7;
+          const ny = dist > 1 ? dy / dist : 0;
+          const fall = clamp(1 - dist / (hitR + 24), 0.45, 1);
+          const kb = (beat.grand ? 210 : 130 + currentGrade * 12) * fall;
+          m.vx += nx * kb;
+          m.vy += ny * kb * 0.55;
+          m.vz = Math.max(m.vz, (beat.grand ? 135 : 85) * fall);
+          m.flash = 0.11;
+          m.squash = beat.grand ? 0.66 : 0.78;
+          popups.push({
+            x: m.x + (Math.sin(time * 91 + m.phase) * 10),
+            y: m.y - 44 - m.z,
+            vy: beat.grand ? -54 : -42,
+            text: beat.grand ? `${baseDmg}!` : String(baseDmg),
+            col: beat.grand ? '#fff69c' : g.color,
+            big: !!beat.grand,
+            age: 0,
+            life: beat.grand ? 0.85 : 0.62,
+          });
+        }
+      }
+    }
+
+    function fireSpell(tx = defaultTarget.x, ty = defaultTarget.y) {
+      const g = SCRATCH_GRADES[currentGrade];
+      heroCastTimer = 0.42;
+      cycleTimer = g.cycleSec;
+      gpuEngine.castFireball(currentGrade, heroPos, staffTip, { x: tx, y: ty }, applyImpact);
+    }
+
+    function step(dt) {
+      if (heroCastTimer > 0) heroCastTimer = Math.max(0, heroCastTimer - dt);
+      if (exTitleTimer > 0) exTitleTimer = Math.max(0, exTitleTimer - dt);
+      if (shake > 0) shake = Math.max(0, shake - dt * 38);
+      if (hitstop > 0) {
+        hitstop = Math.max(0, hitstop - dt);
+        return;
+      }
+      time += dt;
+
+      for (const m of monsters) {
+        if (m.flash > 0) m.flash = Math.max(0, m.flash - dt);
+        m.squash += (1 - m.squash) * Math.min(1, dt * 14);
+        m.x += m.vx * dt; m.y += m.vy * dt;
+        m.vx *= Math.pow(0.05, dt); m.vy *= Math.pow(0.05, dt);
+        m.x += (m.baseX - m.x) * Math.min(1, dt * 2.2);
+        m.y += (m.baseY - m.y) * Math.min(1, dt * 2.2);
+        m.x = clamp(m.x, 195, W - 36); m.y = clamp(m.y, 130, H - 36);
+        if (m.z > 0 || m.vz > 0) {
+          m.z += m.vz * dt; m.vz -= 680 * dt;
+          if (m.z <= 0) { m.z = 0; m.vz = 0; m.squash = 0.84; }
+        }
+      }
+
+      gpuEngine.update(dt);
+
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const pp = popups[i];
+        pp.age += dt;
+        pp.y += pp.vy * dt;
+        pp.vy *= Math.pow(0.14, dt);
+        if (pp.age >= pp.life) popups.splice(i, 1);
+      }
+    }
+
+    function drawSceneToOffscreen() {
+      const sx = shake > 0 ? Math.sin(time * 135) * shake : 0;
+      const sy = shake > 0 ? Math.cos(time * 115) * shake * 0.65 : 0;
+
+      sctx.setTransform(2, 0, 0, 2, sx * 2, sy * 2);
+      sctx.imageSmoothingEnabled = true;
+
+      const bgInfo = BG_LIST[bgIdx];
+      const bgImg = bgInfo.key !== 'dark' ? images['bg-' + bgInfo.key] : null;
+      if (bgImg) {
+        const bs = Math.max(W / bgImg.width, H / bgImg.height);
+        sctx.drawImage(bgImg, (W - bgImg.width * bs) / 2, (H - bgImg.height * bs) / 2, bgImg.width * bs, bgImg.height * bs);
+        if (bgInfo.key === 'grove') {
+          sctx.fillStyle = 'rgba(8, 12, 22, 0.24)';
+          sctx.fillRect(-20, -20, W + 40, H + 40);
+        }
+      } else {
+        const g = sctx.createRadialGradient(W * 0.56, H * 0.56, 12, W * 0.5, H * 0.5, W * 0.72);
+        g.addColorStop(0, '#1c243d');
+        g.addColorStop(1, '#080c16');
+        sctx.fillStyle = g;
+        sctx.fillRect(-20, -20, W + 40, H + 40);
+      }
+
+      // Hero
+      const heroAct = images['hero-actions'], heroMain = images['hero-main'];
+      sctx.fillStyle = 'rgba(10, 14, 24, 0.40)';
+      sctx.beginPath(); sctx.ellipse(heroPos.x, heroPos.y + 8, 22, 9, 0, 0, Math.PI * 2); sctx.fill();
+      if (heroAct && heroCastTimer > 0) {
+        const cwA = heroAct.width / 12, chA = heroAct.height / 4;
+        const fr = Math.min(5, Math.floor((1 - heroCastTimer / 0.46) * 6));
+        sctx.drawImage(heroAct, fr * cwA, 0, cwA, chA, heroPos.x - 40, heroPos.y - 64, 80, 80);
+      } else if (heroMain) {
+        const cwM = heroMain.width / 11, chM = heroMain.height / 9;
+        sctx.drawImage(heroMain, (Math.floor(time * 5) % 4) * cwM, 0, cwM, chM, heroPos.x - 40, heroPos.y - 64, 80, 80);
+      }
+
+      // 5 Monsters sorted by Y
+      const monSheet = images['monsters'];
+      for (const m of [...monsters].sort((a, b) => a.y - b.y)) {
+        const shScale = clamp(1 - m.z / 180, 0.45, 1);
+        sctx.fillStyle = 'rgba(10, 14, 24, 0.38)';
+        sctx.beginPath(); sctx.ellipse(m.x, m.y + 8, 18 * shScale, 7 * shScale, 0, 0, Math.PI * 2); sctx.fill();
+        if (monSheet) {
+          const mw = monSheet.width / 4, mh = monSheet.height / 16;
+          const col = (Math.floor(time * 5) + Math.floor(m.phase)) % 4;
+          sctx.save(); sctx.translate(m.x, m.y - m.z); sctx.scale(-1 / m.squash, m.squash);
+          sctx.drawImage(monSheet, col * mw, m.row * mh, mw, mh, -30, -52, 60, 60);
+          if (m.flash > 0.01 && monsterFlashCanvas) {
+            sctx.globalAlpha = clamp(m.flash / 0.11, 0, 0.92);
+            sctx.drawImage(monsterFlashCanvas, col * mw, m.row * mh, mw, mh, -30, -52, 60, 60);
+          }
+          sctx.restore();
+        }
+      }
+    }
+
+    function drawOverlayPopups() {
+      const octx = ovCv.getContext('2d');
+      const sx = ovCv.width / W, sy = ovCv.height / H;
+      octx.setTransform(sx, 0, 0, sy, 0, 0);
+      octx.globalCompositeOperation = 'source-over';
+
+      for (const pp of popups) {
+        const t = pp.age / pp.life;
+        const sc = t < 0.14 ? 0.72 + 0.46 * (t / 0.14) : 1.18 - 0.16 * Math.min(1, (t - 0.14) / 0.22);
+        octx.save();
+        octx.translate(pp.x, pp.y);
+        octx.scale(sc, sc);
+        octx.globalAlpha = clamp((1 - t) * 2.2, 0, 1);
+        octx.font = pp.big ? '900 22px "Apple SD Gothic Neo", sans-serif' : '800 15px "Apple SD Gothic Neo", sans-serif';
+        octx.textAlign = 'center';
+        octx.lineWidth = pp.big ? 4.4 : 3.4;
+        octx.strokeStyle = '#140c18';
+        octx.strokeText(pp.text, 0, 0);
+        octx.fillStyle = pp.col;
+        octx.fillText(pp.text, 0, 0);
+        octx.restore();
+      }
+
+      if (exTitleTimer > 0) {
+        const u = 1 - exTitleTimer / 1.15;
+        const a = u < 0.15 ? u / 0.15 : u > 0.78 ? (1 - u) / 0.22 : 1;
+        octx.save();
+        octx.globalAlpha = clamp(a, 0, 1);
+        const bw = 246, bh = 28;
+        const gx = octx.createLinearGradient(W * 0.5 - bw * 0.5, 0, W * 0.5 + bw * 0.5, 0);
+        gx.addColorStop(0, 'rgba(12, 6, 22, 0)');
+        gx.addColorStop(0.2, 'rgba(18, 8, 28, 0.88)');
+        gx.addColorStop(0.8, 'rgba(18, 8, 28, 0.88)');
+        gx.addColorStop(1, 'rgba(12, 6, 22, 0)');
+        octx.fillStyle = gx;
+        octx.fillRect(W * 0.5 - bw * 0.5, 48, bw, bh);
+        octx.fillStyle = '#ffe97a';
+        octx.font = '900 13px "Apple SD Gothic Neo", sans-serif';
+        octx.textAlign = 'center';
+        octx.fillText('EX 금주 해방 : 태양붕괴', W * 0.5, 67);
+        octx.restore();
+      }
+    }
+
+    function renderFrame() {
+      drawSceneToOffscreen();
+      gpuEngine.render(sceneCv);
+      drawOverlayPopups();
+    }
+
+    function resize() {
+      const rect = stageBox.getBoundingClientRect();
+      if (rect.width < 2 || rect.height < 2) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      // True 1:1 aspect ratio on BOTH portrait mobile and landscape desktop (zero character stretching!)
+      const cssW = Math.round(rect.width);
+      const cssH = Math.round(rect.height);
+      const newW = 540;
+      const newH = clamp(Math.round((540 * cssH) / Math.max(1, cssW)), 320, 860);
+      if (newW !== W || newH !== H) {
+        W = newW;
+        H = newH;
+        sceneCv.width = W * 2;
+        sceneCv.height = H * 2;
+        gpuEngine.setLogicalSize(W, H);
+        relayoutEntities();
+      }
+      for (const c of [glCv, ovCv]) {
+        c.style.left = '0px';
+        c.style.top = '0px';
+        c.style.width = cssW + 'px';
+        c.style.height = cssH + 'px';
+        c.width = Math.round(cssW * dpr);
+        c.height = Math.round(cssH * dpr);
+      }
+    }
+
+    function syncUI() {
+      const g = SCRATCH_GRADES[currentGrade];
+      for (const b of document.querySelectorAll('#gradeBar button')) {
+        b.classList.toggle('active', Number(b.dataset.grade) === currentGrade);
+      }
+      const badge = document.getElementById('hudStatus');
+      badge.textContent = `${g.code} ${g.rank}: ${g.title} (x${g.mult.toFixed(2)})`;
+      badge.style.color = g.color;
+      badge.style.borderColor = g.color;
+      document.getElementById('descBox').innerHTML = g.desc;
+      document.getElementById('btnBloom').classList.toggle('active', bloomOn);
+      document.getElementById('btnDistort').classList.toggle('active', distortOn);
+      document.getElementById('btnBg').textContent = BG_LIST[bgIdx].label;
+      document.getElementById('btnBgAlt').textContent = `배경: ${BG_LIST[bgIdx].label}`;
+      const ab = document.getElementById('btnAuto');
+      ab.textContent = autoMode ? '자동' : '터치만';
+      ab.classList.toggle('active', autoMode);
+      const sb = document.getElementById('btnSpeed');
+      sb.textContent = SPEEDS[speedIdx].label;
+      sb.classList.toggle('active', speedIdx > 0);
+      resize();
+    }
+
+    glCv.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const rect = glCv.getBoundingClientRect();
+      const lx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * W;
+      const ly = ((e.clientY - rect.top) / Math.max(1, rect.height)) * H;
+      fireSpell(clamp(lx, 180, W - 36), clamp(ly, 100, H - 36));
+    });
+
+    document.getElementById('gradeBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-grade]');
+      if (!btn) return;
+      currentGrade = Number(btn.dataset.grade);
+      resetArena(); syncUI(); fireSpell();
+    });
+    document.getElementById('btnBloom').addEventListener('click', () => {
+      bloomOn = !bloomOn; gpuEngine.setBloom(bloomOn); syncUI();
+    });
+    document.getElementById('btnDistort').addEventListener('click', () => {
+      distortOn = !distortOn; gpuEngine.setDistort(distortOn); syncUI();
+    });
+    const cycleBg = () => { bgIdx = (bgIdx + 1) % BG_LIST.length; syncUI(); };
+    document.getElementById('btnBg').addEventListener('click', cycleBg);
+    document.getElementById('btnBgAlt').addEventListener('click', cycleBg);
+    document.getElementById('btnAuto').addEventListener('click', () => { autoMode = !autoMode; syncUI(); });
+    document.getElementById('btnFire').addEventListener('click', () => fireSpell());
+    document.getElementById('btnSpeed').addEventListener('click', () => { speedIdx = (speedIdx + 1) % SPEEDS.length; syncUI(); });
+    window.addEventListener('resize', resize);
+
+    let lastTs = 0;
+    function tick(ts) {
+      if (!lastTs) lastTs = ts;
+      const rawDt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+      lastTs = ts;
+      const dt = manualPaused ? 0 : rawDt * SPEEDS[speedIdx].mul;
+      if (dt > 0) {
+        if (autoMode) {
+          cycleTimer -= dt;
+          if (cycleTimer <= 0) fireSpell();
+        }
+        step(dt);
+      }
+      renderFrame();
+      requestAnimationFrame(tick);
+    }
+
+    // Deterministic verification hook
+    window.__gpuLab = {
+      setState({ grade, bg, paused, fire, stepSec, seed = 1337 } = {}) {
+        if (typeof paused === 'boolean') manualPaused = paused;
+        if (typeof grade === 'number') currentGrade = clamp(grade, 0, 5) | 0;
+        if (bg) {
+          const i = BG_LIST.findIndex(b => b.key === bg);
+          if (i >= 0) bgIdx = i;
+        }
+        resetArena(seed);
+        syncUI();
+        if (fire) fireSpell();
+        if (stepSec && stepSec > 0) {
+          const steps = Math.ceil(stepSec / (1 / 60));
+          const dt = stepSec / steps;
+          for (let i = 0; i < steps; i++) step(dt);
+        }
+        renderFrame();
+        return { grade: SCRATCH_GRADES[currentGrade].code, time, stats: gpuEngine.stats() };
+      },
+    };
+
+    Promise.all([
+      loadImg('bg-grove', '../art-preview/bg-grove.webp'),
+      loadImg('bg-meadow', '../art-preview/bg-meadow.webp'),
+      loadImg('bg-dunes', '../art-preview/bg-dunes.webp'),
+      loadImg('hero-main', '../art-preview/cute-hero-main.webp'),
+      loadImg('hero-actions', '../art-preview/cute-hero-actions.webp'),
+      loadImg('monsters', '../art-preview/cute-monsters.webp'),
+    ]).then(() => {
+      syncUI();
+      fireSpell();
+      document.documentElement.dataset.ready = 'true';
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>

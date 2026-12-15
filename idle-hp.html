@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>사방 포위 체력 설계와 키우기 게임 참고 자료</title>
+  <style>
+    * { box-sizing: border-box }
+    body { max-width: 44rem; margin: 0 auto; padding: 2rem 1.2rem 4rem; color: #1e3030; background: #fafaf6; font: 1rem/1.7 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; word-break: keep-all; overflow-wrap: anywhere }
+    h1 { font-size: clamp(1.65rem, 6vw, 2.35rem); line-height: 1.25; margin-bottom: .75rem }
+    h2 { font-size: 1.33rem; margin-top: 2rem; border-bottom: 1px solid #c7d4cd; padding-bottom: .35rem }
+    h3 { font-size: 1.08rem; margin-bottom: .25rem }
+    p { margin: .3rem 0 1rem }
+    a { color: #0a5a50; text-underline-offset: .17em }
+  </style>
+</head>
+<body>
+<main>
+  <h1>사방 포위의 배틀메이지 체력</h1>
+  <p>전장에서는 초록 막대의 길이로 위험을 읽고, 현재 HP와 최대 HP 숫자로 얼마나 다쳤는지 확인한다.</p>
+
+  <h2>참고한 키우기 게임</h2>
+  <h3>슬레이어 키우기</h3>
+  <p>플레이어가 강화 화면을 직접 캡처한 자료에서 체력과 체력 회복량이 별도 항목임을 확인했다. 작성자는 전투 중 HP를 초록색 막대로 표시하고 일정 시간마다 체력이 재생된다고 설명한다. GEAR2가 올린 공식 승급전 이미지에서도 캐릭터 발밑에 짧은 녹색 막대가 보인다. 사방 포위의 부상 중 발밑 막대와 주기적 회복에 참고했다. <a href="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/2c/d3/44/2cd344a7-98b0-dba8-a7ab-3a317d92e246/SL_ios_1260_2736_02_kr.png/960x960bb.jpg">공식 승급전 화면 열기</a> / <a href="https://coolcalmjoon.tistory.com/m/192">강화 화면과 플레이 관찰</a></p>
+  <h3>메이플 키우기</h3>
+  <p>넥슨의 능력치 사전은 최대 HP를 강화와 장비로 높일 수 있고 남은 HP가 0이면 전투 불능이 된다고 설명한다. 사방 포위에서도 현재 HP, 최대 HP, 피격 피해량을 각각 수치로 계산한다. <a href="https://maplestoryidle.nexon.com/ko/guide">넥슨 공식 능력치 사전</a></p>
+  <h3>세븐나이츠 키우기</h3>
+  <p>넷마블은 카린(수영복)의 생존 지원 효과로 아군의 최종 생명력 증가와 지속 회복을 설명한다. 특정 영웅의 효과라는 점을 감안해, 최대 체력과 회복 효과가 전투에서 각각 어떻게 보이는지 참고했다. <a href="https://ch.netmarble.com/Newsroom/PressRelease/Detail?bbs_code=1014&amp;post_seq=4879">넷마블 공식 업데이트 설명</a></p>
+
+  <h2>대마법사 키우기에 적용한 규칙</h2>
+  <p>배틀메이지의 체력은 100 HP에서 시작한다. 최고 도달 스테이지가 높아지면 최대 HP도 오른다. 정령의 공격이 닿으면 실제로 잃은 HP가 캐릭터 위에 표시되고, 자동 회피로 공격을 벗어나면 피해를 입지 않는다.</p>
+  <p>최대 HP는 최고 도달 스테이지마다 8씩 오른다. 예를 들어 새 계정의 최대 HP는 1-1에서 100, 1-2에서 108이다. 사냥 중 2초마다 최대 HP의 3%만큼 자동 회복한다. 소수는 버리고 최소 1 HP를 채운다. 0 HP가 되면 3초간 정비한 뒤 자동으로 사냥에 복귀한다. 시작 HP, 성장 방식과 정비 시간은 이 게임의 전투 속도에 맞춰 정한 값이다.</p>
+</main>
+</body>
+</html>

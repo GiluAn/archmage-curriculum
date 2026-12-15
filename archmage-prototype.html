@@ -1,0 +1,2135 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <link rel="icon" href="data:,">
+  <title>대마법사 키우기 : 9서클 아카데미 (프로토타입)</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #141e35;
+      --panel2: #1c2a4a;
+      --border: #2c3f68;
+      --text: #eef5ff;
+      --muted: #93aacd;
+      --gold: #f5cd68;
+      --gem: #6be7ff;
+      --ticket: #c996ff;
+      --c: #8fd16a;
+      --b: #4fb4ff;
+      --a: #c98bff;
+      --s: #ffad42;
+      --ss: #ff5c7a;
+      --ex: #ffe97a;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #060a14;
+      color: var(--text);
+      font: 13.5px/1.4 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .shell {
+      min-height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      padding: 10px 0;
+    }
+    .game-frame {
+      width: 100%;
+      max-width: 390px;
+      min-height: 820px;
+      height: min(844px, calc(100dvh - 20px));
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 20px 56px rgba(0, 0, 0, .58);
+    }
+    @media (max-width: 440px) {
+      .shell { padding: 0; }
+      .game-frame {
+        max-width: 100%;
+        min-height: 100dvh;
+        height: 100dvh;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* Top HUD */
+    .hud-top {
+      background: linear-gradient(180deg, #162340, #111a30);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 9px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .circle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #271f42;
+      border: 1px solid rgba(245, 205, 104, .7);
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 11.5px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .stage-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #dbe8ff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hud-btns {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel2);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 4px 7px;
+      font: 700 11px/1 inherit;
+      cursor: pointer;
+      min-height: 26px;
+      white-space: nowrap;
+    }
+    .icon-btn.gold { border-color: #a98632; color: var(--gold); background: #2c2416; }
+
+    .wallet {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .res {
+      background: #0d1426;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 7px;
+      padding: 3px 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+    }
+    .res span { color: var(--muted); font-size: 10px; }
+    .res b { font-size: 11.5px; }
+    .res.gold b { color: var(--gold); }
+    .res.gem b { color: var(--gem); }
+    .res.ticket b { color: var(--ticket); }
+
+    /* Live Battle Canvas */
+    .stage-box {
+      position: relative;
+      height: 248px;
+      flex-shrink: 0;
+      background: #0a101f;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+    #battle {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .stage-progress {
+      position: absolute;
+      top: 7px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .prog-track {
+      flex: 1;
+      height: 14px;
+      background: rgba(10, 16, 32, .82);
+      border: 1px solid rgba(130, 170, 230, .45);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4b8cff, #6ef0df);
+      transition: width .2s ease;
+    }
+    .prog-fill.boss { background: linear-gradient(90deg, #e63c6c, #ff9966); }
+    .prog-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 1px 2px #000;
+    }
+    .exam-float-btn {
+      pointer-events: auto;
+      appearance: none;
+      border: 1px solid #ff94b3;
+      background: linear-gradient(180deg, #b83362, #7a1c40);
+      color: #fff;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font: 800 10.5px/1.2 inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 0 10px rgba(255, 102, 146, .45);
+    }
+    .cast-toast {
+      position: absolute;
+      left: 8px;
+      bottom: 7px;
+      background: rgba(10, 15, 29, .84);
+      border: 1px solid rgba(255, 255, 255, .15);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      pointer-events: none;
+      max-width: calc(100% - 16px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Guide Quest Strip */
+    .quest-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 9px;
+      background: #13203b;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .quest-bar.ready {
+      background: linear-gradient(90deg, #1d3632, #26331f);
+      border-bottom-color: #79e59f;
+    }
+    .quest-left {
+      font-size: 11.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .quest-left b { color: var(--gold); margin-right: 4px; }
+    .quest-reward {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .09);
+      color: var(--cyan);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .quest-bar.ready .quest-reward {
+      background: #6ee89a;
+      color: #0b1611;
+    }
+
+    /* 6-Slot Auto-Cast Skill Bar */
+    .skill-bar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      padding: 6px 8px;
+      background: #0e1629;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .skill-slot {
+      position: relative;
+      height: 48px;
+      border-radius: 8px;
+      background: #15213c;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .skill-slot.locked { opacity: .4; cursor: default; }
+    .skill-slot .cd-mask {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(5, 8, 18, .68);
+      pointer-events: none;
+    }
+    .skill-slot .s-rank {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 0 4px;
+      border-radius: 4px;
+      color: #0b1020;
+      position: relative;
+      z-index: 1;
+    }
+    .skill-slot .s-name {
+      font-size: 9.5px;
+      font-weight: 700;
+      margin-top: 2px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Main Scroll Panel */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 9px;
+      background: var(--bg);
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 10px;
+      margin-bottom: 9px;
+    }
+    .card-h {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 7px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .muted { color: var(--muted); font-size: 11.5px; }
+    .rank-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #0b1020;
+    }
+
+    /* Upgrades */
+    .upg-list { display: flex; flex-direction: column; gap: 6px; }
+    .upg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #10182d;
+      border: 1px solid rgba(255, 255, 255, .07);
+      border-radius: 9px;
+      padding: 7px 9px;
+    }
+    .upg-info strong { display: block; font-size: 12.5px; }
+    .upg-info small { color: var(--muted); font-size: 11px; }
+    .upg-btn {
+      appearance: none;
+      border: 1px solid #c59b42;
+      background: linear-gradient(180deg, #533a1a, #372510);
+      color: var(--gold);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font: 800 11.5px/1.2 inherit;
+      cursor: pointer;
+      min-width: 84px;
+      min-height: 36px;
+      text-align: center;
+    }
+    .upg-btn:disabled { opacity: .4; cursor: not-allowed; border-color: var(--border); color: var(--muted); background: #192238; }
+
+    /* Buttons */
+    .btn-row { display: flex; gap: 6px; }
+    .mini-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel2);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font: 700 11.5px/1.1 inherit;
+      cursor: pointer;
+      min-height: 30px;
+    }
+    .mini-btn.active { background: #4c3b8e; border-color: var(--gold); color: #fff; }
+    .cta-btn {
+      width: 100%;
+      appearance: none;
+      border: 1px solid #d5a94e;
+      background: linear-gradient(180deg, #6944b5, #472c86);
+      color: #fff;
+      border-radius: 9px;
+      padding: 9px 10px;
+      font: 800 12.5px/1.2 inherit;
+      cursor: pointer;
+      min-height: 40px;
+    }
+    .cta-btn.exam { background: linear-gradient(180deg, #bf3465, #7e1c41); border-color: #ff9cb6; }
+    .cta-btn:disabled { opacity: .45; cursor: not-allowed; background: #1c2742; border-color: var(--border); }
+
+    /* Curriculum */
+    .check-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, .06);
+      font-size: 12px;
+    }
+    .check-row:last-of-type { border-bottom: 0; }
+    .ok { color: #7ef2a9; font-weight: 700; }
+    .wait { color: #f6c478; font-weight: 700; }
+    .circle-list { display: flex; flex-direction: column; gap: 6px; }
+    .circle-card {
+      border: 1px solid var(--border);
+      background: #10192e;
+      border-radius: 9px;
+      padding: 8px 9px;
+      font-size: 11.5px;
+    }
+    .circle-card.cleared { border-color: rgba(126, 242, 169, .42); background: #102329; }
+    .circle-card.current { border-color: var(--gold); background: #221d3c; }
+    .circle-card.locked { opacity: .68; }
+    .circle-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+    .tag { font-size: 10px; padding: 2px 6px; border-radius: 999px; background: rgba(255, 255, 255, .09); color: var(--gem); font-weight: 700; }
+
+    /* Grimoire */
+    .spell-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .spell-card {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #10192e;
+      border-radius: 9px;
+      padding: 7px 8px;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+    }
+    .spell-card.sel { border-color: var(--gold); background: #212046; }
+    .spell-card.unowned { opacity: .58; }
+    .evo-row {
+      display: grid;
+      grid-template-columns: 54px 1fr;
+      gap: 7px;
+      align-items: center;
+      padding: 5px 7px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, .06);
+      background: #0f172a;
+      margin-bottom: 4px;
+      font-size: 11px;
+    }
+    .evo-row.cur { border-color: var(--gold); background: #232046; }
+
+    /* Summon */
+    .prob-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 7px 0; }
+    .prob-cell { background: #0e1629; border: 1px solid var(--border); border-radius: 6px; padding: 4px 2px; text-align: center; font-size: 10px; }
+    .prob-cell b { display: block; font-size: 10.5px; }
+    .draw-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-top: 7px; }
+    .draw-item { background: #0f172b; border: 1px solid var(--border); border-radius: 8px; padding: 6px 7px; font-size: 11px; }
+
+    /* Bottom Nav */
+    .nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #0f172b;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .nav button {
+      appearance: none;
+      border: 0;
+      border-top: 2px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 2px;
+      font: 700 11.5px/1.2 inherit;
+      cursor: pointer;
+      min-height: 46px;
+      position: relative;
+    }
+    .nav button.active { color: var(--gold); border-top-color: var(--gold); background: #182544; }
+    .dot {
+      position: absolute;
+      top: 6px;
+      right: 12px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff5c7a;
+    }
+
+    /* Wardrobe Modal */
+    .modal-bg {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 9, 20, .82);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 30;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-height: 76%;
+      background: #141e35;
+      border-top: 1px solid var(--gold);
+      border-radius: 16px 16px 0 0;
+      padding: 12px;
+      overflow-y: auto;
+    }
+    .part-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin: 6px 0 10px;
+    }
+    .part-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: #10182b;
+      border-radius: 8px;
+      padding: 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: var(--muted);
+      font-size: 9.5px;
+      font-weight: 700;
+    }
+    .part-btn.active { border-color: var(--gold); background: #26234a; color: #fff; }
+    .part-thumb {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 6px;
+      background-color: #6b9661;
+      background-repeat: no-repeat;
+      background-size: 1000% 100%;
+    }
+    .part-thumb.wpn { background-color: #1f304d; }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      top: 56px;
+      transform: translateX(-50%);
+      background: rgba(13, 21, 42, .95);
+      border: 1px solid var(--gold);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+      max-width: 92%;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <main class="game-frame" aria-label="대마법사 키우기 9서클 아카데미 프로토타입">
+    <!-- Top HUD -->
+    <header class="hud-top">
+      <div class="hud-row">
+        <button type="button" class="circle-pill" id="hudCircleBtn">✦ 1서클 견습 마법사</button>
+        <span class="stage-pill" id="hudStage">1-1 고요한 숲</span>
+        <div class="hud-btns">
+          <button type="button" class="icon-btn gold" id="btnWardrobe">옷장</button>
+          <button type="button" class="icon-btn" id="btnTools">체험</button>
+        </div>
+      </div>
+      <div class="wallet">
+        <div class="res gold"><span>골드</span><b id="resGold">0</b></div>
+        <div class="res gem"><span>마석</span><b id="resGems">0</b></div>
+        <div class="res ticket"><span>소환권</span><b id="resTickets">0</b></div>
+      </div>
+    </header>
+
+    <!-- Live Auto-Hunt Arena -->
+    <section class="stage-box">
+      <canvas id="battle" width="390" height="248"></canvas>
+      <div class="stage-progress">
+        <div class="prog-track">
+          <div class="prog-fill" id="progFill" style="width:0%"></div>
+          <div class="prog-label" id="progLabel">스테이지 진행 0 / 10</div>
+        </div>
+        <button type="button" class="exam-float-btn" id="btnFloatExam" style="display:none">⚔ 승급 시험</button>
+      </div>
+      <div class="cast-toast" id="castToast">
+        <span class="rank-chip" style="background:var(--c)">C·초급</span>
+        <span>파이어볼 자동 시전 대기</span>
+      </div>
+    </section>
+
+    <!-- Guide Quest Strip -->
+    <div class="quest-bar" id="questBar" role="button" tabindex="0">
+      <div class="quest-left" id="questText"><b>퀘스트</b> 로딩 중...</div>
+      <span class="quest-reward" id="questReward">+3장</span>
+    </div>
+
+    <!-- 6-Slot Auto-Cast Bar -->
+    <div class="skill-bar" id="skillBar"></div>
+
+    <!-- Active Tab Content -->
+    <section class="content" id="content"></section>
+
+    <!-- Bottom 4 Tabs -->
+    <nav class="nav" aria-label="메인 탭">
+      <button type="button" class="active" data-tab="growth">▲ 성장</button>
+      <button type="button" data-tab="curriculum">✦ 1~9서클</button>
+      <button type="button" data-tab="grimoire">◈ 마법서</button>
+      <button type="button" data-tab="summon">✧ 소환</button>
+    </nav>
+
+    <!-- Wardrobe & Sandbox Modal -->
+    <div class="modal-bg" id="modalBg">
+      <div class="modal" id="modalBody"></div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+</div>
+
+<script>
+(() => {
+  const SAVE_KEY = 'daemaebeopsa-circle-proto-v1'; // Completely isolated from daemaebeopsa-lite-v2!
+  const TAU = Math.PI * 2;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const fmt = n => {
+    if (n >= 1e8) return (n / 1e8).toFixed(2) + '억';
+    if (n >= 1e4) return (n / 1e4).toFixed(1) + '만';
+    return Math.floor(n).toLocaleString('ko-KR');
+  };
+
+  // === DATA: 6 Grades (C ~ EX), 9 Circles, 8 Evolved Signature Spells ===
+  const GRADES = [
+    { idx: 0, code: 'C',  label: '초급', color: '#8fd16a', mult: 1.00, need: 0 },
+    { idx: 1, code: 'B',  label: '중급', color: '#4fb4ff', mult: 1.40, need: 3 },
+    { idx: 2, code: 'A',  label: '상급', color: '#c98bff', mult: 1.95, need: 5 },
+    { idx: 3, code: 'S',  label: '특급', color: '#ffad42', mult: 2.75, need: 8 },
+    { idx: 4, code: 'SS', label: '초월', color: '#ff5c7a', mult: 3.90, need: 12 },
+    { idx: 5, code: 'EX', label: '신화', color: '#ffe97a', mult: 5.60, need: 18 },
+  ];
+
+  const CIRCLES = [
+    { c: 1, title: '견습 마법사', region: '고요한 숲', bg: 'bg1', archive: '제1서고 · 입문', rewardSpell: 'orb', slots: 3, powerBonus: 0, doubleCast: 0, cdBonus: 0, outfitUnlock: 0, weaponUnlock: 0, passive: '1겹 마법진 · 기본 3칸 시전', boss: '입학 마력 골렘', bossRow: 3, bossHp: 520, reqResearch: 0, reqSpells: 1, reqGrade: 0, probs: [85, 15, 0, 0, 0, 0] },
+    { c: 2, title: '수습 마도사', region: '요정의 숲', bg: 'bg1', archive: '제2서고 · 원소기초', rewardSpell: 'fireball', slots: 4, powerBonus: .20, doubleCast: 0, cdBonus: 0, outfitUnlock: 2, weaponUnlock: 2, passive: '2겹 마법진 · 4칸 개방 · 마력 +20%', boss: '숲의 수호자', bossRow: 3, bossHp: 1150, reqResearch: 30, reqSpells: 2, reqGrade: 0, probs: [82, 18, 0, 0, 0, 0] },
+    { c: 3, title: '정식 마법사', region: '어두운 숲', bg: 'bg2', archive: '제3서고 · 응용술식', rewardSpell: 'lightning', slots: 5, powerBonus: .45, doubleCast: 0, cdBonus: .04, outfitUnlock: 3, weaponUnlock: 3, passive: '3겹 마법진 · 5칸 개방 · A·상급 소환', boss: '폭풍의 시험관', bossRow: 7, bossHp: 2400, reqResearch: 80, reqSpells: 3, reqGrade: 1, probs: [64, 27, 9, 0, 0, 0] },
+    { c: 4, title: '숙련 마도사', region: '안개 계곡', bg: 'bg2', archive: '제4서고 · 전술제어', rewardSpell: 'frost', slots: 6, powerBonus: .75, doubleCast: .12, cdBonus: .07, outfitUnlock: 5, weaponUnlock: 5, passive: '4겹 마법진 · 6칸 완성 · 이중 영창 12%', boss: '서리 결계사', bossRow: 7, bossHp: 4800, reqResearch: 150, reqSpells: 4, reqGrade: 1, probs: [60, 29, 11, 0, 0, 0] },
+    { c: 5, title: '상급 마도사', region: '황금 사막', bg: 'bg3', archive: '제5서고 · 전공학파', rewardSpell: 'whirl', slots: 6, powerBonus: 1.15, doubleCast: .15, cdBonus: .10, outfitUnlock: 6, weaponUnlock: 6, passive: '5겹 마법진 · 전공 픽업 · S·특급 소환', boss: '홍련의 마도사', bossRow: 11, bossHp: 9200, reqResearch: 230, reqSpells: 5, reqGrade: 2, probs: [44, 34, 17, 5, 0, 0] },
+    { c: 6, title: '대마도사', region: '불타는 유적', bg: 'bg3', archive: '제6서고 · 영역전개', rewardSpell: 'shield', slots: 6, powerBonus: 1.65, doubleCast: .18, cdBonus: .14, outfitUnlock: 7, weaponUnlock: 7, passive: '6겹 마법진 · 고속 영창(쿨감 14%)', boss: '공허의 감시자', bossRow: 11, bossHp: 17500, reqResearch: 330, reqSpells: 6, reqGrade: 2, probs: [40, 34, 19, 7, 0, 0] },
+    { c: 7, title: '현자', region: '단풍 성역', bg: 'bg4', archive: '제7금서고 · 재앙', rewardSpell: 'meteor', slots: 6, powerBonus: 2.30, doubleCast: .20, cdBonus: .18, outfitUnlock: 8, weaponUnlock: 8, passive: '7겹 성좌진 · 금서고 · SS·초월 소환', boss: '유성 시험관 아크리치', bossRow: 15, bossHp: 33000, reqResearch: 450, reqSpells: 7, reqGrade: 3, probs: [28, 33, 25, 11, 3, 0] },
+    { c: 8, title: '대현자', region: '별빛 고원', bg: 'bg4', archive: '제8금서고 · 시공', rewardSpell: 'absolute_zero', slots: 6, powerBonus: 3.10, doubleCast: .22, cdBonus: .24, outfitUnlock: 9, weaponUnlock: 9, passive: '8겹 마법진 · 무영창(쿨감 24%)', boss: '시간의 수문장', bossRow: 15, bossHp: 62000, reqResearch: 590, reqSpells: 8, reqGrade: 4, probs: [25, 32, 26, 13, 4, 0] },
+    { c: 9, title: '대마법사', region: '아카식 성역', bg: 'bg4', archive: '제9아카식 서고', rewardSpell: 'fireball', slots: 6, powerBonus: 4.50, doubleCast: .28, cdBonus: .30, outfitUnlock: 9, weaponUnlock: 9, passive: '9겹 대마법진 · EX·신화 개방 · 이중 영창 28%', boss: '마법탑 대현자 환영', bossRow: 15, bossHp: 115000, reqResearch: 750, reqSpells: 8, reqGrade: 4, probs: [18, 28, 28, 17, 7, 2] },
+  ];
+
+  const SCHOOLS = [
+    { id: 'all', name: '전체' },
+    { id: 'fire', name: '화염' },
+    { id: 'ice', name: '냉기' },
+    { id: 'thunder', name: '번개·바람' },
+    { id: 'arcane', name: '비전·수호' },
+  ];
+
+  const SPELLS = [
+    {
+      id: 'fireball', baseName: '파이어볼', school: 'fire', schoolName: '화염', unlockCircle: 1, baseMult: 1.9, cd: 2.3, color: '#ff8248',
+      evos: [
+        { name: '파이어볼', desc: '단발 화염구 · 소형 폭발' },
+        { name: '더블 파이어', desc: '2연발 화염구 · 폭발 반경 +15%' },
+        { name: '익스플로전', desc: '대형 폭발 + 화염 충격파 링' },
+        { name: '크림슨 플레어', desc: '황금 코어 폭발 + 2초 화상 장판' },
+        { name: '헬파이어', desc: '3연발 초월 화염구 + 용암 지대' },
+        { name: '솔라 인페르노', desc: '초거대 태양구 + 3연 화염 기둥' },
+      ],
+    },
+    {
+      id: 'orb', baseName: '매직 미사일', school: 'arcane', schoolName: '비전', unlockCircle: 1, baseMult: 1.35, cd: 1.5, color: '#c48aff',
+      evos: [
+        { name: '매직 미사일', desc: '마력탄 1발 직선 발사' },
+        { name: '트윈 볼트', desc: '2발 동시 사격' },
+        { name: '호밍 애로우', desc: '3발 곡선 유도탄' },
+        { name: '스타라이트 피어스', desc: '4발 성광탄 + 치확 보정' },
+        { name: '아케인 배라지', desc: '6발 연속 마력 폭우' },
+        { name: '성좌의 심판탄', desc: '8발 무지개 성광탄 + 성좌 폭발' },
+      ],
+    },
+    {
+      id: 'frost', baseName: '프로스트 링', school: 'ice', schoolName: '냉기', unlockCircle: 2, baseMult: 1.45, cd: 2.8, color: '#78e6ff',
+      evos: [
+        { name: '프로스트 링', desc: '주변 1겹 빙환 전개' },
+        { name: '칠링 웨이브', desc: '광역 빙환 + 이동 둔화 40%' },
+        { name: '트윈 프로스트', desc: '2연속 확장 빙결 파동' },
+        { name: '아이스 프리즌', desc: '적 1.2초 빙결 속박' },
+        { name: '글레이셔 버스트', desc: '빙결 적 주변 얼음 파쇄' },
+        { name: '영원의 빙원', desc: '3연 대빙환 + 전장 빙정 폭발' },
+      ],
+    },
+    {
+      id: 'lightning', baseName: '체인 라이트닝', school: 'thunder', schoolName: '번개', unlockCircle: 3, baseMult: 1.65, cd: 2.2, color: '#9ed8ff',
+      evos: [
+        { name: '스파크 체인', desc: '3마리 전격 연쇄' },
+        { name: '볼트 체인', desc: '4마리 굵은 전격 연쇄' },
+        { name: '쇼크 릴레이', desc: '5마리 연쇄 + 감전(피해 +15%)' },
+        { name: '라이트닝 웹', desc: '6마리 분기 번개 그물' },
+        { name: '스톰 브레이커', desc: '7연쇄 + 마무리 천둥 낙뢰' },
+        { name: '뇌신의 심판', desc: '전장 번개 그물 + 3연 천뢰 기둥' },
+      ],
+    },
+    {
+      id: 'whirl', baseName: '토네이도', school: 'thunder', schoolName: '바람', unlockCircle: 4, baseMult: 1.55, cd: 3.1, color: '#7ff2cb',
+      evos: [
+        { name: '윈드 커터', desc: '전방 소형 회오리 관통' },
+        { name: '게일 스핀', desc: '대형 회오리 3연 관통' },
+        { name: '볼텍스 풀', desc: '적을 중앙으로 끌어당김' },
+        { name: '트윈 토네이도', desc: '쌍둥이 회오리 2기 동시 전개' },
+        { name: '템페스트', desc: '광역 태풍 + 바람 칼날' },
+        { name: '창공의 대재앙', desc: '초대형 3중 태풍 + 전방위 절단' },
+      ],
+    },
+    {
+      id: 'shield', baseName: '마나 실드', school: 'arcane', schoolName: '수호', unlockCircle: 5, baseMult: 1.15, cd: 4.2, color: '#ffe07d',
+      evos: [
+        { name: '마나 실드', desc: '주변 적 밀어내기 + 보호막' },
+        { name: '아이기스 워드', desc: '피해 흡수 보호막 + 회복 10%' },
+        { name: '리플렉트 링', desc: '전개 시 반사 충격파 피해' },
+        { name: '성역 결계', desc: '강화 보호막 + 체력 회복 20%' },
+        { name: '아크 배리어', desc: '2중 결계 + 광역 충격파' },
+        { name: '절대 결계 · 아발론', desc: '황금 육각 성역 + 사방 성광 기둥' },
+      ],
+    },
+    {
+      id: 'meteor', baseName: '메테오', school: 'fire', schoolName: '화염·재앙', unlockCircle: 7, baseMult: 3.2, cd: 4.0, color: '#ff9658',
+      evos: [
+        { name: '스몰 메테오', desc: '단발 운석 낙하' },
+        { name: '파이어 스톤', desc: '대형 운석 + 잔불 비산' },
+        { name: '트윈 메테오', desc: '2연속 운석 연쇄 낙하' },
+        { name: '마그마 폴', desc: '거대 운석 + 용암 장판' },
+        { name: '메테오 샤워', desc: '4연속 유성우 폭격' },
+        { name: '스타폴 아포칼립스', desc: '초거대 행성 낙하 + 6연 유성우' },
+      ],
+    },
+    {
+      id: 'absolute_zero', baseName: '절대영도', school: 'ice', schoolName: '냉기·재앙', unlockCircle: 8, baseMult: 2.9, cd: 4.4, color: '#a8f6ff',
+      evos: [
+        { name: '프로스트 노바', desc: '표적 지점 빙결 폭발' },
+        { name: '딥 프리즈', desc: '광역 빙결 2초' },
+        { name: '아이스 에이지', desc: '빙결 + 상공 고드름 낙하' },
+        { name: '앱솔루트 제로', desc: '2연 빙결 충격 + 파쇄' },
+        { name: '코퀴토스', desc: '영하 동토 장판 + 3연 파쇄' },
+        { name: '영겁의 동토', desc: '전장 빙결 결정 + 극광 폭발' },
+      ],
+    },
+  ];
+  const SPELL_MAP = Object.fromEntries(SPELLS.map(s => [s.id, s]));
+
+  const UPGRADES = [
+    { key: 'power', name: '마력 증폭', desc: '모든 마법 기본 피해 +8', baseCost: 40, growth: 1.15 },
+    { key: 'haste', name: '영창 속도', desc: '마법 쿨타임 -1% (최대 40%)', baseCost: 70, growth: 1.22, max: 40 },
+    { key: 'crit', name: '치명타 확률', desc: '치명타 확률 +1% (최대 70%)', baseCost: 90, growth: 1.20, max: 70 },
+    { key: 'critDmg', name: '치명타 피해', desc: '치명타 배율 +15%', baseCost: 110, growth: 1.22 },
+    { key: 'hp', name: '마력 체력', desc: '최대 체력 +40 및 재생 강화', baseCost: 55, growth: 1.16 },
+    { key: 'goldGain', name: '전리품 축복', desc: '처치 골드 획득 +10%', baseCost: 60, growth: 1.17 },
+  ];
+
+  const QUESTS = [
+    { title: '필드 몬스터 6마리 처치', metric: 'kills', target: 6, rewardTickets: 4, rewardGems: 30 },
+    { title: '마력 증폭 3회 강화', metric: 'upgrades', target: 3, rewardTickets: 5, rewardGems: 40 },
+    { title: '마법탑 서고 3회 소환', metric: 'summons', target: 3, rewardTickets: 6, rewardGems: 50 },
+    { title: '2서클 승급 시험 통과', metric: 'circle', target: 2, rewardTickets: 10, rewardGems: 80 },
+    { title: '마법 그레이드 1회 진화', metric: 'promotions', target: 1, rewardTickets: 10, rewardGems: 100 },
+    { title: '3서클 정식 마법사 승급', metric: 'circle', target: 3, rewardTickets: 12, rewardGems: 140 },
+    { title: '4서클 숙련 마도사 승급', metric: 'circle', target: 4, rewardTickets: 15, rewardGems: 180 },
+    { title: '5서클 상급 마도사 승급', metric: 'circle', target: 5, rewardTickets: 18, rewardGems: 220 },
+    { title: '7서클 현자 (금서고 개방)', metric: 'circle', target: 7, rewardTickets: 25, rewardGems: 350 },
+    { title: '9서클 대마법사 도달', metric: 'circle', target: 9, rewardTickets: 50, rewardGems: 800 },
+  ];
+
+  // Paperdoll anchors (exact match with src/hero-paperdoll.ts)
+  const ANCHORS = [
+    { faceX: 98,  faceY: 103, faceW: 61, faceH: 38, handX: 139, handY: 139, skin: [252, 232, 209] },
+    { faceX: 101, faceY: 101, faceW: 59, faceH: 40, handX: 140, handY: 138, skin: [254, 233, 211] },
+    { faceX: 102, faceY: 99,  faceW: 61, faceH: 39, handX: 143, handY: 136, skin: [253, 234, 214] },
+    { faceX: 98,  faceY: 100, faceW: 61, faceH: 38, handX: 143, handY: 136, skin: [254, 233, 212] },
+    { faceX: 101, faceY: 99,  faceW: 57, faceH: 40, handX: 140, handY: 139, skin: [254, 233, 212] },
+    { faceX: 100, faceY: 99,  faceW: 59, faceH: 40, handX: 144, handY: 141, skin: [254, 233, 212] },
+    { faceX: 99,  faceY: 100, faceW: 58, faceH: 40, handX: 140, handY: 140, skin: [232, 247, 255] },
+    { faceX: 99,  faceY: 101, faceW: 59, faceH: 40, handX: 141, handY: 141, skin: [254, 232, 210] },
+    { faceX: 105, faceY: 102, faceW: 59, faceH: 40, handX: 146, handY: 140, skin: [254, 232, 210] },
+    { faceX: 104, faceY: 103, faceW: 61, faceH: 41, handX: 143, handY: 140, skin: [254, 233, 212] },
+  ];
+  const OUTFIT_NAMES = ['청록 로브', '홍련 학도', '성광 수련', '별빛 로브', '비취 현자', '자수정 도사', '빙결 사제', '태양 마도', '심연 로브', '유령 후드'];
+  const FACE_NAMES = ['기본 미소', '호기심', '당당함', '온화함', '진지함', '살짝 웃음', '결의 눈빛', '신비 눈', '냉철함', '어둠 가면'];
+  const WEAPON_NAMES = ['나무 지팡이', '홍옥 스태프', '수정 봉', '별빛 완드', '비취 지팡이', '자수정 봉', '서리 스태프', '태양 지팡이', '공허의 낫', '유령 랜턴'];
+
+  // === STATE & SAVE ===
+  function freshState() {
+    return {
+      circle: 1,
+      stage: 1,
+      stageKills: 0,
+      gold: 120,
+      gems: 80,
+      tickets: 5,
+      research: 0,
+      pickup: 'all',
+      stats: { power: 1, haste: 0, crit: 5, critDmg: 0, hp: 1, goldGain: 0 },
+      owned: {
+        fireball: { grade: 0, shards: 1 },
+        orb: { grade: 0, shards: 0 },
+      },
+      equipped: ['fireball', 'orb'],
+      cosmetics: { outfit: 0, face: 0, weapon: 0 },
+      questIdx: 0,
+      metrics: { kills: 0, upgrades: 0, summons: 0, promotions: 0 },
+    };
+  }
+
+  let G = loadState();
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return { ...freshState(), ...parsed, stats: { ...freshState().stats, ...parsed.stats }, metrics: { ...freshState().metrics, ...parsed.metrics }, cosmetics: { ...freshState().cosmetics, ...parsed.cosmetics } };
+      }
+    } catch {}
+    return freshState();
+  }
+  function saveState() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(G)); } catch {}
+  }
+
+  let ui = { tab: 'growth', buyMult: 1, selectedSpell: 'fireball', lastDraws: [], modal: null };
+
+  // === DERIVED FORMULAS ===
+  const curCircle = () => CIRCLES[clamp(G.circle - 1, 0, 8)];
+  const heroPower = () => (18 + G.stats.power * 8) * (1 + curCircle().powerBonus);
+  const heroMaxHp = () => 180 + (G.stats.hp - 1) * 40 + (G.circle - 1) * 90;
+  const cdFactor = () => Math.max(0.35, 1 - G.stats.haste * 0.01 - curCircle().cdBonus);
+  const critChance = () => Math.min(0.85, G.stats.crit * 0.01);
+  const critMult = () => 1.5 + G.stats.critDmg * 0.15;
+  const goldMult = () => 1 + G.stats.goldGain * 0.10;
+  const upgCost = (u, lv) => Math.round(u.baseCost * Math.pow(u.growth, lv));
+  const ownedCount = () => Object.keys(G.owned).length;
+  const bestGrade = () => Math.max(0, ...Object.values(G.owned).map(o => o.grade));
+  function examRequirement() {
+    if (G.circle >= 9) return null;
+    const next = CIRCLES[G.circle];
+    const okR = G.research >= next.reqResearch;
+    const okS = ownedCount() >= next.reqSpells;
+    const okG = bestGrade() >= next.reqGrade;
+    return { next, okR, okS, okG, ready: okR && okS && okG };
+  }
+  function stageTarget() { return 10 + Math.min(10, Math.floor((G.stage - 1) / 3)); }
+  function enemyMaxHp() { return Math.round(32 * Math.pow(1.22, G.stage - 1) * (1 + (G.circle - 1) * 0.18)); }
+  function killGold() { return Math.round((14 + G.stage * 5) * Math.pow(1.11, G.stage - 1) * goldMult()); }
+
+  // === ASSETS & MODULAR HERO COMPOSER ===
+  const art = {};
+  const artSrc = {
+    bg1: './art-preview/cute-bg-meadow.webp',
+    bg2: './art-preview/cute-bg-grove.webp',
+    bg3: './art-preview/cute-bg-dunes.webp',
+    bg4: './art-preview/cute-bg-maples.webp',
+    monsters: './art-preview/cute-monsters.webp',
+    outfits: './art-preview/parts-outfits.webp',
+    faces: './art-preview/parts-faces.webp',
+    weapons: './art-preview/parts-weapons.webp',
+  };
+  let heroBodyCanvas = null;
+  function rebuildHeroBody() {
+    if (!art.outfits || !art.faces) return;
+    const oi = clamp(G.cosmetics.outfit, 0, 9);
+    const fi = clamp(G.cosmetics.face, 0, 9);
+    const anc = ANCHORS[oi];
+    const c = document.createElement('canvas');
+    c.width = 192; c.height = 192;
+    const g = c.getContext('2d');
+    g.imageSmoothingEnabled = true;
+    g.drawImage(art.outfits, oi * 192, 0, 192, 192, 0, 0, 192, 192);
+    const fw = anc.faceW * (fi === 9 ? 1.06 : 1.12);
+    const fh = anc.faceH * (fi === 9 ? 1.18 : 1.16);
+    g.drawImage(art.faces, fi * 128, 0, 128, 128, anc.faceX - fw / 2, anc.faceY - fh / 2 + 2, fw, fh);
+    heroBodyCanvas = c;
+  }
+  for (const [k, s] of Object.entries(artSrc)) {
+    const im = new Image();
+    im.src = s;
+    im.onload = () => { art[k] = im; if (k === 'outfits' || k === 'faces') rebuildHeroBody(); };
+  }
+
+  // === LIVE BATTLE ENGINE (Smooth Anti-Flap Movement + C~EX VFX + Exam Boss) ===
+  const canvas = document.getElementById('battle');
+  const ctx = canvas.getContext('2d');
+  const W = 390, H = 248;
+  const B = {
+    t: 0,
+    hero: { x: 145, y: 158, vx: 0, vy: 0, facing: 1, facingLock: 0, anchorX: 145, anchorY: 158, hp: heroMaxHp(), shield: 0, castAge: 1, dashLeft: 0, dashDx: 0, dashDy: 0, evadeCd: 0, recoverLeft: 0 },
+    enemies: [],
+    nextEid: 1,
+    spawnClock: 0,
+    basicClock: 0,
+    spellClocks: {},
+    fx: [],
+    zones: [],
+    dmgs: [],
+    shake: 0,
+    shakeAmp: 0,
+    flash: 0,
+    exam: null, // { targetCircle, bossName, bossRow, hp, maxHp, timeLeft, bossClock, result }
+  };
+
+  function spawnEnemy() {
+    if (B.exam || B.enemies.length >= 6) return;
+    const side = Math.floor(Math.random() * 4);
+    let x = 360, y = 145;
+    if (side === 0) { x = 365; y = 78 + Math.random() * 145; }
+    else if (side === 1) { x = 25; y = 78 + Math.random() * 145; }
+    else if (side === 2) { x = 60 + Math.random() * 270; y = 66; }
+    else { x = 60 + Math.random() * 270; y = 232; }
+    const regionIdx = clamp(Math.floor((G.circle - 1) / 2.25), 0, 3);
+    const localKind = Math.random() < 0.16 ? 2 : Math.floor(Math.random() * 2);
+    const row = regionIdx * 4 + localKind;
+    const isElite = localKind === 2;
+    const hp = enemyMaxHp() * (isElite ? 2.1 : 1);
+    B.enemies.push({
+      id: B.nextEid++, x, y, row, isElite, isBoss: false,
+      hp, maxHp: hp, speed: isElite ? 36 : 44 + Math.random() * 12,
+      hit: 0, frozen: 0, slow: 0, shock: 0, phase: Math.random() * TAU,
+      atkCd: 1.5 + Math.random() * 1.4, windup: 0, warnX: 0, warnY: 0,
+    });
+  }
+
+  function addDmgText(x, y, val, color, big = false) {
+    B.dmgs.push({ x: x + (Math.random() - .5) * 16, y, text: fmt(val), color, big, age: 0 });
+  }
+
+  function damageEnemy(e, rawDmg, color = '#fff5cc', forceCrit = false) {
+    if (!e || e.hp <= 0) return;
+    const crit = forceCrit || Math.random() < critChance();
+    const vuln = e.shock > 0 ? 1.18 : 1;
+    const dmg = Math.max(1, rawDmg * (crit ? critMult() : 1) * vuln);
+    e.hp -= dmg;
+    e.hit = 0.2;
+    addDmgText(e.x, e.y - (e.isBoss ? 54 : 30), dmg, crit ? '#ffe875' : color, crit || e.isBoss);
+    if (e.hp <= 0) {
+      if (e.isBoss && B.exam) {
+        finishExam(true);
+      } else {
+        B.enemies = B.enemies.filter(o => o.id !== e.id);
+        G.gold += killGold() * (e.isElite ? 2.5 : 1);
+        if (Math.random() < (e.isElite ? 0.5 : 0.12)) G.gems += e.isElite ? 4 : 1;
+        G.metrics.kills += 1;
+        G.stageKills += 1;
+        if (G.stageKills >= stageTarget()) {
+          G.stageKills = 0;
+          G.stage += 1;
+          G.gems += 5;
+          showToast(`스테이지 ${G.stage} 돌파! 마석 +5`);
+        }
+        saveState();
+      }
+    }
+  }
+
+  function setCastToast(spellId, gIdx, doubled = false) {
+    const sp = SPELL_MAP[spellId], g = GRADES[gIdx];
+    const el = document.getElementById('castToast');
+    el.innerHTML = `<span class="rank-chip" style="background:${g.color}">${g.code}·${g.label}</span><span>${sp.evos[gIdx].name}${doubled ? ' · 이중 영창!' : ''}</span>`;
+  }
+
+  function castSpell(spellId, gradeIdx, isDouble = false) {
+    const sp = SPELL_MAP[spellId];
+    if (!sp) return;
+    const targets = B.enemies.filter(e => e.hp > 0);
+    if (!targets.length && spellId !== 'shield') return;
+    const h = B.hero;
+    h.castAge = 0;
+    const g = GRADES[gradeIdx];
+    const sorted = [...targets].sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y));
+    const main = sorted[0];
+    if (main && Math.abs(main.x - h.x) > 14 && h.facingLock <= 0) {
+      const nf = main.x > h.x ? 1 : -1;
+      if (nf !== h.facing) { h.facing = nf; h.facingLock = 0.38; }
+    }
+    setCastToast(spellId, gradeIdx, isDouble);
+    const baseDmg = heroPower() * sp.baseMult * g.mult;
+    if (gradeIdx >= 3) { B.shake = gradeIdx >= 5 ? .34 : .18; B.shakeAmp = gradeIdx >= 5 ? 5.5 : 2.5; }
+    if (gradeIdx >= 4) B.fx.push({ type: 'castRing', x: h.x, y: h.y, color: g.color, maxR: gradeIdx === 5 ? 60 : 42, age: 0, dur: .45 });
+
+    if (spellId === 'fireball') {
+      const cnt = gradeIdx === 1 ? 2 : gradeIdx === 4 ? 3 : 1;
+      for (let i = 0; i < cnt; i++) {
+        const tgt = sorted[i % sorted.length];
+        B.fx.push({
+          type: 'fireball', sx: h.x + h.facing * 12, sy: h.y - 22, tx: tgt.x, ty: tgt.y - 14,
+          size: 9 + gradeIdx * 3.8, color: gradeIdx >= 3 ? '#ffd866' : '#ff7b3b',
+          age: -i * 0.1, dur: gradeIdx === 5 ? .42 : .30,
+          onHit: () => {
+            const rad = 36 + gradeIdx * 14;
+            B.fx.push({ type: 'boom', x: tgt.x, y: tgt.y - 10, r: rad, color: gradeIdx >= 3 ? '#ffd052' : '#ff6a33', ring: gradeIdx >= 2, age: 0, dur: .38 });
+            if (gradeIdx >= 3) B.zones.push({ x: tgt.x, y: tgt.y, r: rad * .85, color: gradeIdx === 5 ? '#ffe066' : '#ff5a26', dps: baseDmg * .42, age: 0, dur: 2.0, tick: 0 });
+            if (gradeIdx === 5) {
+              for (let p = -1; p <= 1; p++) B.fx.push({ type: 'pillar', x: tgt.x + p * 32, y: tgt.y, color: '#ffe470', age: -Math.abs(p) * 0.08, dur: .42 });
+            }
+            for (const e of [...B.enemies]) {
+              if (Math.hypot(e.x - tgt.x, e.y - tgt.y) <= rad + 18) damageEnemy(e, baseDmg / cnt, '#ffad70');
+            }
+          }
+        });
+      }
+    } else if (spellId === 'orb') {
+      const bolts = [1, 2, 3, 4, 6, 8][gradeIdx];
+      for (let i = 0; i < bolts; i++) {
+        const tgt = sorted[i % sorted.length];
+        const arc = (i - (bolts - 1) / 2) * (gradeIdx >= 2 ? 20 : 8);
+        B.fx.push({
+          type: 'homing', sx: h.x + h.facing * 12, sy: h.y - 22, tx: tgt.x, ty: tgt.y - 14,
+          arc, age: -i * 0.05, dur: .30, grade: gradeIdx,
+          color: gradeIdx === 5 ? `hsl(${(i * 45 + 210) % 360}, 95%, 74%)` : gradeIdx >= 3 ? '#ffe89a' : '#cb94ff',
+          onHit: () => {
+            B.fx.push({ type: 'boom', x: tgt.x, y: tgt.y - 14, r: 16 + gradeIdx * 3, color: '#d9a8ff', ring: gradeIdx >= 4, age: 0, dur: .24 });
+            damageEnemy(tgt, baseDmg / Math.max(1, bolts * 0.58), '#e6c2ff', gradeIdx >= 3 && Math.random() < .25);
+          }
+        });
+      }
+    } else if (spellId === 'frost') {
+      const waves = gradeIdx === 5 ? 3 : gradeIdx >= 2 ? 2 : 1;
+      const rad = 115 + gradeIdx * 20;
+      for (let w = 0; w < waves; w++) {
+        B.fx.push({
+          type: 'frostRing', x: h.x, y: h.y, maxR: rad, age: -w * 0.16, dur: .42, grade: gradeIdx,
+          onHit: () => {
+            for (const e of [...B.enemies]) {
+              if (Math.hypot(e.x - h.x, e.y - h.y) <= rad + 16) {
+                if (gradeIdx >= 1) e.slow = Math.max(e.slow, 1.8);
+                if (gradeIdx >= 3) e.frozen = Math.max(e.frozen, e.isBoss ? 0.6 : 1.2);
+                damageEnemy(e, baseDmg / waves, '#a4f4ff');
+              }
+            }
+          }
+        });
+      }
+    } else if (spellId === 'lightning') {
+      const cnt = Math.min(sorted.length, 3 + gradeIdx);
+      const pts = [{ x: h.x + h.facing * 12, y: h.y - 22 }];
+      const hitList = sorted.slice(0, cnt);
+      for (const e of hitList) pts.push({ x: e.x, y: e.y - 16 });
+      B.fx.push({ type: 'chain', pts, grade: gradeIdx, age: 0, dur: .34 });
+      for (const e of hitList) {
+        if (gradeIdx >= 2) e.shock = 2.6;
+        damageEnemy(e, baseDmg * 0.72, '#bfe9ff');
+      }
+      if (gradeIdx >= 4 && hitList.length) {
+        const last = hitList[hitList.length - 1];
+        B.fx.push({ type: 'pillar', x: last.x, y: last.y, color: '#d7f4ff', age: -.08, dur: .36 });
+        damageEnemy(last, baseDmg * 0.55, '#fff3aa');
+      }
+    } else if (spellId === 'whirl') {
+      const cnt = gradeIdx === 5 ? 3 : gradeIdx >= 3 ? 2 : 1;
+      for (let i = 0; i < cnt; i++) {
+        const tgt = sorted[i % sorted.length];
+        const dx = tgt.x - h.x, dy = tgt.y - h.y, len = Math.hypot(dx, dy) || 1;
+        const ex = clamp(h.x + (dx / len) * 175, 25, W - 25);
+        const ey = clamp(h.y + (dy / len) * 145, 70, H - 18);
+        B.fx.push({
+          type: 'tornado', sx: h.x + h.facing * 14, sy: h.y, tx: ex, ty: ey,
+          r: 18 + gradeIdx * 4, age: -i * 0.1, dur: .82, tick: 0,
+          onTick: (cx, cy) => {
+            for (const e of [...B.enemies]) {
+              if (Math.hypot(e.x - cx, e.y - cy) <= 44 + gradeIdx * 7) {
+                if (gradeIdx >= 2 && !e.isBoss) { e.x += (cx - e.x) * 0.22; e.y += (cy - e.y) * 0.22; }
+                damageEnemy(e, baseDmg * 0.34, '#92ffd8');
+              }
+            }
+          }
+        });
+      }
+    } else if (spellId === 'shield') {
+      h.shield = Math.max(h.shield, heroMaxHp() * (0.22 + gradeIdx * 0.08));
+      if (gradeIdx >= 1) h.hp = Math.min(heroMaxHp(), h.hp + heroMaxHp() * (0.08 + gradeIdx * 0.04));
+      B.fx.push({ type: 'ward', x: h.x, y: h.y - 16, r: 30 + gradeIdx * 5, grade: gradeIdx, age: 0, dur: 1.4 });
+      for (const e of [...B.enemies]) {
+        const d = Math.hypot(e.x - h.x, e.y - h.y);
+        if (d < 100 + gradeIdx * 16) {
+          if (!e.isBoss && d > 1) { e.x = clamp(e.x + ((e.x - h.x) / d) * 48, 22, W - 22); e.y = clamp(e.y + ((e.y - h.y) / d) * 38, 68, H - 16); }
+          if (gradeIdx >= 2) damageEnemy(e, baseDmg * 0.85, '#ffe890');
+        }
+      }
+      if (gradeIdx === 5) {
+        for (const e of sorted.slice(0, 3)) B.fx.push({ type: 'pillar', x: e.x, y: e.y, color: '#fff0a4', age: -.08, dur: .38 });
+      }
+    } else if (spellId === 'meteor') {
+      const drops = [1, 1, 2, 2, 4, 6][gradeIdx];
+      for (let i = 0; i < drops; i++) {
+        const tgt = sorted[i % sorted.length];
+        const tx = tgt.x + (i ? (Math.random() - .5) * 46 : 0);
+        const ty = tgt.y + (i ? (Math.random() - .5) * 28 : 0);
+        B.fx.push({
+          type: 'meteor', sx: tx - 80, sy: -26, tx, ty: ty - 8,
+          size: (gradeIdx === 5 && i === 0) ? 34 : 15 + gradeIdx * 3,
+          age: -i * 0.13, dur: .38,
+          onHit: () => {
+            const rad = 46 + gradeIdx * 14;
+            B.fx.push({ type: 'boom', x: tx, y: ty - 6, r: rad, color: '#ff9648', ring: true, age: 0, dur: .44 });
+            if (gradeIdx >= 3) B.zones.push({ x: tx, y: ty, r: rad * .75, color: '#ff5c24', dps: baseDmg * .38, age: 0, dur: 2.0, tick: 0 });
+            for (const e of [...B.enemies]) {
+              if (Math.hypot(e.x - tx, e.y - ty) <= rad + 18) damageEnemy(e, baseDmg / Math.max(1, drops * 0.58), '#ffd070');
+            }
+          }
+        });
+      }
+    } else if (spellId === 'absolute_zero') {
+      const bursts = gradeIdx >= 4 ? 3 : gradeIdx >= 3 ? 2 : 1;
+      for (let b = 0; b < bursts; b++) {
+        B.fx.push({
+          type: 'absZero', x: main.x, y: main.y, maxR: 62 + gradeIdx * 18, age: -b * 0.2, dur: .5, grade: gradeIdx,
+          onHit: () => {
+            for (const e of [...B.enemies]) {
+              if (Math.hypot(e.x - main.x, e.y - main.y) <= 75 + gradeIdx * 20) {
+                e.frozen = Math.max(e.frozen, e.isBoss ? 0.7 : 1.8);
+                damageEnemy(e, baseDmg / bursts, '#b8fbff');
+              }
+            }
+            if (gradeIdx === 5) B.fx.push({ type: 'pillar', x: main.x, y: main.y, color: '#b4fbff', age: -.06, dur: .48 });
+          }
+        });
+      }
+    }
+  }
+
+  function stepBattle(dt) {
+    B.t += dt;
+    const h = B.hero;
+    h.castAge += dt;
+    h.facingLock = Math.max(0, h.facingLock - dt);
+    h.dashLeft = Math.max(0, h.dashLeft - dt);
+    h.evadeCd = Math.max(0, h.evadeCd - dt);
+    if (B.shake > 0) B.shake = Math.max(0, B.shake - dt);
+    if (B.flash > 0) B.flash = Math.max(0, B.flash - dt);
+
+    // Recovery after KO
+    if (h.recoverLeft > 0) {
+      h.recoverLeft = Math.max(0, h.recoverLeft - dt);
+      if (h.recoverLeft === 0) { h.hp = heroMaxHp(); }
+      return;
+    }
+    h.hp = Math.min(heroMaxHp(), h.hp + heroMaxHp() * 0.025 * dt);
+
+    // Exam timer
+    if (B.exam && B.exam.result === null) {
+      B.exam.timeLeft = Math.max(0, B.exam.timeLeft - dt);
+      if (B.exam.timeLeft <= 0) finishExam(false);
+    }
+
+    // Spawn field enemies
+    if (!B.exam) {
+      B.spawnClock += dt;
+      if (B.spawnClock >= (B.enemies.length < 3 ? 0.65 : 1.45)) {
+        B.spawnClock = 0;
+        spawnEnemy();
+      }
+    }
+
+    // Smooth anti-flap kiting orbit + continuous smoothstep repulsion
+    const cx = 195, cy = 152;
+    let tx = B.exam ? 115 + Math.cos(B.t * 1.1) * 34 : cx + Math.cos(B.t * 0.85) * 92;
+    let ty = B.exam ? 156 + Math.sin(B.t * 1.1) * 32 : cy + Math.sin(B.t * 0.85) * 44;
+    let repX = 0, repY = 0;
+    for (const e of B.enemies) {
+      const rx = h.x - e.x, ry = h.y - e.y, d = Math.hypot(rx, ry);
+      if (d > 0.1 && d < 56) {
+        const u = clamp((56 - d) / 22, 0, 1);
+        const mag = u * u * (3 - 2 * u) * 84;
+        repX += (rx / d) * mag; repY += (ry / d) * mag;
+      }
+    }
+    const rLen = Math.hypot(repX, repY);
+    if (rLen > 86) { repX = (repX / rLen) * 86; repY = (repY / rLen) * 86; }
+    tx += repX; ty += repY;
+    const blend = 1 - Math.exp(-9 * dt);
+    h.anchorX += (tx - h.anchorX) * blend;
+    h.anchorY += (ty - h.anchorY) * blend;
+
+    const oldX = h.x, oldY = h.y;
+    if (h.dashLeft > 0) {
+      h.x += h.dashDx * 220 * dt;
+      h.y += h.dashDy * 220 * dt;
+    } else {
+      const dx = h.anchorX - h.x, dy = h.anchorY - h.y, len = Math.hypot(dx, dy);
+      if (len > 2) {
+        const spd = (h.castAge < 0.2 ? 64 : 92) * dt;
+        const f = Math.min(1, spd / len);
+        h.x += dx * f; h.y += dy * f;
+      }
+    }
+    h.x = clamp(h.x, 30, W - 30);
+    h.y = clamp(h.y, 82, H - 22);
+    h.vx = (h.x - oldX) / dt;
+    h.vy = (h.y - oldY) / dt;
+    if (h.castAge > 0.22 && h.facingLock <= 0 && Math.abs(h.vx) > 22) {
+      const nf = h.vx > 0 ? 1 : -1;
+      if (nf !== h.facing) { h.facing = nf; h.facingLock = 0.38; }
+    }
+
+    // Update enemies
+    for (const e of B.enemies) {
+      e.hit = Math.max(0, e.hit - dt);
+      e.frozen = Math.max(0, e.frozen - dt);
+      e.slow = Math.max(0, e.slow - dt);
+      e.shock = Math.max(0, e.shock - dt);
+      if (e.frozen > 0) continue;
+      const effDt = dt * (e.slow > 0 ? 0.55 : 1);
+      e.atkCd -= effDt;
+      const dx = h.x - e.x, dy = h.y - e.y, dist = Math.hypot(dx, dy) || 1;
+      if (e.windup > 0) {
+        e.windup -= effDt;
+        // Auto-evade if telegraph is about to land
+        if (e.windup < 0.22 && h.evadeCd <= 0 && Math.hypot(h.x - e.warnX, h.y - e.warnY) < (e.isBoss ? 46 : 30)) {
+          const px = -(e.warnY - h.y), py = e.warnX - h.x, pl = Math.hypot(px, py) || 1;
+          h.dashDx = (px / pl) * (Math.random() < .5 ? 1 : -1);
+          h.dashDy = (py / pl) * (Math.random() < .5 ? 1 : -1);
+          h.dashLeft = 0.18; h.evadeCd = 2.0;
+        }
+        if (e.windup <= 0) {
+          const r = e.isBoss ? 44 : 28;
+          B.fx.push({ type: 'boom', x: e.warnX, y: e.warnY, r: r * 0.7, color: '#ff5274', ring: false, age: 0, dur: .22 });
+          if (Math.hypot(h.x - e.warnX, h.y - e.warnY) < r && h.dashLeft <= 0) {
+            let dmg = e.isBoss ? heroMaxHp() * 0.16 : 12 + G.stage * 3;
+            const abs = Math.min(h.shield, dmg);
+            h.shield -= abs; dmg -= abs;
+            if (dmg > 0) {
+              h.hp = Math.max(0, h.hp - dmg);
+              addDmgText(h.x, h.y - 42, -dmg, '#ff9aa8', false);
+              if (h.hp <= 0) {
+                if (B.exam) finishExam(false);
+                else { h.recoverLeft = 2.0; showToast('마력 회복 중...'); }
+              }
+            }
+          }
+          e.atkCd = e.isBoss ? 2.2 : 2.1 + Math.random() * 0.8;
+        }
+        continue;
+      }
+      if (dist < (e.isBoss ? 120 : 48) && e.atkCd <= 0) {
+        e.windup = e.isBoss ? 0.85 : 0.55;
+        e.warnX = h.x; e.warnY = h.y;
+        continue;
+      }
+      const targetDist = e.isBoss ? 86 : 26;
+      if (dist > targetDist) {
+        e.x = clamp(e.x + (dx / dist) * e.speed * effDt, 22, W - 22);
+        e.y = clamp(e.y + (dy / dist) * e.speed * effDt, 68, H - 18);
+      }
+    }
+
+    // Basic magic bolt
+    B.basicClock += dt;
+    if (B.basicClock >= 0.78 && B.enemies.length) {
+      B.basicClock = 0;
+      const near = [...B.enemies].sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y))[0];
+      if (near) {
+        B.fx.push({
+          type: 'homing', sx: h.x + h.facing * 12, sy: h.y - 22, tx: near.x, ty: near.y - 14,
+          arc: 0, age: 0, dur: .24, grade: 0, color: '#9cf5ff',
+          onHit: () => damageEnemy(near, heroPower() * 0.85, '#dffaff'),
+        });
+      }
+    }
+
+    // Auto-cast equipped spells
+    const cf = cdFactor();
+    const dbl = curCircle().doubleCast;
+    for (const sid of G.equipped) {
+      const sp = SPELL_MAP[sid];
+      if (!sp) continue;
+      const cd = sp.cd * cf;
+      B.spellClocks[sid] = (B.spellClocks[sid] ?? cd * 0.7) + dt;
+      if (B.spellClocks[sid] >= cd) {
+        if (B.enemies.length || sid === 'shield') {
+          B.spellClocks[sid] = 0;
+          const gIdx = G.owned[sid]?.grade ?? 0;
+          castSpell(sid, gIdx, false);
+          if (dbl > 0 && Math.random() < dbl) {
+            setTimeout(() => { if (B.enemies.length) castSpell(sid, gIdx, true); }, 220);
+          }
+        }
+      }
+    }
+
+    // Ground DoT zones
+    for (const z of B.zones) {
+      z.age += dt; z.tick += dt;
+      if (z.tick >= 0.45) {
+        z.tick = 0;
+        for (const e of [...B.enemies]) {
+          if (Math.hypot(e.x - z.x, e.y - z.y) <= z.r + 12) damageEnemy(e, z.dps * 0.45, '#ffad66');
+        }
+      }
+    }
+    B.zones = B.zones.filter(z => z.age < z.dur);
+
+    // FX
+    for (const fx of B.fx) {
+      fx.age += dt;
+      if (fx.type === 'tornado' && fx.age > 0 && fx.age < fx.dur) {
+        fx.tick += dt;
+        if (fx.tick >= 0.22) {
+          fx.tick = 0;
+          const p = fx.age / fx.dur;
+          if (fx.onTick) fx.onTick(fx.sx + (fx.tx - fx.sx) * p, fx.sy + (fx.ty - fx.sy) * p);
+        }
+      }
+      if (fx.age >= fx.dur && !fx.done) { fx.done = true; if (fx.onHit) fx.onHit(); }
+    }
+    B.fx = B.fx.filter(f => f.age < f.dur);
+
+    for (const d of B.dmgs) d.age += dt;
+    B.dmgs = B.dmgs.filter(d => d.age < 0.68);
+  }
+
+  function drawMagicCircle(x, y, circles, t) {
+    const c = clamp(circles, 1, 9);
+    const baseR = 22 + c * 3.0;
+    const col = c >= 9 ? '#ffe97a' : c >= 7 ? '#ff8fb8' : c >= 5 ? '#c98bff' : c >= 3 ? '#62d6ff' : '#7ef2a9';
+    ctx.save();
+    ctx.translate(x, y + 2);
+    ctx.scale(1, 0.40);
+    const g = ctx.createRadialGradient(0, 0, 3, 0, 0, baseR + 8);
+    g.addColorStop(0, col + '35'); g.addColorStop(1, col + '00');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, baseR + 8, 0, TAU); ctx.fill();
+    for (let i = 1; i <= c; i++) {
+      const r = 11 + (i / c) * (baseR - 8);
+      ctx.save();
+      ctx.rotate(t * (i % 2 ? -0.65 : 0.8) * (0.6 + i * 0.08));
+      ctx.strokeStyle = i === c ? '#ffffff' : col;
+      ctx.globalAlpha = i === c ? 0.85 : 0.34 + (i / c) * 0.4;
+      ctx.lineWidth = i === c ? 2.0 : 1.2;
+      if (i % 3 === 0) ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke();
+      ctx.setLineDash([]);
+      if (i === 3 || i === 5 || i === 7 || i === 9) {
+        const sides = i === 9 ? 6 : i === 7 ? 5 : i === 5 ? 4 : 3;
+        ctx.beginPath();
+        for (let k = 0; k <= sides; k++) {
+          const a = (k / sides) * TAU;
+          if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawHero() {
+    const h = B.hero;
+    drawMagicCircle(h.x, h.y, G.circle, B.t);
+    ctx.save();
+    ctx.translate(h.x, h.y);
+    if (h.recoverLeft > 0) ctx.globalAlpha = 0.45;
+    ctx.scale(h.facing, 1);
+
+    // Smooth stride bounce (calm & crisp, zero flapping!)
+    const moving = Math.hypot(h.vx, h.vy) > 12;
+    const bounce = moving ? Math.abs(Math.sin(B.t * 9.5)) * 4.5 : Math.sin(B.t * 3.2) * 1.2;
+    const lean = moving ? 0.045 : 0;
+    const castBoost = h.castAge < 0.25 ? Math.sin((h.castAge / 0.25) * Math.PI) : 0;
+    const S = 0.39;
+    const oi = clamp(G.cosmetics.outfit, 0, 9);
+    const wi = clamp(G.cosmetics.weapon, 0, 9);
+    const anc = ANCHORS[oi];
+
+    ctx.translate(0, -bounce);
+    ctx.rotate(lean + castBoost * 0.07);
+    ctx.scale(S, S);
+    if (heroBodyCanvas) {
+      ctx.drawImage(heroBodyCanvas, -anc.faceX, -183);
+    }
+    if (art.weapons) {
+      const hx = anc.handX - anc.faceX;
+      const hy = anc.handY - 183;
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.rotate((moving ? Math.sin(B.t * 9.5) * 0.09 : 0) + castBoost * 0.55);
+      ctx.drawImage(art.weapons, wi * 192, 0, 192, 192, -96, -136, 192, 192);
+      ctx.restore();
+      ctx.fillStyle = `rgb(${anc.skin.join(',')})`;
+      ctx.strokeStyle = '#1c1524'; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.arc(hx, hy, 7.6, 0, TAU); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+
+    // Hero HP & Shield tiny foot bar
+    const bw = 34;
+    ctx.fillStyle = '#111a28'; ctx.fillRect(h.x - bw / 2 - 1, h.y + 6, bw + 2, 5);
+    ctx.fillStyle = '#6fe892'; ctx.fillRect(h.x - bw / 2, h.y + 7, bw * clamp(h.hp / heroMaxHp(), 0, 1), 3);
+    if (h.shield > 0) {
+      ctx.fillStyle = '#79e7ff'; ctx.fillRect(h.x - bw / 2, h.y + 7, bw * clamp(h.shield / heroMaxHp(), 0, 1), 1.5);
+    }
+  }
+
+  function renderBattle() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
+      canvas.width = W * dpr; canvas.height = H * dpr;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const sx = B.shake > 0 ? Math.sin(B.t * 72) * B.shakeAmp * (B.shake / .34) : 0;
+    const sy = B.shake > 0 ? Math.cos(B.t * 65) * B.shakeAmp * .5 * (B.shake / .34) : 0;
+    ctx.save();
+    ctx.translate(sx, sy);
+
+    // Background
+    const bgIm = art[curCircle().bg];
+    if (bgIm) {
+      const sc = Math.max(W / bgIm.width, H / bgIm.height);
+      const bw = bgIm.width * sc, bh = bgIm.height * sc;
+      ctx.drawImage(bgIm, (W - bw) / 2, (H - bh) * .58, bw, bh);
+    } else {
+      ctx.fillStyle = '#18243b'; ctx.fillRect(0, 0, W, H);
+    }
+    ctx.fillStyle = B.exam ? 'rgba(20, 8, 30, .42)' : 'rgba(8, 13, 26, .20)';
+    ctx.fillRect(0, 0, W, H);
+
+    // Ground zones & enemy telegraphs
+    for (const z of B.zones) {
+      ctx.save();
+      ctx.translate(z.x, z.y); ctx.scale(1, 0.45);
+      ctx.globalAlpha = Math.min(1, (z.dur - z.age) / 0.4) * 0.55;
+      const g = ctx.createRadialGradient(0, 0, 3, 0, 0, z.r);
+      g.addColorStop(0, z.color); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, 0, z.r, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+    for (const e of B.enemies) {
+      if (e.windup > 0) {
+        const r = e.isBoss ? 44 : 28;
+        const p = 1 - e.windup / (e.isBoss ? 0.85 : 0.55);
+        ctx.save();
+        ctx.translate(e.warnX, e.warnY); ctx.scale(1, 0.52);
+        ctx.fillStyle = `rgba(255, 68, 98, ${0.14 + p * 0.22})`;
+        ctx.strokeStyle = '#ff9cb4'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, r * p, 0, TAU); ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Y-sorted actors (hero + enemies)
+    const actors = [{ y: B.hero.y, draw: drawHero }];
+    for (const e of B.enemies) {
+      actors.push({
+        y: e.y,
+        draw: () => {
+          const sz = e.isBoss ? 92 : e.isElite ? 62 : 48;
+          ctx.fillStyle = 'rgba(0,0,0,.32)';
+          ctx.beginPath(); ctx.ellipse(e.x, e.y + 1, sz * .3, sz * .1, 0, 0, TAU); ctx.fill();
+          if (art.monsters) {
+            const frame = e.hit > 0 ? 2 : Math.floor(B.t * 5.5 + e.phase) % 2;
+            const facing = B.hero.x < e.x ? 1 : -1;
+            const kick = e.hit > 0 ? Math.sin((e.hit / 0.2) * Math.PI) * 4 : 0;
+            ctx.save();
+            ctx.translate(e.x + facing * kick, e.y);
+            ctx.scale(facing, 1);
+            ctx.drawImage(art.monsters, frame * 144, e.row * 144, 144, 144, -sz / 2, -sz + 4, sz, sz);
+            ctx.restore();
+          }
+          if (e.frozen > 0) {
+            ctx.fillStyle = 'rgba(130, 244, 255, .36)'; ctx.strokeStyle = '#cffbff'; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.arc(e.x, e.y - sz * .35, sz * .28, 0, TAU); ctx.fill(); ctx.stroke();
+          }
+          if (e.hp < e.maxHp || e.isElite || e.isBoss) {
+            const bw = e.isBoss ? 56 : e.isElite ? 32 : 24;
+            const top = e.y - sz * 0.78;
+            ctx.fillStyle = '#221b26'; ctx.fillRect(e.x - bw / 2 - 1, top - 1, bw + 2, 4);
+            ctx.fillStyle = e.isBoss ? '#ff5c84' : e.isElite ? '#ffe384' : '#f29972';
+            ctx.fillRect(e.x - bw / 2, top, bw * clamp(e.hp / e.maxHp, 0, 1), 2);
+          }
+        }
+      });
+    }
+    actors.sort((a, b) => a.y - b.y).forEach(a => a.draw());
+
+    // Spell VFX
+    for (const fx of B.fx) {
+      if (fx.age < 0) continue;
+      const p = clamp(fx.age / fx.dur, 0, 1);
+      if (fx.type === 'castRing') {
+        ctx.save(); ctx.globalAlpha = 1 - p; ctx.strokeStyle = fx.color; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.ellipse(fx.x, fx.y, fx.maxR * p, fx.maxR * p * .42, 0, 0, TAU); ctx.stroke(); ctx.restore();
+      } else if (fx.type === 'fireball') {
+        const x = fx.sx + (fx.tx - fx.sx) * p, y = fx.sy + (fx.ty - fx.sy) * p - Math.sin(p * Math.PI) * 12;
+        const g = ctx.createRadialGradient(x, y, 2, x, y, fx.size * 1.4);
+        g.addColorStop(0, '#fff'); g.addColorStop(.45, fx.color); g.addColorStop(1, 'rgba(255,60,20,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, fx.size * 1.4, 0, TAU); ctx.fill();
+      } else if (fx.type === 'homing') {
+        const mx = (fx.sx + fx.tx) / 2, my = (fx.sy + fx.ty) / 2 + fx.arc;
+        const inv = 1 - p;
+        const x = inv * inv * fx.sx + 2 * inv * p * mx + p * p * fx.tx;
+        const y = inv * inv * fx.sy + 2 * inv * p * my + p * p * fx.ty;
+        ctx.save(); ctx.strokeStyle = fx.color; ctx.lineWidth = fx.grade >= 3 ? 2.8 : 1.8; ctx.globalAlpha = .72;
+        ctx.beginPath(); ctx.moveTo(fx.sx, fx.sy); ctx.quadraticCurveTo(mx, my, x, y); ctx.stroke();
+        ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 4 + fx.grade * .8, 0, TAU); ctx.fill(); ctx.restore();
+      } else if (fx.type === 'boom') {
+        const r = fx.r * (.35 + .65 * Math.sin(p * Math.PI * .7));
+        ctx.save(); ctx.globalAlpha = 1 - p;
+        const g = ctx.createRadialGradient(fx.x, fx.y, 2, fx.x, fx.y, r);
+        g.addColorStop(0, '#fff'); g.addColorStop(.45, fx.color); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(fx.x, fx.y, r, 0, TAU); ctx.fill();
+        if (fx.ring) { ctx.strokeStyle = '#fff2be'; ctx.lineWidth = 2.4 * (1 - p); ctx.beginPath(); ctx.arc(fx.x, fx.y, fx.r * p * 1.12, 0, TAU); ctx.stroke(); }
+        ctx.restore();
+      } else if (fx.type === 'pillar') {
+        const fade = Math.sin(p * Math.PI), w = 16 + fade * 15;
+        ctx.save(); ctx.globalAlpha = fade * .88;
+        const g = ctx.createLinearGradient(fx.x - w, 0, fx.x + w, 0);
+        g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, fx.color); g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g; ctx.fillRect(fx.x - w, 0, w * 2, fx.y + 8);
+        ctx.fillStyle = '#fff'; ctx.fillRect(fx.x - w * .22, 0, w * .44, fx.y + 8); ctx.restore();
+      } else if (fx.type === 'frostRing' || fx.type === 'absZero') {
+        const r = fx.maxR * p;
+        ctx.save(); ctx.globalAlpha = 1 - p; ctx.strokeStyle = '#8ef0ff'; ctx.lineWidth = 3.5 + fx.grade;
+        ctx.beginPath(); ctx.ellipse(fx.x, fx.y, r, r * .46, 0, 0, TAU); ctx.stroke();
+        ctx.fillStyle = 'rgba(130,242,255,.14)'; ctx.fill(); ctx.restore();
+      } else if (fx.type === 'chain') {
+        ctx.save(); ctx.globalAlpha = 1 - p; ctx.strokeStyle = fx.grade >= 4 ? '#ffe97a' : '#80dcff'; ctx.lineWidth = 2.8 + fx.grade * .7;
+        ctx.beginPath();
+        fx.pts.forEach((pt, idx) => {
+          if (!idx) { ctx.moveTo(pt.x, pt.y); return; }
+          const pr = fx.pts[idx - 1];
+          for (let s = 1; s < 4; s++) ctx.lineTo(pr.x + (pt.x - pr.x) * (s / 4) + (Math.random() - .5) * 12, pr.y + (pt.y - pr.y) * (s / 4) + (Math.random() - .5) * 12);
+          ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.stroke(); ctx.restore();
+      } else if (fx.type === 'tornado') {
+        const x = fx.sx + (fx.tx - fx.sx) * p, y = fx.sy + (fx.ty - fx.sy) * p;
+        ctx.save(); ctx.globalAlpha = Math.sin(p * Math.PI);
+        for (let r = 0; r < 5; r++) {
+          ctx.strokeStyle = r % 2 ? '#e2fff6' : '#6cf0c8'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(x + Math.sin(B.t * 20 + r) * 3, y - r * 9, fx.r * (.45 + r * .16), fx.r * .2, 0, 0, TAU); ctx.stroke();
+        }
+        ctx.restore();
+      } else if (fx.type === 'ward') {
+        ctx.save(); ctx.globalAlpha = Math.min(1, (fx.dur - fx.age) / .35) * .8;
+        ctx.strokeStyle = fx.grade === 5 ? '#ffe97a' : '#7ef0ff'; ctx.lineWidth = 2.4;
+        ctx.fillStyle = fx.grade === 5 ? 'rgba(255,233,122,.15)' : 'rgba(126,240,255,.12)';
+        ctx.beginPath(); ctx.arc(B.hero.x, B.hero.y - 16, fx.r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+      } else if (fx.type === 'meteor') {
+        const x = fx.sx + (fx.tx - fx.sx) * p, y = fx.sy + (fx.ty - fx.sy) * p;
+        ctx.save(); ctx.strokeStyle = 'rgba(255,160,72,.7)'; ctx.lineWidth = fx.size * .8; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x - 26, y - 38); ctx.lineTo(x, y); ctx.stroke();
+        const g = ctx.createRadialGradient(x, y, 2, x, y, fx.size);
+        g.addColorStop(0, '#fff7d4'); g.addColorStop(.5, '#ff7d38'); g.addColorStop(1, '#7a1f16');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, fx.size, 0, TAU); ctx.fill(); ctx.restore();
+      }
+    }
+
+    if (B.flash > 0) {
+      ctx.fillStyle = `rgba(255, 236, 145, ${(B.flash / 0.8) * 0.45})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    for (const d of B.dmgs) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - d.age / .68);
+      ctx.font = d.big ? '800 15px system-ui' : '700 12px system-ui';
+      ctx.textAlign = 'center';
+      ctx.strokeStyle = '#171324'; ctx.lineWidth = 2.8;
+      ctx.strokeText(d.text, d.x, d.y - d.age * 28);
+      ctx.fillStyle = d.color;
+      ctx.fillText(d.text, d.x, d.y - d.age * 28);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // === EXAM BOSS ===
+  function startExam() {
+    if (G.circle >= 9) { showToast('이미 최고 9서클 대마법사입니다!'); return; }
+    const next = CIRCLES[G.circle];
+    B.exam = { targetCircle: next.c, bossName: next.boss, bossRow: next.bossRow, hp: next.bossHp, maxHp: next.bossHp, timeLeft: 25, result: null };
+    B.enemies = [{
+      id: B.nextEid++, x: 295, y: 158, row: next.bossRow, isElite: true, isBoss: true,
+      hp: next.bossHp, maxHp: next.bossHp, speed: 34, hit: 0, frozen: 0, slow: 0, shock: 0, phase: 0,
+      atkCd: 1.5, windup: 0, warnX: 0, warnY: 0,
+    }];
+    B.hero.hp = heroMaxHp();
+    B.hero.x = 95; B.hero.y = 158;
+    showToast(`⚔ ${next.c}서클 승급 시험 시작! (${next.boss})`);
+    renderUI();
+  }
+
+  function finishExam(won) {
+    if (!B.exam || B.exam.result !== null) return;
+    const ex = B.exam;
+    ex.result = won ? 'win' : 'fail';
+    if (won) {
+      G.circle = ex.targetCircle;
+      const info = curCircle();
+      if (!G.owned[info.rewardSpell]) {
+        G.owned[info.rewardSpell] = { grade: G.circle >= 7 ? 3 : G.circle >= 5 ? 2 : G.circle >= 3 ? 1 : 0, shards: 0 };
+      } else {
+        G.owned[info.rewardSpell].shards += 3;
+      }
+      if (G.equipped.length < info.slots && !G.equipped.includes(info.rewardSpell)) G.equipped.push(info.rewardSpell);
+      G.tickets += 10;
+      G.cosmetics.outfit = info.outfitUnlock;
+      G.cosmetics.weapon = info.weaponUnlock;
+      rebuildHeroBody();
+      B.flash = 0.8;
+      saveState();
+      showToast(`✦ ${G.circle}서클 [${info.title}] 승급! 확정 마법 + 소환권 10장 + 새 로브!`);
+    } else {
+      showToast('승급 시험 실패! 마력 강화 또는 마법 진화 후 재도전하세요.');
+    }
+    setTimeout(() => {
+      B.exam = null;
+      B.enemies = [];
+      for (let i = 0; i < 4; i++) spawnEnemy();
+      renderUI();
+    }, 950);
+    renderUI();
+  }
+
+  // === ACTIONS: Upgrades, Quests, Summon, Promote, Equip ===
+  function buyUpgrade(key) {
+    const u = UPGRADES.find(x => x.key === key);
+    if (!u) return;
+    let bought = 0;
+    for (let i = 0; i < ui.buyMult; i++) {
+      const lv = G.stats[key];
+      if (u.max && lv >= u.max) break;
+      const cost = upgCost(u, lv);
+      if (G.gold < cost) break;
+      G.gold -= cost;
+      G.stats[key] += 1;
+      G.metrics.upgrades += 1;
+      bought++;
+    }
+    if (bought > 0) {
+      if (key === 'hp') B.hero.hp = Math.min(heroMaxHp(), B.hero.hp + bought * 40);
+      saveState();
+      renderUI();
+    }
+  }
+
+  function currentQuest() {
+    if (G.questIdx >= QUESTS.length) return null;
+    const q = QUESTS[G.questIdx];
+    const cur = q.metric === 'circle' ? G.circle : G.metrics[q.metric];
+    return { ...q, cur, ready: cur >= q.target };
+  }
+  function claimQuest() {
+    const q = currentQuest();
+    if (!q || !q.ready) return;
+    G.tickets += q.rewardTickets;
+    G.gems += q.rewardGems;
+    G.questIdx += 1;
+    saveState();
+    showToast(`퀘스트 완료! 소환권 +${q.rewardTickets} · 마석 +${q.rewardGems}`);
+    renderUI();
+  }
+
+  function doSummon(count) {
+    const useTickets = Math.min(G.tickets, count);
+    const needGems = (count - useTickets) * 15;
+    if (G.gems < needGems) {
+      showToast(`마석이 ${needGems - G.gems}개 부족합니다.`);
+      return;
+    }
+    G.tickets -= useTickets;
+    G.gems -= needGems;
+    const info = curCircle();
+    const pool = SPELLS.filter(s => s.unlockCircle <= Math.max(2, G.circle));
+    const draws = [];
+    for (let i = 0; i < count; i++) {
+      const weights = pool.map(s => (G.circle >= 5 && G.pickup !== 'all' && s.school === G.pickup) ? 2 : 1);
+      let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+      let sp = pool[0];
+      for (let k = 0; k < pool.length; k++) { r -= weights[k]; if (r <= 0) { sp = pool[k]; break; } }
+      let gp = Math.random() * 100, gIdx = 0;
+      for (let g = 0; g < info.probs.length; g++) { gp -= info.probs[g]; if (gp <= 0) { gIdx = g; break; } }
+      let isNew = false;
+      if (!G.owned[sp.id]) { G.owned[sp.id] = { grade: gIdx, shards: 0 }; isNew = true; }
+      else { if (gIdx > G.owned[sp.id].grade) G.owned[sp.id].grade = gIdx; G.owned[sp.id].shards += 1 + gIdx; }
+      G.research += 10;
+      G.metrics.summons += 1;
+      draws.push({ spellId: sp.id, gradeIdx: gIdx, isNew });
+    }
+    ui.lastDraws = draws;
+    const best = draws.reduce((a, b) => b.gradeIdx > a.gradeIdx ? b : a, draws[0]);
+    castSpell(best.spellId, best.gradeIdx, false);
+    saveState();
+    showToast(`${count}회 소환! 연구도 +${count * 10} (최고 ${GRADES[best.gradeIdx].code}·${SPELL_MAP[best.spellId].evos[best.gradeIdx].name})`);
+    renderUI();
+  }
+
+  function promoteSpell(sid) {
+    const o = G.owned[sid];
+    if (!o || o.grade >= 5) return;
+    const need = GRADES[o.grade + 1].need;
+    if (o.shards < need) return;
+    o.shards -= need;
+    o.grade += 1;
+    G.metrics.promotions += 1;
+    B.flash = 0.45;
+    castSpell(sid, o.grade, false);
+    saveState();
+    showToast(`✦ [${GRADES[o.grade].code}·${GRADES[o.grade].label}] ${SPELL_MAP[sid].evos[o.grade].name} 진화!`);
+    renderUI();
+  }
+
+  function toggleEquip(sid) {
+    if (!G.owned[sid]) return;
+    const idx = G.equipped.indexOf(sid);
+    if (idx >= 0) {
+      if (G.equipped.length <= 1) { showToast('최소 1개 마법은 장착해야 합니다.'); return; }
+      G.equipped.splice(idx, 1);
+    } else {
+      if (G.equipped.length >= curCircle().slots) { showToast(`현재 ${G.circle}서클 최대 장착은 ${curCircle().slots}칸입니다.`); return; }
+      G.equipped.push(sid);
+    }
+    saveState();
+    renderUI();
+  }
+
+  // === UI RENDERING ===
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function renderHudLive() {
+    const info = curCircle();
+    document.getElementById('hudCircleBtn').textContent = `✦ ${G.circle}서클 ${info.title}`;
+    document.getElementById('hudStage').textContent = `${G.circle}-${G.stage} ${info.region}`;
+    document.getElementById('resGold').textContent = fmt(G.gold);
+    document.getElementById('resGems').textContent = fmt(G.gems);
+    document.getElementById('resTickets').textContent = fmt(G.tickets);
+
+    // Stage or Exam progress bar
+    const fill = document.getElementById('progFill');
+    const lbl = document.getElementById('progLabel');
+    const floatExam = document.getElementById('btnFloatExam');
+    const req = examRequirement();
+    if (B.exam) {
+      const boss = B.enemies.find(e => e.isBoss);
+      const pct = boss ? clamp((boss.hp / boss.maxHp) * 100, 0, 100) : 0;
+      fill.classList.add('boss'); fill.style.width = pct + '%';
+      lbl.textContent = `⚔ ${B.exam.targetCircle}서클 시험관 · ${B.exam.bossName} (${B.exam.timeLeft.toFixed(1)}s)`;
+      floatExam.style.display = 'none';
+    } else {
+      const tgt = stageTarget();
+      fill.classList.remove('boss'); fill.style.width = clamp((G.stageKills / tgt) * 100, 0, 100) + '%';
+      lbl.textContent = `스테이지 ${G.stage} 사냥 ${G.stageKills} / ${tgt}`;
+      floatExam.style.display = req && req.ready ? 'inline-block' : 'none';
+      if (req && req.ready) floatExam.textContent = `⚔ ${req.next.c}서클 승급 시험!`;
+    }
+
+    // Quest strip
+    const q = currentQuest();
+    const qb = document.getElementById('questBar');
+    if (q) {
+      qb.classList.toggle('ready', q.ready);
+      document.getElementById('questText').innerHTML = `<b>가이드</b> ${q.title} (${Math.min(q.cur, q.target)}/${q.target})`;
+      document.getElementById('questReward').textContent = q.ready ? '보상 받기!' : `소환권 +${q.rewardTickets}`;
+    } else {
+      qb.classList.remove('ready');
+      document.getElementById('questText').innerHTML = `<b>대마법사 달성!</b> 9서클 아카데미 모든 과목을 수료했습니다.`;
+      document.getElementById('questReward').textContent = '✦ 완료';
+    }
+
+    // 6-slot cooldown overlays
+    const cf = cdFactor();
+    document.querySelectorAll('.skill-slot[data-sid]').forEach(el => {
+      const sid = el.dataset.sid;
+      const sp = SPELL_MAP[sid];
+      if (!sp) return;
+      const cd = sp.cd * cf;
+      const rem = clamp(1 - (B.spellClocks[sid] ?? 0) / cd, 0, 1);
+      const mask = el.querySelector('.cd-mask');
+      if (mask) mask.style.height = (rem * 100).toFixed(0) + '%';
+    });
+  }
+
+  function renderSkillBar() {
+    const maxSlots = curCircle().slots;
+    const bar = document.getElementById('skillBar');
+    bar.innerHTML = Array.from({ length: 6 }, (_, i) => {
+      if (i >= maxSlots) return `<div class="skill-slot locked"><span class="s-name">${i === 3 ? '2C' : i === 4 ? '3C' : '4C'}</span></div>`;
+      const sid = G.equipped[i];
+      if (!sid) return `<button type="button" class="skill-slot" data-open-grimoire="1"><span class="s-name">＋ 빈칸</span></button>`;
+      const sp = SPELL_MAP[sid], g = GRADES[G.owned[sid]?.grade ?? 0];
+      return `
+        <button type="button" class="skill-slot" data-sid="${sid}" style="border-color:${g.color}88">
+          <div class="cd-mask" style="height:0%"></div>
+          <span class="s-rank" style="background:${g.color}">${g.code}</span>
+          <span class="s-name">${sp.evos[g.idx].name}</span>
+        </button>`;
+    }).join('');
+  }
+
+  function renderContent() {
+    const el = document.getElementById('content');
+    const info = curCircle();
+    const req = examRequirement();
+    const anyPromo = Object.values(G.owned).some(o => o.grade < 5 && o.shards >= GRADES[o.grade + 1].need);
+
+    // Update nav active + alert dots
+    document.querySelectorAll('.nav button').forEach(b => {
+      const t = b.dataset.tab;
+      b.classList.toggle('active', t === ui.tab);
+      const oldDot = b.querySelector('.dot');
+      if (oldDot) oldDot.remove();
+      if ((t === 'curriculum' && req?.ready) || (t === 'grimoire' && anyPromo) || (t === 'summon' && G.tickets >= 1)) {
+        const d = document.createElement('span'); d.className = 'dot'; b.appendChild(d);
+      }
+    });
+
+    if (ui.tab === 'growth') {
+      el.innerHTML = `
+        <div class="card">
+          <div class="card-h">
+            <span>마법사 기본 수련 (전투력 ${fmt(heroPower())})</span>
+            <div class="btn-row">
+              <button type="button" class="mini-btn ${ui.buyMult === 1 ? 'active' : ''}" data-mult="1">×1</button>
+              <button type="button" class="mini-btn ${ui.buyMult === 10 ? 'active' : ''}" data-mult="10">×10</button>
+            </div>
+          </div>
+          <div class="upg-list">
+            ${UPGRADES.map(u => {
+              const lv = G.stats[u.key];
+              const maxed = u.max && lv >= u.max;
+              const cost = upgCost(u, lv);
+              return `
+                <div class="upg-row">
+                  <div class="upg-info">
+                    <strong>${u.name} <span style="color:var(--gem)">Lv.${lv}</span></strong>
+                    <small>${u.desc}</small>
+                  </div>
+                  <button type="button" class="upg-btn" data-upg="${u.key}" ${maxed || G.gold < cost ? 'disabled' : ''}>
+                    ${maxed ? 'MAX' : fmt(cost) + ' G'}
+                  </button>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span>현재 서클 패시브</span><span class="tag">${G.circle}서클</span></div>
+          <div class="muted">${info.passive} · 마력 +${Math.round(info.powerBonus * 100)}% · 쿨감 ${Math.round((1 - cdFactor()) * 100)}% · 이중 영창 ${Math.round(info.doubleCast * 100)}%</div>
+        </div>`;
+    } else if (ui.tab === 'curriculum') {
+      el.innerHTML = `
+        <div class="card">
+          <div class="card-h"><span>현재 경지 · ${G.circle}서클 ${info.title}</span><span class="tag">${info.archive}</span></div>
+          ${req ? `
+            <div class="check-row"><span>① 마도 연구도 (소환으로 누적)</span><span class="${req.okR ? 'ok' : 'wait'}">${G.research} / ${req.next.reqResearch}</span></div>
+            <div class="check-row"><span>② 습득 마법 종류</span><span class="${req.okS ? 'ok' : 'wait'}">${ownedCount()} / ${req.next.reqSpells}종</span></div>
+            <div class="check-row"><span>③ 최고 마법 그레이드</span><span class="${req.okG ? 'ok' : 'wait'}">${GRADES[bestGrade()].code}·${GRADES[bestGrade()].label} / ${GRADES[req.next.reqGrade].code}·${GRADES[req.next.reqGrade].label}</span></div>
+            <button type="button" class="cta-btn ${req.ready ? 'exam' : ''}" id="btnExamTab" style="margin-top:8px" ${req.ready && !B.exam ? '' : 'disabled'}>
+              ${req.ready ? `⚔ ${req.next.c}서클 승급 시험 도전 (${req.next.boss})` : `조건을 채우면 ${req.next.c}서클 시험 개방`}
+            </button>
+          ` : `<div class="ok">✦ 9서클 대마법사 도달! 제9아카식 서고 및 전설 외형이 개방되었습니다.</div>`}
+        </div>
+        <div class="card">
+          <div class="card-h"><span>1~9서클 아카데미 커리큘럼</span></div>
+          <div class="circle-list">
+            ${CIRCLES.map(ci => {
+              const cls = ci.c < G.circle ? 'cleared' : ci.c === G.circle ? 'current' : 'locked';
+              return `
+                <div class="circle-card ${cls}">
+                  <div class="circle-top">
+                    <strong>${ci.c}서클 · ${ci.title}</strong>
+                    <span class="tag">${ci.c < G.circle ? '이수' : ci.c === G.circle ? '현재' : ci.archive}</span>
+                  </div>
+                  <div class="muted">수료 마법: ${SPELL_MAP[ci.rewardSpell].baseName} · ${ci.passive}</div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    } else if (ui.tab === 'grimoire') {
+      const sp = SPELL_MAP[ui.selectedSpell];
+      const own = G.owned[sp.id];
+      const nextNeed = own && own.grade < 5 ? GRADES[own.grade + 1].need : 0;
+      const canPromo = Boolean(own && own.grade < 5 && own.shards >= nextNeed);
+      el.innerHTML = `
+        <div class="card">
+          <div class="card-h"><span>마법서 도감 (${ownedCount()}/${SPELLS.length}종)</span><span class="muted">장착 ${G.equipped.length}/${info.slots}칸</span></div>
+          <div class="spell-grid">
+            ${SPELLS.map(s => {
+              const o = G.owned[s.id];
+              const g = GRADES[o ? o.grade : 0];
+              const eq = G.equipped.includes(s.id);
+              const promoReady = o && o.grade < 5 && o.shards >= GRADES[o.grade + 1].need;
+              return `
+                <button type="button" class="spell-card ${s.id === ui.selectedSpell ? 'sel' : ''} ${o ? '' : 'unowned'}" data-sel-spell="${s.id}">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+                    <span class="rank-chip" style="background:${o ? g.color : '#546482'}">${o ? g.code + '·' + g.label : s.unlockCircle + 'C'}</span>
+                    ${eq ? '<span class="tag">장착</span>' : promoReady ? '<span class="tag" style="color:#ffe97a">진화!</span>' : `<span class="muted">${s.schoolName}</span>`}
+                  </div>
+                  <strong style="font-size:12px;display:block">${o ? s.evos[o.grade].name : s.baseName}</strong>
+                  <span class="muted">${o ? `조각 ${o.shards}${o.grade < 5 ? '/' + GRADES[o.grade + 1].need : ' (EX)'}` : `${s.unlockCircle}서클 서고 해금`}</span>
+                </button>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span>${sp.baseName} · C~EX 진화 트리</span><span class="muted">클릭 시 체험 시전</span></div>
+          <div class="btn-row" style="margin-bottom:8px">
+            <button type="button" class="mini-btn" id="btnEqToggle" style="flex:1" ${own ? '' : 'disabled'}>${G.equipped.includes(sp.id) ? '장착 해제' : '자동 시전 장착'}</button>
+            <button type="button" class="mini-btn ${canPromo ? 'active' : ''}" id="btnPromote" style="flex:1" ${canPromo ? '' : 'disabled'}>
+              ${!own ? '미획득' : own.grade >= 5 ? 'EX·신화 완성' : `그레이드 진화 (${own.shards}/${nextNeed})`}
+            </button>
+          </div>
+          ${sp.evos.map((ev, i) => {
+            const g = GRADES[i];
+            const isCur = own && own.grade === i;
+            return `
+              <div class="evo-row ${isCur ? 'cur' : ''}" data-test-cast="${sp.id}:${i}" style="cursor:pointer">
+                <span class="rank-chip" style="background:${g.color}">${g.code}·${g.label}</span>
+                <div>
+                  <strong>${ev.name} <span style="color:${g.color}">×${g.mult.toFixed(2)}</span>${isCur ? ' (현재)' : ''}</strong>
+                  <div class="muted">${ev.desc}</div>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>`;
+    } else {
+      const pool = SPELLS.filter(s => s.unlockCircle <= Math.max(2, G.circle));
+      el.innerHTML = `
+        <div class="card">
+          <div class="card-h"><span>${info.archive} 소환</span><span class="tag">연구도 ${G.research}</span></div>
+          <div class="muted">소환권 우선 사용, 부족 시 1회당 마석 15개 · 1회당 연구도 +10</div>
+          <div class="prob-bar">
+            ${GRADES.map((g, i) => `
+              <div class="prob-cell" style="border-color:${info.probs[i] ? g.color + '88' : 'var(--border)'};opacity:${info.probs[i] ? 1 : .38}">
+                <b style="color:${g.color}">${g.code}</b>${info.probs[i]}%
+              </div>`).join('')}
+          </div>
+          <div class="muted" style="margin-bottom:6px">개방 풀 (${pool.length}종): ${pool.map(s => s.baseName).join(', ')}</div>
+          <div class="muted">5서클 전공 학파 픽업 (출현 2배): ${G.circle >= 5 ? '<b style="color:var(--gem)">활성</b>' : '5서클 해금'}</div>
+          <div class="btn-row" style="flex-wrap:wrap;margin:5px 0 9px">
+            ${SCHOOLS.map(sc => `<button type="button" class="mini-btn ${G.pickup === sc.id ? 'active' : ''}" data-pickup="${sc.id}" ${G.circle < 5 && sc.id !== 'all' ? 'disabled' : ''}>${sc.name}</button>`).join('')}
+          </div>
+          <div class="btn-row">
+            <button type="button" class="cta-btn" data-summon="1">1회 소환</button>
+            <button type="button" class="cta-btn exam" data-summon="10">10회 소환</button>
+          </div>
+        </div>
+        ${ui.lastDraws.length ? `
+          <div class="card">
+            <div class="card-h"><span>최근 소환 결과 (${ui.lastDraws.length}권)</span></div>
+            <div class="draw-grid">
+              ${ui.lastDraws.map(d => {
+                const s = SPELL_MAP[d.spellId], g = GRADES[d.gradeIdx];
+                return `
+                  <div class="draw-item" style="border-color:${g.color}88">
+                    <span class="rank-chip" style="background:${g.color}">${g.code}·${g.label}</span>
+                    <div style="font-weight:800;margin-top:2px">${s.evos[d.gradeIdx].name}</div>
+                    <div class="muted">${d.isNew ? '✦ NEW 습득!' : `조각 +${1 + d.gradeIdx} · 연구 +10`}</div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>` : ''}`;
+    }
+  }
+
+  function openModal(type) {
+    ui.modal = type;
+    const bg = document.getElementById('modalBg');
+    const body = document.getElementById('modalBody');
+    if (!type) { bg.classList.remove('open'); return; }
+    bg.classList.add('open');
+    if (type === 'wardrobe') {
+      body.innerHTML = `
+        <div class="card-h"><span>마법사 옷장 (실시간 반영)</span><button type="button" class="mini-btn" id="btnCloseModal">닫기</button></div>
+        <div class="muted">서클 승급 시 새 로브/지팡이가 자동 장착되며, 프로토타입에서는 10×10×10을 자유롭게 입어볼 수 있습니다.</div>
+        <div style="margin-top:8px;font-weight:700;font-size:12px">옷 / 로브 (${OUTFIT_NAMES[G.cosmetics.outfit]})</div>
+        <div class="part-grid">
+          ${OUTFIT_NAMES.map((n, i) => `
+            <button type="button" class="part-btn ${G.cosmetics.outfit === i ? 'active' : ''}" data-cos="outfit:${i}">
+              <span class="part-thumb" style="background-image:url('./art-preview/parts-outfits.webp');background-position:${(i / 9) * 100}% 0%"></span>${i + 1}
+            </button>`).join('')}
+        </div>
+        <div style="font-weight:700;font-size:12px">얼굴 (${FACE_NAMES[G.cosmetics.face]})</div>
+        <div class="part-grid">
+          ${FACE_NAMES.map((n, i) => `
+            <button type="button" class="part-btn ${G.cosmetics.face === i ? 'active' : ''}" data-cos="face:${i}">
+              <span class="part-thumb" style="background-image:url('./art-preview/parts-faces-thumb.webp');background-position:${(i / 9) * 100}% 0%"></span>${i + 1}
+            </button>`).join('')}
+        </div>
+        <div style="font-weight:700;font-size:12px">지팡이 / 무기 (${WEAPON_NAMES[G.cosmetics.weapon]})</div>
+        <div class="part-grid">
+          ${WEAPON_NAMES.map((n, i) => `
+            <button type="button" class="part-btn ${G.cosmetics.weapon === i ? 'active' : ''}" data-cos="weapon:${i}">
+              <span class="part-thumb wpn" style="background-image:url('./art-preview/parts-weapons.webp');background-position:${(i / 9) * 100}% 0%"></span>${i + 1}
+            </button>`).join('')}
+        </div>`;
+    } else {
+      body.innerHTML = `
+        <div class="card-h"><span>프로토타입 체험 도구</span><button type="button" class="mini-btn" id="btnCloseModal">닫기</button></div>
+        <div class="muted" style="margin-bottom:10px">이 프로토타입은 별도 저장 키(<code>daemaebeopsa-circle-proto-v1</code>)를 사용하므로 기존 게임 저장(<code>daemaebeopsa-lite-v2</code>)과 원본 131개 에셋에 영향을 주지 않습니다.</div>
+        <div class="upg-list">
+          <button type="button" class="cta-btn" data-tool="boost">+ 골드 5만 · 마석 500 · 소환권 25장</button>
+          <button type="button" class="cta-btn exam" data-tool="jump9">9서클 대마법사 · 전 마법 EX 체험 점프</button>
+          <button type="button" class="mini-btn" data-tool="reset" style="min-height:38px">1서클 처음부터 다시 시작</button>
+          <a class="mini-btn" href="./magic-curriculum.html" style="text-align:center;text-decoration:none;display:block;padding:10px">← 커리큘럼·진화 비교 스튜디오로</a>
+        </div>`;
+    }
+  }
+
+  function renderUI() {
+    renderHudLive();
+    renderSkillBar();
+    renderContent();
+  }
+
+  // === EVENTS ===
+  document.getElementById('hudCircleBtn').addEventListener('click', () => { ui.tab = 'curriculum'; renderUI(); });
+  document.getElementById('btnWardrobe').addEventListener('click', () => openModal('wardrobe'));
+  document.getElementById('btnTools').addEventListener('click', () => openModal('tools'));
+  document.getElementById('btnFloatExam').addEventListener('click', startExam);
+  document.getElementById('questBar').addEventListener('click', claimQuest);
+  document.querySelector('.nav').addEventListener('click', e => {
+    const b = e.target.closest('[data-tab]');
+    if (!b) return;
+    ui.tab = b.dataset.tab;
+    renderUI();
+  });
+  document.getElementById('skillBar').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.sid) { ui.selectedSpell = b.dataset.sid; ui.tab = 'grimoire'; renderUI(); }
+    else if (b.dataset.openGrimoire) { ui.tab = 'grimoire'; renderUI(); }
+  });
+  document.getElementById('content').addEventListener('click', e => {
+    const el = e.target.closest('button, [data-test-cast]');
+    if (!el) return;
+    if (el.dataset.mult) { ui.buyMult = Number(el.dataset.mult); renderContent(); return; }
+    if (el.dataset.upg) { buyUpgrade(el.dataset.upg); return; }
+    if (el.id === 'btnExamTab') { startExam(); return; }
+    if (el.dataset.selSpell) { ui.selectedSpell = el.dataset.selSpell; renderContent(); return; }
+    if (el.id === 'btnEqToggle') { toggleEquip(ui.selectedSpell); return; }
+    if (el.id === 'btnPromote') { promoteSpell(ui.selectedSpell); return; }
+    if (el.dataset.testCast) {
+      const [sid, g] = el.dataset.testCast.split(':');
+      castSpell(sid, Number(g), false);
+      return;
+    }
+    if (el.dataset.pickup) { G.pickup = el.dataset.pickup; saveState(); renderContent(); return; }
+    if (el.dataset.summon) { doSummon(Number(el.dataset.summon)); return; }
+  });
+  document.getElementById('modalBg').addEventListener('click', e => {
+    if (e.target.id === 'modalBg' || e.target.id === 'btnCloseModal') { openModal(null); return; }
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.cos) {
+      const [k, v] = b.dataset.cos.split(':');
+      G.cosmetics[k] = Number(v);
+      rebuildHeroBody();
+      saveState();
+      openModal('wardrobe');
+      return;
+    }
+    if (b.dataset.tool === 'boost') {
+      G.gold += 50000; G.gems += 500; G.tickets += 25;
+      saveState(); showToast('체험 재화를 지급했습니다!'); openModal(null); renderUI();
+    } else if (b.dataset.tool === 'jump9') {
+      G.circle = 9; G.research = 900; G.tickets += 50; G.gold += 200000;
+      SPELLS.forEach(s => { G.owned[s.id] = { grade: 5, shards: 20 }; });
+      G.equipped = ['fireball', 'orb', 'frost', 'lightning', 'meteor', 'absolute_zero'];
+      G.cosmetics.outfit = 9; G.cosmetics.weapon = 9;
+      rebuildHeroBody(); B.flash = 0.8; saveState();
+      showToast('✦ 9서클 대마법사 · 전 마법 EX 체험 세팅 완료!'); openModal(null); renderUI();
+    } else if (b.dataset.tool === 'reset') {
+      G = freshState(); B.exam = null; B.enemies = []; ui.lastDraws = [];
+      for (let i = 0; i < 4; i++) spawnEnemy();
+      rebuildHeroBody(); saveState();
+      showToast('1서클 견습 마법사로 초기화했습니다.'); openModal(null); renderUI();
+    }
+  });
+
+  // === BOOT ===
+  for (let i = 0; i < 4; i++) spawnEnemy();
+  renderUI();
+  let lastTs = performance.now(), hudTick = 0;
+  function frame(ts) {
+    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    lastTs = ts;
+    stepBattle(dt);
+    renderBattle();
+    hudTick += dt;
+    if (hudTick >= 0.12) { hudTick = 0; renderHudLive(); }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

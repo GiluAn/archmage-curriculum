@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대마법사 키우기 — 무설명·무화살표 순수 UX 메인화면 3안 비교</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gothic+A1:wght@500;700;800;900&display=swap">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:radial-gradient(1200px 700px at 50% 0%,#16244f 0%,#060a14 75%);color:#fff;font-family:'Gothic A1',system-ui,sans-serif;word-break:keep-all}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+  .j{font-family:'Jua','Gothic A1',sans-serif;font-weight:400}
+  .tn{font-variant-numeric:tabular-nums}
+  .tx{color:#fff;text-shadow:0 2px 0 #06142e,1.4px 0 0 #06142e,-1.4px 0 0 #06142e,0 -1.2px 0 #06142e}
+  .tx-sm{color:#fff;text-shadow:0 1.4px 0 #06142e,1px 0 0 #06142e,-1px 0 0 #06142e}
+
+  /* Page Top Bar */
+  .top-bar{max-width:1720px;margin:0 auto;padding:18px 20px 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+  .top-title{font-family:'Jua',sans-serif;font-size:22px;color:#fde68a;letter-spacing:-0.3px}
+  .top-sub{font-size:12.5px;color:#93c5fd;margin-top:2px;font-weight:700}
+  .mode-switch{display:inline-flex;gap:5px;padding:4px;border-radius:12px;background:#0a1228;border:1.5px solid rgba(145,190,255,.28)}
+  .mode-btn{padding:7px 14px;border-radius:9px;font-family:'Jua',sans-serif;font-size:13px;color:#93c5fd;transition:.15s}
+  .mode-btn.on{background:linear-gradient(180deg,#ffe46b,#d88506);color:#231100;box-shadow:0 2px 8px rgba(245,158,11,.4)}
+
+  /* 4-Column Showcase Grid */
+  .grid3{max-width:1720px;margin:0 auto;padding:8px 16px 36px;display:grid;grid-template-columns:repeat(4,minmax(390px,1fr));gap:18px;justify-items:center;align-items:start}
+  @media(max-width:1660px){.grid3{grid-template-columns:repeat(2,minmax(390px,1fr))}}
+  @media(max-width:850px){.grid3{grid-template-columns:1fr;padding:8px 10px 32px}}
+
+  .col{width:410px;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .col-head{width:390px;display:flex;flex-direction:column;gap:4px;padding:10px 13px;border-radius:14px;background:rgba(12,22,48,.86);border:1.5px solid rgba(145,190,255,.24)}
+  .col-head.rec{border-color:#ffd23f;background:linear-gradient(180deg,rgba(44,34,74,.92),rgba(18,22,48,.92))}
+  .col-tag-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-family:'Jua',sans-serif;font-size:11px}
+  .pill-gold{background:linear-gradient(180deg,#fef08a,#d97706);color:#241100}
+  .pill-blue{background:linear-gradient(180deg,#7dd3fc,#0284c7);color:#fff}
+  .pill-purple{background:linear-gradient(180deg,#e9d5ff,#7e22ce);color:#fff}
+  .col-name{font-family:'Jua',sans-serif;font-size:17px;color:#fff}
+  .col-desc{font-size:11.5px;color:#cbd5e1;line-height:1.45;font-weight:700}
+
+  /* Phone Bezel */
+  .phone{padding:9px;border-radius:36px;background:linear-gradient(155deg,#2a3558,#0d1222 52%,#1c2542);box-shadow:0 22px 60px rgba(0,0,0,.72),inset 0 1px 1px rgba(255,255,255,.2)}
+  .phone.rec{box-shadow:0 22px 60px rgba(0,0,0,.75),0 0 0 2px rgba(255,210,63,.55),inset 0 1px 1px rgba(255,255,255,.28)}
+  .vp{width:390px;height:844px;border-radius:27px;overflow:hidden;position:relative;background:#071329;user-select:none}
+
+  /* Shared Game UI Components */
+  .hdr{position:absolute;left:0;top:0;width:390px;height:52px;padding:0 9px;background:linear-gradient(180deg,#0e2959,#081b3d);border-bottom:1.5px solid #1d4a8c;display:flex;align-items:center;gap:7px;z-index:20}
+  .prof{display:flex;align-items:center;gap:6px;padding:3px 7px 3px 3px;border-radius:10px;background:linear-gradient(180deg,#16366d,#0b2149);border:1px solid rgba(135,190,255,.32);position:relative;flex:none}
+  .ava{position:relative;width:32px;height:32px;border-radius:7px;background:radial-gradient(circle at 50% 35%,#3b82f6,#172554);border:1.5px solid #ffd23f;overflow:hidden}
+  .ava-spr{position:absolute;left:-18px;top:-7px;width:70px;height:59px;background:url('art-preview/cute-hero-main.webp') 0 0 / 770px 533px no-repeat}
+  .cbadge{position:absolute;left:-4px;bottom:-4px;padding:0 4px;height:14px;border-radius:999px;background:linear-gradient(180deg,#ffe066,#ea8b00);border:1px solid #fff7c2;color:#241100;font-family:'Jua',sans-serif;font-size:8.5px;display:flex;align-items:center}
+  .cur-wrap{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:5px;min-width:0}
+  .cur{height:26px;border-radius:13px;background:#041129;border:1.5px solid #1b4a8e;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 6px;gap:3px;transition:transform .12s}
+  .cur.bump{transform:scale(1.08);border-color:#fde047}
+  .cur-val{font-family:'Jua',sans-serif;font-size:12.5px;margin-left:auto}
+
+  /* Battle Stage Canvas & Sprites */
+  .battle{position:absolute;left:0;top:52px;width:390px;overflow:hidden;background:#45a049 url('art-preview/cute-bg-meadow.webp') center/cover no-repeat}
+  .stage-pill{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:6;background:rgba(6,16,38,.84);border:1px solid rgba(145,195,255,.34);border-radius:13px;padding:4px 12px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:168px}
+  .wbar{width:118px;height:6px;border-radius:999px;background:#030c1f;overflow:hidden}
+  .wfill{height:100%;background:linear-gradient(90deg,#38bdf8,#4ade80);border-radius:999px;transition:width .25s}
+
+  .hero-ent{position:absolute;width:64px;height:64px;z-index:4;transform:translate(-50%,-50%);animation:heroBob .9s ease-in-out infinite}
+  .hero-ent .spr{width:64px;height:64px;background:url('art-preview/cute-hero-main.webp') 0 0 / 704px 488px no-repeat;filter:drop-shadow(0 4px 3px rgba(0,0,0,.35))}
+  .mob-ent{position:absolute;width:44px;height:44px;z-index:3;transform:translate(-50%,-50%);animation:mobBob .75s ease-in-out infinite}
+  .mob-ent .mspr{width:44px;height:44px;overflow:hidden;background:url('art-preview/cute-monsters.webp') 0 0 / 264px 1056px no-repeat;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+  .mob-hp{position:absolute;left:4px;right:4px;top:-6px;height:4px;border-radius:99px;background:rgba(0,0,0,.65);overflow:hidden}
+  .mob-hp-in{height:100%;background:#ef4444;border-radius:99px;transition:width .18s}
+  .proj{position:absolute;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#fff7ae,#fb923c 55%,#dc2626);box-shadow:0 0 12px #fb923c;z-index:5;pointer-events:none;transform:translate(-50%,-50%)}
+  .dmg-pop{position:absolute;font-family:'Jua',sans-serif;font-size:15px;color:#fef08a;text-shadow:0 2px 0 #1e0a00,1px 0 0 #1e0a00,-1px 0 0 #1e0a00;z-index:8;pointer-events:none;animation:dmgUp .7s ease-out forwards}
+  .coin-fly{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fef08a,#f59e0b 65%,#b45309);border:1.5px solid #fff7c2;box-shadow:0 0 8px rgba(251,191,36,.8);z-index:35;pointer-events:none;transition:left .52s cubic-bezier(.25,.8,.25,1),top .52s cubic-bezier(.15,.7,.35,1),opacity .2s}
+  .orb-fly{position:absolute;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#e0f2fe,#38bdf8 55%,#7c3aed);box-shadow:0 0 12px #38bdf8;z-index:35;pointer-events:none;transition:left .52s cubic-bezier(.2,.8,.2,1),top .52s cubic-bezier(.15,.7,.3,1),opacity .2s}
+
+  /* 3D Buttons & Subtle State-Contrast Breathing (NO Arrows!) */
+  .gbtn{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;border-radius:11px;font-family:'Jua',sans-serif;line-height:1.1;transition:transform .08s,filter .18s;overflow:hidden}
+  .gbtn::before{content:"";position:absolute;left:3px;right:3px;top:2px;height:40%;border-radius:8px 8px 14px 14px;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0));pointer-events:none}
+  .gbtn:active{transform:scale(.95)}
+  .gbtn-green{background:linear-gradient(180deg,#5be35c,#2ab838 56%,#1d932a);border:1.5px solid #9df79a;box-shadow:0 3px 0 #115819,0 0 14px rgba(74,222,128,.45)}
+  .gbtn-gold{background:linear-gradient(180deg,#ffe46b,#f5b219 56%,#d88506);border:1.5px solid #fff0a8;box-shadow:0 3px 0 #8a4c00,0 0 16px rgba(255,210,63,.55)}
+  .gbtn-purple{background:linear-gradient(180deg,#c584ff,#8e43e7 56%,#6925b8);border:1.5px solid #e4c2ff;box-shadow:0 3px 0 #3f1374}
+  .gbtn-off{background:linear-gradient(180deg,#2b354f,#1d2438 56%,#141a2b);border:1.5px solid #3c4a6b;box-shadow:0 2px 0 #0c101c;opacity:.62}
+  .breathe{animation:breathe 1.6s ease-in-out infinite}
+  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+  @keyframes heroBob{0%,100%{transform:translate(-50%,-50%) translateY(0)}50%{transform:translate(-50%,-50%) translateY(-4px)}}
+  @keyframes mobBob{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.05,.94)}}
+  @keyframes dmgUp{0%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-28px) scale(.9)}}
+  @keyframes floatDrop{0%,100%{transform:translate(-50%,-50%) translateY(0) scale(1)}50%{transform:translate(-50%,-50%) translateY(-6px) scale(1.06)}}
+  @keyframes coreGlow{0%,100%{box-shadow:0 0 18px rgba(192,132,252,.55),0 0 36px rgba(253,224,71,.35)}50%{box-shadow:0 0 28px rgba(253,224,71,.95),0 0 54px rgba(192,132,252,.7)}}
+  @keyframes slideTab{0%{opacity:0;transform:translateY(14px) scale(.85)}100%{opacity:1;transform:translateY(0) scale(1)}}
+
+  .card{background:linear-gradient(180deg,#1a274d,#121c3a);border-radius:12px;border:1px solid rgba(145,190,255,.22);box-shadow:inset 0 1px 0 rgba(205,228,255,.16),0 4px 10px rgba(0,0,0,.35)}
+  .card-dim{background:linear-gradient(180deg,#121a33,#0c1226);border-radius:12px;border:1px solid rgba(100,130,190,.14)}
+
+  /* Shared Waterfall GNB (ZERO Locks! Only unlocked tabs exist!) */
+  .gnb{position:absolute;left:0;bottom:0;width:390px;height:56px;background:linear-gradient(180deg,#10234d,#081531);border-top:1.5px solid #28569f;display:flex;align-items:center;justify-content:center;padding:5px 8px;gap:6px;z-index:25}
+  .gnb-item{flex:1;max-width:118px;height:44px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#8cb0e6;font-family:'Jua',sans-serif;font-size:11px;position:relative;animation:slideTab .35s ease-out}
+  .gnb-item.on{background:linear-gradient(180deg,#254d94,#163268);border:1.5px solid #ffd23f;color:#fff}
+  .gnb-item.pop{background:linear-gradient(180deg,#3d2b73,#25174d);border:1.5px solid #c084fc;color:#fef08a}
+  .rdot{position:absolute;top:-3px;right:4px;width:9px;height:9px;border-radius:50%;background:#ff4d63;border:1.5px solid #fff}
+
+  /* In-World Drops (Diegetic Interactive Objects) */
+  .drop-tome{position:absolute;z-index:12;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;animation:floatDrop 1.3s ease-in-out infinite}
+  .drop-tome-halo{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,rgba(253,224,71,.78),rgba(168,85,247,.38) 55%,transparent 75%);display:flex;align-items:center;justify-content:center}
+  .drop-tome img{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+
+  /* Deck Strip */
+  .deck-strip{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#0a1430;border-top:1.5px solid #2a5396;border-bottom:1px solid rgba(145,190,255,.15)}
+  .dslot{width:40px;height:40px;border-radius:9px;overflow:hidden;position:relative;border:1.5px solid #6ee7b7;background:#081024;flex:none}
+  .dslot img{width:100%;height:100%;object-fit:cover;display:block}
+  .dslot.rare{border-color:#38bdf8;box-shadow:0 0 8px rgba(56,189,248,.4)}
+  .dslot .st{position:absolute;right:2px;bottom:1px;font-family:'Jua',sans-serif;font-size:8.5px;color:#fde047}
+
+  /* Toast */
+  .toast{position:absolute;left:50%;top:100px;transform:translateX(-50%);padding:4px 12px;border-radius:999px;background:rgba(10,36,24,.95);border:1.5px solid #4ade80;color:#86efac;font-family:'Jua',sans-serif;font-size:12px;z-index:45;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
+  .toast.show{opacity:1;top:94px}
+
+  /* Proposal B Core Hub */
+  .core-hub{position:absolute;left:0;top:514px;bottom:56px;width:390px;background:linear-gradient(180deg,#181236,#0c0a20);border-top:2px solid #7c58c4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
+  .core-row{display:flex;align-items:center;justify-content:center;gap:20px;width:100%}
+  .core-orb-btn{position:relative;width:128px;height:128px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#4c2d8a,#1d1240 68%,#100926);border:3px solid #ffd23f;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .1s}
+  .core-orb-btn.ready{animation:coreGlow 1.3s ease-in-out infinite,breathe 1.3s ease-in-out infinite}
+  .core-orb-btn:active{transform:scale(.93)}
+  .core-ring{position:absolute;inset:-6px;border-radius:50%;pointer-events:none}
+  .side-orb{width:76px;height:76px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:'Jua',sans-serif;transition:transform .1s}
+  .side-orb:active{transform:scale(.94)}
+
+  /* Proposal C Floating In-World Pills */
+  .float-pills{position:absolute;left:12px;right:12px;bottom:14px;z-index:14;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .fpill{height:48px;border-radius:14px;padding:0 11px;display:flex;align-items:center;gap:8px;backdrop-filter:blur(6px);transition:transform .1s,opacity .2s}
+  .fpill.on{background:linear-gradient(180deg,rgba(46,196,72,.92),rgba(23,138,44,.95));border:1.5px solid #a7f3d0;box-shadow:0 4px 14px rgba(34,197,94,.45)}
+  .fpill.off{background:rgba(8,16,38,.72);border:1px solid rgba(145,185,255,.22);opacity:.72}
+  .fpill:active{transform:scale(.96)}
+
+  /* Hybrid C x B Floating Dock inside Fullscreen Field */
+  .hyb-dock{position:absolute;left:10px;right:10px;bottom:12px;z-index:16;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px}
+  .hyb-pill{height:52px;border-radius:14px;padding:0 10px;display:flex;align-items:center;gap:7px;backdrop-filter:blur(7px);transition:transform .1s,opacity .2s}
+  .hyb-pill.on{background:linear-gradient(180deg,rgba(46,196,72,.94),rgba(23,138,44,.96));border:1.5px solid #a7f3d0;box-shadow:0 4px 14px rgba(34,197,94,.48)}
+  .hyb-pill.off{background:rgba(8,16,38,.76);border:1px solid rgba(145,185,255,.26);opacity:.78}
+  .hyb-pill:active{transform:scale(.95)}
+  .hyb-core{position:relative;width:88px;height:88px;border-radius:50%;background:radial-gradient(circle at 50% 35%,rgba(76,45,138,.96),rgba(24,14,54,.96) 72%);border:2.5px solid rgba(192,132,252,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(6px);transition:transform .1s;margin-bottom:2px}
+  .hyb-core.ready{border-color:#ffd23f;animation:coreGlow 1.25s ease-in-out infinite,breathe 1.25s ease-in-out infinite}
+  .hyb-core:active{transform:scale(.92)}
+  .hyb-ring{position:absolute;inset:-5px;width:98px;height:98px;transform:rotate(-90deg);pointer-events:none}
+  .hyb-badge{position:absolute;bottom:-7px;padding:1px 7px;border-radius:999px;font-family:'Jua',sans-serif;font-size:9.5px;white-space:nowrap;border:1px solid rgba(255,255,255,.4)}
+
+  .note-box{width:390px;padding:9px 12px;border-radius:12px;background:rgba(10,18,40,.75);border:1px solid rgba(145,190,255,.18);font-size:11px;color:#bfdbfe;line-height:1.55}
+  .note-box b{color:#fde68a}
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <div>
+    <div class="top-title">대마법사 키우기 — 화살표·설명문 없는 순수 UX 메인화면 4안 비교 (하이브리드 추가)</div>
+    <div class="top-sub">안 A · 안 B · 안 C · ★ C×B 하이브리드를 나란히 보며 직접 버튼과 마도서를 눌러 체험해 보세요 (390×844 비율)</div>
+  </div>
+  <div class="mode-switch">
+    <button class="mode-btn on" id="btn-t0" onclick="setPhase(0)">① 첫 0~10초 (완전 초입)</button>
+    <button class="mode-btn" id="btn-t1" onclick="setPhase(1)">② 1분 후 (워터폴 해금 진행)</button>
+  </div>
+</div>
+
+<div class="grid3">
+  <!-- ================= PROPOSAL A ================= -->
+  <div class="col">
+    <div class="col-head">
+      <div class="col-tag-row">
+        <span class="pill pill-blue">안 A</span>
+        <span style="font-size:11px;color:#93c5fd;font-weight:800">슬라임 키우기 × 총잡이 고양이</span>
+      </div>
+      <div class="col-name">상시 분할 대시보드 + 0G 점등</div>
+      <div class="col-desc">전투(44%) 바로 아래에 핵심 강화가 기본 펼쳐짐. 코인이 날아가 꽂히는 순간 버튼이 회색→초록으로 점등되어 화살표 없이 손이 감.</div>
+    </div>
+    <div class="phone">
+      <div class="vp" id="vp-a">
+        <div class="hdr">
+          <div class="prof">
+            <div class="ava"><div class="ava-spr"></div></div>
+            <span class="cbadge">1C·1</span>
+            <div style="display:flex;flex-direction:column;line-height:1.08">
+              <span style="font-size:8px;font-weight:800;color:#93c5fd">전투력</span>
+              <span class="j tn" style="font-size:12.5px;color:#fde68a" id="a-cp">310</span>
+            </div>
+          </div>
+          <div class="cur-wrap">
+            <div class="cur" id="a-gold-box"><span style="color:#fbbf24;font-weight:900;font-size:11px">G</span><span class="cur-val tn" id="a-gold">0</span></div>
+            <div class="cur" id="a-gem-box"><span style="color:#e879f9;font-weight:900;font-size:11px">◆</span><span class="cur-val tn" id="a-gem">0</span></div>
+          </div>
+        </div>
+
+        <!-- Top 44% Live Combat (52..374 = 322px) -->
+        <div class="battle" id="a-battle" style="height:322px">
+          <div class="stage-pill">
+            <div class="j tx-sm" style="font-size:13px"><span style="color:#ffd23f">1-1</span> 고요한 숲</div>
+            <div style="display:flex;align-items:center;gap:5px">
+              <div class="wbar"><div class="wfill" id="a-wf" style="width:18%"></div></div>
+              <span style="font-size:12px">💀</span>
+            </div>
+          </div>
+          <div class="hero-ent" style="left:118px;top:186px"><div class="spr"></div></div>
+          <div class="mob-ent" id="a-m1" style="left:262px;top:148px"><div class="mob-hp"><div class="mob-hp-in" id="a-m1-hp" style="width:80%"></div></div><div class="mspr"></div></div>
+          <div class="mob-ent" id="a-m2" style="left:294px;top:222px"><div class="mob-hp"><div class="mob-hp-in" id="a-m2-hp" style="width:100%"></div></div><div class="mspr"></div></div>
+          <button class="drop-tome" id="a-drop" style="left:226px;top:248px;display:none" onclick="claimDropA()">
+            <div class="drop-tome-halo"><img src="fusion-lab/img/mage-book.webp" alt=""></div>
+            <span class="pill pill-gold" style="font-size:9px">NEW 마도서</span>
+          </button>
+        </div>
+
+        <!-- Middle Compact Spell Bar (374..426) -->
+        <div style="position:absolute;left:0;top:374px;width:390px;z-index:10">
+          <div class="deck-strip" id="a-deck">
+            <div class="dslot"><img src="fusion-lab/img/spell-fireball.webp"><span class="st">★1</span></div>
+            <div class="dslot"><img src="fusion-lab/img/spell-orb.webp"><span class="st">★1</span></div>
+            <div class="dslot rare" id="a-slot3" style="display:none"><img src="fusion-lab/img/spell-lightning.webp"><span class="st">★1</span></div>
+            <div style="margin-left:auto;display:flex;gap:4px">
+              <span style="padding:3px 8px;border-radius:7px;background:linear-gradient(180deg,#ffe066,#d98200);color:#231100;font-family:'Jua',sans-serif;font-size:10.5px">×1</span>
+              <span style="padding:3px 7px;border-radius:7px;background:#131f42;color:#8cb0e6;font-family:'Jua',sans-serif;font-size:10.5px">×10</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Persistent Upgrade Dashboard (428..788 = 360px) -->
+        <div style="position:absolute;left:0;top:428px;bottom:56px;width:390px;background:linear-gradient(180deg,#111d40,#0a1228);padding:10px;display:flex;flex-direction:column;gap:8px;overflow:hidden">
+          <!-- Stat 1: ATK -->
+          <div class="card" id="a-row-atk" style="padding:9px 10px;display:flex;align-items:center;gap:9px">
+            <div style="width:36px;height:36px;border-radius:9px;background:rgba(251,146,60,.14);border:1.5px solid #fb923c;display:flex;align-items:center;justify-content:center;font-family:'Jua',sans-serif;font-size:12px;color:#fb923c;flex:none">공격</div>
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:5px"><span class="j" style="font-size:14px">공격력</span><span class="tn" style="font-size:10.5px;color:#93c5fd;font-weight:800" id="a-atk-lv">Lv.1</span></div>
+              <div class="tn" style="font-size:11.5px;font-weight:800;color:#86efac" id="a-atk-val">14 → 21</div>
+            </div>
+            <button class="gbtn gbtn-off" id="a-btn-atk" onclick="buyA('atk')" style="width:102px;height:40px;font-size:12px">
+              <span class="tx-sm">강화</span>
+              <span class="tn" style="font-size:10px;color:#fef08a" id="a-atk-cost">25 G</span>
+            </button>
+          </div>
+          <!-- Stat 2: HP -->
+          <div class="card" id="a-row-hp" style="padding:9px 10px;display:flex;align-items:center;gap:9px">
+            <div style="width:36px;height:36px;border-radius:9px;background:rgba(74,222,128,.14);border:1.5px solid #4ade80;display:flex;align-items:center;justify-content:center;font-family:'Jua',sans-serif;font-size:12px;color:#4ade80;flex:none">체력</div>
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:5px"><span class="j" style="font-size:14px">체력</span><span class="tn" style="font-size:10.5px;color:#93c5fd;font-weight:800" id="a-hp-lv">Lv.1</span></div>
+              <div class="tn" style="font-size:11.5px;font-weight:800;color:#86efac" id="a-hp-val">175 → 220</div>
+            </div>
+            <button class="gbtn gbtn-off" id="a-btn-hp" onclick="buyA('hp')" style="width:102px;height:40px;font-size:12px">
+              <span class="tx-sm">강화</span>
+              <span class="tn" style="font-size:10px;color:#fef08a" id="a-hp-cost">30 G</span>
+            </button>
+          </div>
+          <!-- Stat 3: MAG -->
+          <div class="card" style="padding:9px 10px;display:flex;align-items:center;gap:9px">
+            <div style="width:36px;height:36px;border-radius:9px;background:rgba(192,132,252,.14);border:1.5px solid #c084fc;display:flex;align-items:center;justify-content:center;font-family:'Jua',sans-serif;font-size:12px;color:#c084fc;flex:none">마력</div>
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:5px"><span class="j" style="font-size:14px">마력</span><span class="tn" style="font-size:10.5px;color:#93c5fd;font-weight:800" id="a-mag-lv">Lv.1</span></div>
+              <div class="tn" style="font-size:11.5px;font-weight:800;color:#86efac" id="a-mag-val">14 → 21</div>
+            </div>
+            <button class="gbtn gbtn-off" id="a-btn-mag" onclick="buyA('mag')" style="width:102px;height:40px;font-size:12px">
+              <span class="tx-sm">강화</span>
+              <span class="tn" style="font-size:10px;color:#fef08a" id="a-mag-cost">35 G</span>
+            </button>
+          </div>
+          <!-- Stat 4: CRIT (appears after phase 1!) -->
+          <div class="card" id="a-row-crit" style="padding:9px 10px;display:none;align-items:center;gap:9px;animation:slideTab .3s ease-out">
+            <div style="width:36px;height:36px;border-radius:9px;background:rgba(253,224,71,.14);border:1.5px solid #fde047;display:flex;align-items:center;justify-content:center;font-family:'Jua',sans-serif;font-size:12px;color:#fde047;flex:none">치명</div>
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:5px"><span class="j" style="font-size:14px">치명타</span><span class="tn" style="font-size:10.5px;color:#93c5fd;font-weight:800">Lv.0</span></div>
+              <div class="tn" style="font-size:11.5px;font-weight:800;color:#86efac">8.0% → 8.6%</div>
+            </div>
+            <button class="gbtn gbtn-off" id="a-btn-crit" onclick="buyA('crit')" style="width:102px;height:40px;font-size:12px">
+              <span class="tx-sm">강화</span>
+              <span class="tn" style="font-size:10px;color:#fef08a">45 G</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Waterfall GNB (Zero Locks!) -->
+        <nav class="gnb" id="a-gnb"></nav>
+        <div class="toast" id="a-toast"></div>
+      </div>
+    </div>
+    <div class="note-box">
+      <b>핵심 메커니즘:</b> ① 첫 화면부터 <b>[공격력/체력]</b> 노출 ② 0G→25G 도달 시 코인이 날아가 <b>회색→초록 점등</b> ③ 잠긴 탭은 아예 숨기고, 보스 마도서 획득 시 <b>[소환·마법서]</b>가 슬라이드 등장.
+    </div>
+  </div>
+
+  <!-- ================= PROPOSAL B ================= -->
+  <div class="col">
+    <div class="col-head">
+      <div class="col-tag-row">
+        <span class="pill pill-purple">안 B</span>
+        <span style="font-size:11px;color:#d8b4fe;font-weight:800">버섯커 키우기식 코어 오브젝트</span>
+      </div>
+      <div class="col-name">하단 중앙 '고대 마도서' 원버튼 허브</div>
+      <div class="col-desc">엄지 정중앙에 거대한 마도서 1개 집중. 사냥 마력이 빨려 들어와 빛나면 탭해서 마법·강화를 팡! 터뜨리는 도파민 루프.</div>
+    </div>
+    <div class="phone">
+      <div class="vp" id="vp-b">
+        <div class="hdr">
+          <div class="prof">
+            <div class="ava"><div class="ava-spr"></div></div>
+            <span class="cbadge">1C·1</span>
+            <div style="display:flex;flex-direction:column;line-height:1.08">
+              <span style="font-size:8px;font-weight:800;color:#93c5fd">전투력</span>
+              <span class="j tn" style="font-size:12.5px;color:#fde68a" id="b-cp">310</span>
+            </div>
+          </div>
+          <div class="cur-wrap">
+            <div class="cur"><span style="color:#fbbf24;font-weight:900;font-size:11px">G</span><span class="cur-val tn" id="b-gold">0</span></div>
+            <div class="cur"><span style="color:#e879f9;font-weight:900;font-size:11px">◆</span><span class="cur-val tn" id="b-gem">0</span></div>
+          </div>
+        </div>
+
+        <!-- Top 55% Battle (52..514 = 462px) -->
+        <div class="battle" id="b-battle" style="height:462px">
+          <div class="stage-pill">
+            <div class="j tx-sm" style="font-size:13.5px"><span style="color:#ffd23f">1-1</span> 고요한 숲</div>
+            <div style="display:flex;align-items:center;gap:5px">
+              <div class="wbar"><div class="wfill" id="b-wf" style="width:28%"></div></div>
+              <span style="font-size:12px">💀</span>
+            </div>
+          </div>
+          <div class="hero-ent" style="left:195px;top:255px"><div class="spr"></div></div>
+          <div class="mob-ent" id="b-m1" style="left:82px;top:185px"><div class="mob-hp"><div class="mob-hp-in" style="width:65%"></div></div><div class="mspr"></div></div>
+          <div class="mob-ent" id="b-m2" style="left:308px;top:205px"><div class="mob-hp"><div class="mob-hp-in" style="width:90%"></div></div><div class="mspr"></div></div>
+          <div class="mob-ent" id="b-m3" style="left:112px;top:355px"><div class="mob-hp"><div class="mob-hp-in" style="width:100%"></div></div><div class="mspr"></div></div>
+          <!-- Compact equipped spells floating bottom-left of field -->
+          <div style="position:absolute;left:10px;bottom:10px;display:flex;gap:5px;z-index:8">
+            <div class="dslot"><img src="fusion-lab/img/spell-fireball.webp"><span class="st">★1</span></div>
+            <div class="dslot"><img src="fusion-lab/img/spell-orb.webp"><span class="st">★1</span></div>
+            <div class="dslot rare" id="b-slot3" style="display:none"><img src="fusion-lab/img/spell-frost.webp"><span class="st">★1</span></div>
+          </div>
+        </div>
+
+        <!-- Bottom 38% Central Core Object Hub (514..788 = 274px) -->
+        <div class="core-hub">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span class="pill pill-purple" style="font-size:10px">마력 충전</span>
+            <div style="width:150px;height:8px;border-radius:99px;background:#080614;overflow:hidden;border:1px solid rgba(192,132,252,.35)">
+              <div id="b-charge-bar" style="width:40%;height:100%;background:linear-gradient(90deg,#38bdf8,#c084fc,#fde047);transition:width .25s"></div>
+            </div>
+            <span class="tn" id="b-charge-txt" style="font-size:10.5px;font-weight:900;color:#fde68a">40%</span>
+          </div>
+
+          <div class="core-row">
+            <!-- Left Quick Stat -->
+            <button class="side-orb gbtn gbtn-off" id="b-btn-atk" onclick="buyB('atk')">
+              <span style="font-size:11px;color:#fdba74">⚔ 공격</span>
+              <span class="tn" style="font-size:12px" id="b-atk-lv">Lv.1</span>
+              <span class="tn" style="font-size:9.5px;color:#fef08a">25 G</span>
+            </button>
+
+            <!-- Center Giant Interactive Grimoire (Thumb Zone!) -->
+            <button class="core-orb-btn" id="b-core" onclick="tapCoreB()">
+              <img src="fusion-lab/img/mage-book.webp" style="width:68px;height:68px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))">
+              <span class="j tx-sm" id="b-core-lbl" style="font-size:12px;color:#fde047;margin-top:2px">마도서 열기</span>
+            </button>
+
+            <!-- Right Quick Stat -->
+            <button class="side-orb gbtn gbtn-off" id="b-btn-hp" onclick="buyB('hp')">
+              <span style="font-size:11px;color:#86efac">♥ 체력</span>
+              <span class="tn" style="font-size:12px" id="b-hp-lv">Lv.1</span>
+              <span class="tn" style="font-size:9.5px;color:#fef08a">30 G</span>
+            </button>
+          </div>
+        </div>
+
+        <nav class="gnb" id="b-gnb"></nav>
+        <div class="toast" id="b-toast"></div>
+      </div>
+    </div>
+    <div class="note-box">
+      <b>핵심 메커니즘:</b> ① 사냥 마력이 <b>정중앙 마도서</b>로 빨려 들어감 ② 100% 차면 마도서가 황금빛으로 진동 → 탭해서 즉시 마법 획득 ③ 엄지 반경 안에서 <b>마도서+공격+체력</b> 완결.
+    </div>
+  </div>
+
+  <!-- ================= PROPOSAL C ================= -->
+  <div class="col">
+    <div class="col-head">
+      <div class="col-tag-row">
+        <span class="pill pill-blue">안 C</span>
+        <span style="font-size:11px;color:#7dd3fc;font-weight:800">넓은 전장 유지 + 인월드 액션</span>
+      </div>
+      <div class="col-name">풀스크린 전장 + 플로팅 퀵업·필드 드롭</div>
+      <div class="col-desc">현행 넓은 사냥 화면(78%)을 유지하되, 바닥에 마법서 상자가 직접 드롭되고 하단에 반투명 퀵강화 알약이 점등되어 떠오름.</div>
+    </div>
+    <div class="phone">
+      <div class="vp" id="vp-c">
+        <div class="hdr">
+          <div class="prof">
+            <div class="ava"><div class="ava-spr"></div></div>
+            <span class="cbadge">1C·1</span>
+            <div style="display:flex;flex-direction:column;line-height:1.08">
+              <span style="font-size:8px;font-weight:800;color:#93c5fd">전투력</span>
+              <span class="j tn" style="font-size:12.5px;color:#fde68a" id="c-cp">310</span>
+            </div>
+          </div>
+          <div class="cur-wrap">
+            <div class="cur"><span style="color:#fbbf24;font-weight:900;font-size:11px">G</span><span class="cur-val tn" id="c-gold">0</span></div>
+            <div class="cur"><span style="color:#e879f9;font-weight:900;font-size:11px">◆</span><span class="cur-val tn" id="c-gem">0</span></div>
+          </div>
+        </div>
+
+        <!-- Full 77% Battle Field (52..724 = 672px) -->
+        <div class="battle" id="c-battle" style="height:672px">
+          <div class="stage-pill">
+            <div class="j tx-sm" style="font-size:14px"><span style="color:#ffd23f">1-1</span> 고요한 숲</div>
+            <div style="display:flex;align-items:center;gap:5px">
+              <div class="wbar"><div class="wfill" id="c-wf" style="width:22%"></div></div>
+              <span style="font-size:12px">💀</span>
+            </div>
+          </div>
+          <div class="hero-ent" style="left:195px;top:330px"><div class="spr"></div></div>
+          <div class="mob-ent" id="c-m1" style="left:90px;top:210px"><div class="mob-hp"><div class="mob-hp-in" style="width:75%"></div></div><div class="mspr"></div></div>
+          <div class="mob-ent" id="c-m2" style="left:302px;top:255px"><div class="mob-hp"><div class="mob-hp-in" style="width:55%"></div></div><div class="mspr"></div></div>
+          <div class="mob-ent" id="c-m3" style="left:118px;top:460px"><div class="mob-hp"><div class="mob-hp-in" style="width:100%"></div></div><div class="mspr"></div></div>
+          <div class="mob-ent" id="c-m4" style="left:286px;top:445px"><div class="mob-hp"><div class="mob-hp-in" style="width:100%"></div></div><div class="mspr"></div></div>
+
+          <!-- In-World Glowing Loot Drop -->
+          <button class="drop-tome" id="c-drop" style="left:255px;top:375px" onclick="claimDropC()">
+            <div class="drop-tome-halo"><img src="fusion-lab/img/spell-scroll.webp" alt=""></div>
+            <span class="pill pill-gold" style="font-size:9px">마법서 획득</span>
+          </button>
+
+          <!-- Floating In-World Quick Upgrade Pills (Zero Menu Opening!) -->
+          <div class="float-pills">
+            <button class="fpill off" id="c-btn-atk" onclick="buyC('atk')">
+              <span style="width:28px;height:28px;border-radius:8px;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:13px">⚔</span>
+              <div style="text-align:left;flex:1;line-height:1.15">
+                <div class="j tx-sm" style="font-size:12.5px">공격력 <span class="tn" id="c-atk-lv" style="font-size:10px;color:#fef08a">Lv.1</span></div>
+                <div class="tn" style="font-size:10px;font-weight:900;color:#fef08a">25 G</div>
+              </div>
+            </button>
+            <button class="fpill off" id="c-btn-hp" onclick="buyC('hp')">
+              <span style="width:28px;height:28px;border-radius:8px;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:13px">♥</span>
+              <div style="text-align:left;flex:1;line-height:1.15">
+                <div class="j tx-sm" style="font-size:12.5px">체력 <span class="tn" id="c-hp-lv" style="font-size:10px;color:#fef08a">Lv.1</span></div>
+                <div class="tn" style="font-size:10px;font-weight:900;color:#fef08a">30 G</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Slim Spell Bar (724..788 = 64px) -->
+        <div style="position:absolute;left:0;top:724px;width:390px;height:64px;background:#0a1430;border-top:1.5px solid #2a5396;padding:0 10px;display:flex;align-items:center;gap:6px;z-index:12">
+          <div class="dslot"><img src="fusion-lab/img/spell-fireball.webp"><span class="st">★1</span></div>
+          <div class="dslot"><img src="fusion-lab/img/spell-orb.webp"><span class="st">★1</span></div>
+          <div class="dslot rare" id="c-slot3" style="display:none"><img src="fusion-lab/img/spell-star.webp"><span class="st">★1</span></div>
+          <span style="margin-left:auto;font-family:'Jua',sans-serif;font-size:11px;color:#7dd3fc" id="c-deck-lbl">자동 시전</span>
+        </div>
+
+        <nav class="gnb" id="c-gnb"></nav>
+        <div class="toast" id="c-toast"></div>
+      </div>
+    </div>
+    <div class="note-box">
+      <b>핵심 메커니즘:</b> ① 넓은 전투 화면(78%) 그대로 보존 ② 필드에 직접 떨어지는 <b>빛나는 마법서</b>를 눌러 첫 획득 ③ 하단 <b>플로팅 퀵업 알약</b>이 골드 도달 시 초록 점등.
+    </div>
+  </div>
+
+  <!-- ================= HYBRID C x B ================= -->
+  <div class="col">
+    <div class="col-head rec">
+      <div class="col-tag-row">
+        <span class="pill pill-gold">★ 하이브리드 · C × B</span>
+        <span style="font-size:11px;color:#fde68a;font-weight:800">넓은 전장 + 플로팅 마도서 코어</span>
+      </div>
+      <div class="col-name">풀스크린 전장 × 중앙 마도서 &amp; 퀵강화</div>
+      <div class="col-desc">안 C의 시원한 전장(77%)을 그대로 유지하면서, 하단 엄지 정중앙에 안 B의 '충전형 마도서'와 양옆 반투명 퀵강화를 통합!</div>
+    </div>
+    <div class="phone rec">
+      <div class="vp" id="vp-d">
+        <div class="hdr">
+          <div class="prof">
+            <div class="ava"><div class="ava-spr"></div></div>
+            <span class="cbadge">1C·1</span>
+            <div style="display:flex;flex-direction:column;line-height:1.08">
+              <span style="font-size:8px;font-weight:800;color:#93c5fd">전투력</span>
+              <span class="j tn" style="font-size:12.5px;color:#fde68a" id="d-cp">310</span>
+            </div>
+          </div>
+          <div class="cur-wrap">
+            <div class="cur"><span style="color:#fbbf24;font-weight:900;font-size:11px">G</span><span class="cur-val tn" id="d-gold">0</span></div>
+            <div class="cur"><span style="color:#e879f9;font-weight:900;font-size:11px">◆</span><span class="cur-val tn" id="d-gem">0</span></div>
+          </div>
+        </div>
+
+        <!-- Full 77% Battle Field (52..724 = 672px) -->
+        <div class="battle" id="d-battle" style="height:672px">
+          <div class="stage-pill">
+            <div class="j tx-sm" style="font-size:14px"><span style="color:#ffd23f">1-1</span> 고요한 숲</div>
+            <div style="display:flex;align-items:center;gap:5px">
+              <div class="wbar"><div class="wfill" id="d-wf" style="width:26%"></div></div>
+              <span style="font-size:12px">💀</span>
+            </div>
+          </div>
+          <div class="hero-ent" style="left:195px;top:312px"><div class="spr"></div></div>
+          <div class="mob-ent" style="left:86px;top:205px"><div class="mob-hp"><div class="mob-hp-in" style="width:70%"></div></div><div class="mspr"></div></div>
+          <div class="mob-ent" style="left:304px;top:238px"><div class="mob-hp"><div class="mob-hp-in" style="width:55%"></div></div><div class="mspr"></div></div>
+          <div class="mob-ent" style="left:110px;top:435px"><div class="mob-hp"><div class="mob-hp-in" style="width:92%"></div></div><div class="mspr"></div></div>
+          <div class="mob-ent" style="left:288px;top:430px"><div class="mob-hp"><div class="mob-hp-in" style="width:100%"></div></div><div class="mspr"></div></div>
+
+          <!-- Optional Rare Field Drop -->
+          <button class="drop-tome" id="d-drop" style="left:264px;top:352px;display:none" onclick="claimDropD()">
+            <div class="drop-tome-halo"><img src="fusion-lab/img/spell-scroll.webp" alt=""></div>
+            <span class="pill pill-gold" style="font-size:9px">보스 전리품</span>
+          </button>
+
+          <!-- Floating Hybrid Dock: [⚔ ATK]  [📖 GRIMOIRE CORE]  [♥ HP] -->
+          <div class="hyb-dock">
+            <button class="hyb-pill off" id="d-btn-atk" onclick="buyD('atk')">
+              <span style="width:26px;height:26px;border-radius:8px;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:12px;flex:none">⚔</span>
+              <div style="text-align:left;min-width:0;line-height:1.15">
+                <div class="j tx-sm" style="font-size:12px">공격 <span class="tn" id="d-atk-lv" style="font-size:9.5px;color:#fef08a">Lv.1</span></div>
+                <div class="tn" style="font-size:10px;font-weight:900;color:#fef08a">25 G</div>
+              </div>
+            </button>
+
+            <button class="hyb-core" id="d-core" onclick="tapCoreD()">
+              <svg class="hyb-ring" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="5"/>
+                <circle id="d-ring-arc" cx="50" cy="50" r="45" fill="none" stroke="#fde047" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="0" style="transition:stroke-dashoffset .25s"/>
+              </svg>
+              <img src="fusion-lab/img/mage-book.webp" style="width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.65))">
+              <span class="hyb-badge" id="d-core-badge" style="background:linear-gradient(180deg,#fef08a,#d97706);color:#241100">✦ 개봉!</span>
+            </button>
+
+            <button class="hyb-pill off" id="d-btn-hp" onclick="buyD('hp')">
+              <span style="width:26px;height:26px;border-radius:8px;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:12px;flex:none">♥</span>
+              <div style="text-align:left;min-width:0;line-height:1.15">
+                <div class="j tx-sm" style="font-size:12px">체력 <span class="tn" id="d-hp-lv" style="font-size:9.5px;color:#fef08a">Lv.1</span></div>
+                <div class="tn" style="font-size:10px;font-weight:900;color:#fef08a">30 G</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Slim Spell Bar (724..788 = 64px) -->
+        <div style="position:absolute;left:0;top:724px;width:390px;height:64px;background:#0a1430;border-top:1.5px solid #2a5396;padding:0 10px;display:flex;align-items:center;gap:6px;z-index:12">
+          <div class="dslot"><img src="fusion-lab/img/spell-fireball.webp"><span class="st">★1</span></div>
+          <div class="dslot"><img src="fusion-lab/img/spell-orb.webp"><span class="st">★1</span></div>
+          <div class="dslot rare" id="d-slot3" style="display:none"><img src="fusion-lab/img/spell-lightning.webp"><span class="st">★1</span></div>
+          <span style="margin-left:auto;font-family:'Jua',sans-serif;font-size:11px;color:#7dd3fc">자동 시전</span>
+        </div>
+
+        <nav class="gnb" id="d-gnb"></nav>
+        <div class="toast" id="d-toast"></div>
+      </div>
+    </div>
+    <div class="note-box">
+      <b>핵심 메커니즘:</b> ① <b>넓은 전장(77%)</b> 그대로 ② 코인은 좌/우 <b>퀵강화</b>로, 마력 구슬은 중앙 <b>플로팅 마도서</b>로 날아가 충전 ③ 마도서 개봉 시 <b>[소환·마법서]</b> 워터폴 해금!
+    </div>
+  </div>
+</div>
+
+<script>
+let phase = 0; // 0 = first 0~10s, 1 = after 1 min waterfall reveal
+const stA = { gold: 0, gem: 0, cp: 310, atk: 1, hp: 1, mag: 1, wave: 3, dropClaimed: false };
+const stB = { gold: 0, gem: 0, cp: 310, atk: 1, hp: 1, charge: 45, wave: 5, opens: 0 };
+const stC = { gold: 0, gem: 0, cp: 310, atk: 1, hp: 1, wave: 4, dropClaimed: false };
+const stD = { gold: 0, gem: 0, cp: 310, atk: 1, hp: 1, charge: 100, wave: 5, opens: 0, dropClaimed: false };
+
+function toast(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 1400);
+}
+
+function renderGnb(elId, unlockedCount, activeIdx) {
+  const defs = [
+    { ico: '▲', lbl: '성장' },
+    { ico: '✦', lbl: '소환', pop: true },
+    { ico: '📖', lbl: '마법서' },
+    { ico: '⛩', lbl: '던전' },
+    { ico: '◎', lbl: '서클' },
+  ];
+  const el = document.getElementById(elId);
+  el.innerHTML = defs.slice(0, unlockedCount).map((d, i) => `
+    <div class="gnb-item ${i === activeIdx ? 'on' : (d.pop && unlockedCount > 1 ? 'pop' : '')}">
+      <span style="font-size:14px;line-height:1">${d.ico}</span>
+      <span>${d.lbl}</span>
+      ${d.pop && unlockedCount > 1 ? '<span class="rdot"></span>' : ''}
+    </div>
+  `).join('');
+}
+
+function syncA() {
+  document.getElementById('a-gold').textContent = stA.gold;
+  document.getElementById('a-gem').textContent = stA.gem;
+  document.getElementById('a-cp').textContent = stA.cp;
+  document.getElementById('a-atk-lv').textContent = `Lv.${stA.atk}`;
+  document.getElementById('a-hp-lv').textContent = `Lv.${stA.hp}`;
+  document.getElementById('a-mag-lv').textContent = `Lv.${stA.mag}`;
+  document.getElementById('a-atk-val').textContent = `${7 + stA.atk * 7} → ${14 + stA.atk * 7}`;
+  document.getElementById('a-hp-val').textContent = `${130 + stA.hp * 45} → ${175 + stA.hp * 45}`;
+  document.getElementById('a-mag-val').textContent = `${7 + stA.mag * 7} → ${14 + stA.mag * 7}`;
+  document.getElementById('a-wf').style.width = `${Math.min(100, stA.wave * 6)}%`;
+
+  const bAtk = document.getElementById('a-btn-atk');
+  const bHp = document.getElementById('a-btn-hp');
+  const bMag = document.getElementById('a-btn-mag');
+  const bCrit = document.getElementById('a-btn-crit');
+  bAtk.className = stA.gold >= 25 ? 'gbtn gbtn-green breathe' : 'gbtn gbtn-off';
+  bHp.className = stA.gold >= 30 ? 'gbtn gbtn-green' : 'gbtn gbtn-off';
+  bMag.className = stA.gold >= 35 ? 'gbtn gbtn-green' : 'gbtn gbtn-off';
+  if (bCrit) bCrit.className = stA.gold >= 45 ? 'gbtn gbtn-green' : 'gbtn gbtn-off';
+
+  document.getElementById('a-drop').style.display = (phase === 1 && !stA.dropClaimed) ? 'flex' : 'none';
+  document.getElementById('a-slot3').style.display = stA.dropClaimed ? 'block' : 'none';
+  document.getElementById('a-row-crit').style.display = phase === 1 ? 'flex' : 'none';
+  renderGnb('a-gnb', phase === 0 ? 1 : (stA.dropClaimed ? 4 : 3), 0);
+}
+
+function syncB() {
+  document.getElementById('b-gold').textContent = stB.gold;
+  document.getElementById('b-gem').textContent = stB.gem;
+  document.getElementById('b-cp').textContent = stB.cp;
+  document.getElementById('b-atk-lv').textContent = `Lv.${stB.atk}`;
+  document.getElementById('b-hp-lv').textContent = `Lv.${stB.hp}`;
+  document.getElementById('b-wf').style.width = `${Math.min(100, stB.wave * 6)}%`;
+  const ch = Math.min(100, stB.charge);
+  document.getElementById('b-charge-bar').style.width = `${ch}%`;
+  document.getElementById('b-charge-txt').textContent = `${ch}%`;
+  const core = document.getElementById('b-core');
+  core.className = ch >= 100 ? 'core-orb-btn ready' : 'core-orb-btn';
+  document.getElementById('b-core-lbl').textContent = ch >= 100 ? '✦ 터치 개봉!' : '마력 충전 중';
+  document.getElementById('b-btn-atk').className = stB.gold >= 25 ? 'side-orb gbtn gbtn-green breathe' : 'side-orb gbtn gbtn-off';
+  document.getElementById('b-btn-hp').className = stB.gold >= 30 ? 'side-orb gbtn gbtn-green' : 'side-orb gbtn gbtn-off';
+  document.getElementById('b-slot3').style.display = stB.opens > 0 ? 'block' : 'none';
+  renderGnb('b-gnb', phase === 0 ? 1 : 3, 0);
+}
+
+function syncC() {
+  document.getElementById('c-gold').textContent = stC.gold;
+  document.getElementById('c-gem').textContent = stC.gem;
+  document.getElementById('c-cp').textContent = stC.cp;
+  document.getElementById('c-atk-lv').textContent = `Lv.${stC.atk}`;
+  document.getElementById('c-hp-lv').textContent = `Lv.${stC.hp}`;
+  document.getElementById('c-wf').style.width = `${Math.min(100, stC.wave * 6)}%`;
+  document.getElementById('c-btn-atk').className = stC.gold >= 25 ? 'fpill on breathe' : 'fpill off';
+  document.getElementById('c-btn-hp').className = stC.gold >= 30 ? 'fpill on' : 'fpill off';
+  document.getElementById('c-drop').style.display = !stC.dropClaimed ? 'flex' : 'none';
+  document.getElementById('c-slot3').style.display = stC.dropClaimed ? 'block' : 'none';
+  renderGnb('c-gnb', phase === 0 ? 1 : 3, 0);
+}
+
+function syncD() {
+  document.getElementById('d-gold').textContent = stD.gold;
+  document.getElementById('d-gem').textContent = stD.gem;
+  document.getElementById('d-cp').textContent = stD.cp;
+  document.getElementById('d-atk-lv').textContent = `Lv.${stD.atk}`;
+  document.getElementById('d-hp-lv').textContent = `Lv.${stD.hp}`;
+  document.getElementById('d-wf').style.width = `${Math.min(100, stD.wave * 6)}%`;
+  const ch = Math.min(100, stD.charge);
+  const arc = document.getElementById('d-ring-arc');
+  arc.setAttribute('stroke-dashoffset', String(Math.round(283 * (1 - ch / 100))));
+  arc.setAttribute('stroke', ch >= 100 ? '#fde047' : '#38bdf8');
+  document.getElementById('d-core').className = ch >= 100 ? 'hyb-core ready' : 'hyb-core';
+  const badge = document.getElementById('d-core-badge');
+  badge.textContent = ch >= 100 ? '✦ 개봉!' : `${ch}%`;
+  badge.style.background = ch >= 100 ? 'linear-gradient(180deg,#fef08a,#d97706)' : '#1e293b';
+  badge.style.color = ch >= 100 ? '#241100' : '#7dd3fc';
+  document.getElementById('d-btn-atk').className = stD.gold >= 25 ? 'hyb-pill on breathe' : 'hyb-pill off';
+  document.getElementById('d-btn-hp').className = stD.gold >= 30 ? 'hyb-pill on' : 'hyb-pill off';
+  document.getElementById('d-slot3').style.display = stD.opens > 0 ? 'block' : 'none';
+  document.getElementById('d-drop').style.display = (phase === 1 && !stD.dropClaimed) ? 'flex' : 'none';
+  renderGnb('d-gnb', phase === 0 ? (stD.opens > 0 ? 3 : 1) : 4, 0);
+}
+
+function buyA(k) {
+  const cost = k === 'atk' ? 25 : (k === 'hp' ? 30 : 35);
+  if (stA.gold < cost) return;
+  stA.gold -= cost;
+  stA[k] += 1;
+  stA.cp += 88;
+  toast('a-toast', `▲ ${k === 'atk' ? '공격력' : (k === 'hp' ? '체력' : '마력')} UP! 전투력 +88`);
+  syncA();
+}
+function claimDropA() {
+  stA.dropClaimed = true;
+  stA.gem += 100;
+  stA.cp += 140;
+  toast('a-toast', '✦ 번개 사슬 획득! [던전] 해금');
+  syncA();
+}
+function buyB(k) {
+  const cost = k === 'atk' ? 25 : 30;
+  if (stB.gold < cost) return;
+  stB.gold -= cost;
+  stB[k] += 1;
+  stB.cp += 85;
+  toast('b-toast', `▲ ${k === 'atk' ? '공격력' : '체력'} UP!`);
+  syncB();
+}
+function tapCoreB() {
+  if (stB.charge < 100) { stB.charge = Math.min(100, stB.charge + 25); syncB(); return; }
+  stB.charge = 15;
+  stB.opens += 1;
+  stB.cp += 160;
+  stB.gem += 60;
+  toast('b-toast', '✦ [레어] 서리 폭풍 각성 장착!');
+  syncB();
+}
+function buyC(k) {
+  const cost = k === 'atk' ? 25 : 30;
+  if (stC.gold < cost) return;
+  stC.gold -= cost;
+  stC[k] += 1;
+  stC.cp += 88;
+  toast('c-toast', `▲ ${k === 'atk' ? '공격력' : '체력'} UP!`);
+  syncC();
+}
+function claimDropC() {
+  stC.dropClaimed = true;
+  stC.cp += 145;
+  stC.gem += 80;
+  toast('c-toast', '✦ [레어] 별빛 낙하 자동 장착!');
+  syncC();
+}
+function buyD(k) {
+  const cost = k === 'atk' ? 25 : 30;
+  if (stD.gold < cost) return;
+  stD.gold -= cost;
+  stD[k] += 1;
+  stD.cp += 92;
+  toast('d-toast', `▲ ${k === 'atk' ? '공격력' : '체력'} UP! 전투력 +92`);
+  syncD();
+}
+function tapCoreD() {
+  if (stD.charge < 100) { stD.charge = Math.min(100, stD.charge + 25); syncD(); return; }
+  stD.charge = 15;
+  stD.opens += 1;
+  stD.cp += 165;
+  stD.gem += 70;
+  toast('d-toast', stD.opens === 1 ? '✦ 번개 사슬 획득! [소환·마법서] 해금' : '✦ 마도서 개봉! 마법 조각 +2 · +20 RP');
+  syncD();
+}
+function claimDropD() {
+  stD.dropClaimed = true;
+  stD.gem += 100;
+  toast('d-toast', '✦ 보스 전리품 +100 보석!');
+  syncD();
+}
+
+function setPhase(p) {
+  phase = p;
+  document.getElementById('btn-t0').classList.toggle('on', p === 0);
+  document.getElementById('btn-t1').classList.toggle('on', p === 1);
+  if (p === 0) {
+    Object.assign(stA, { gold: 28, gem: 0, cp: 310, atk: 1, hp: 1, mag: 1, wave: 3, dropClaimed: false });
+    Object.assign(stB, { gold: 26, gem: 0, cp: 310, atk: 1, hp: 1, charge: 100, wave: 5, opens: 0 });
+    Object.assign(stC, { gold: 27, gem: 0, cp: 310, atk: 1, hp: 1, wave: 4, dropClaimed: false });
+    Object.assign(stD, { gold: 27, gem: 0, cp: 310, atk: 1, hp: 1, charge: 100, wave: 5, opens: 0, dropClaimed: false });
+  } else {
+    Object.assign(stA, { gold: 64, gem: 140, cp: 680, atk: 4, hp: 3, mag: 2, wave: 13, dropClaimed: false });
+    Object.assign(stB, { gold: 58, gem: 180, cp: 740, atk: 3, hp: 3, charge: 100, wave: 14, opens: 1 });
+    Object.assign(stC, { gold: 52, gem: 160, cp: 690, atk: 4, hp: 2, wave: 12, dropClaimed: true });
+    Object.assign(stD, { gold: 60, gem: 190, cp: 780, atk: 4, hp: 3, charge: 100, wave: 14, opens: 2, dropClaimed: false });
+  }
+  syncA(); syncB(); syncC(); syncD();
+}
+
+// Live Diegetic Combat & Coin/Orb Flight Loop (Shows real flight path -> button!)
+function spawnFly(vpId, cls, sx, sy, tx, ty) {
+  const vp = document.getElementById(vpId);
+  const el = document.createElement('div');
+  el.className = cls;
+  el.style.left = sx + 'px';
+  el.style.top = sy + 'px';
+  vp.appendChild(el);
+  requestAnimationFrame(() => {
+    el.style.left = tx + 'px';
+    el.style.top = ty + 'px';
+    setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 460);
+  });
+}
+function spawnDmg(battleId, x, y, txt) {
+  const b = document.getElementById(battleId);
+  const d = document.createElement('div');
+  d.className = 'dmg-pop';
+  d.style.left = x + 'px';
+  d.style.top = y + 'px';
+  d.textContent = txt;
+  b.appendChild(d);
+  setTimeout(() => d.remove(), 700);
+}
+
+setPhase(0);
+setInterval(() => {
+  // Proposal A: Coin flies straight to ATK button!
+  spawnDmg('a-battle', 262, 130, String(12 + stA.atk * 7));
+  spawnFly('vp-a', 'coin-fly', 262, 200, 324, 464);
+  stA.gold += 8;
+  stA.wave = (stA.wave % 16) + 1;
+  syncA();
+
+  // Proposal B: Mana orb flies straight into Central Grimoire!
+  spawnDmg('b-battle', 308, 190, String(12 + stB.atk * 7));
+  spawnFly('vp-b', 'orb-fly', 308, 257, 195, 650);
+  stB.gold += 7;
+  stB.charge = Math.min(100, stB.charge + 15);
+  stB.wave = (stB.wave % 16) + 1;
+  syncB();
+
+  // Proposal C: Coin flies to floating Quick-Up pill!
+  spawnDmg('c-battle', 302, 240, String(12 + stC.atk * 7));
+  spawnFly('vp-c', 'coin-fly', 302, 307, 100, 686);
+  stC.gold += 8;
+  stC.wave = (stC.wave % 16) + 1;
+  syncC();
+
+  // Hybrid C x B: Coin -> ATK pill AND Mana Orb -> Center Floating Grimoire!
+  spawnDmg('d-battle', 304, 224, String(12 + stD.atk * 7));
+  spawnFly('vp-d', 'coin-fly', 86, 257, 74, 684);
+  spawnFly('vp-d', 'orb-fly', 304, 290, 195, 668);
+  stD.gold += 8;
+  stD.charge = Math.min(100, stD.charge + 15);
+  stD.wave = (stD.wave % 16) + 1;
+  syncD();
+}, 1450);
+</script>
+</body>
+</html>

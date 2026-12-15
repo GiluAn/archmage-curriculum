@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#162431"><title>마법서 UX 비교실</title><link rel="stylesheet" href="app.css"></head>
+<body><main class="lab">
+<header class="lab-head"><div><p class="eyebrow">대마법사 키우기</p><h1>마법서 UX 비교실</h1></div><button class="lab-button" id="lab-info">비교 방법</button></header>
+<p class="lab-scope">공통36종, 고정 체험 소환, 비교용 성장 수치입니다. 출시 확률과 보장이 아닙니다.</p>
+<div class="lab-layout"><aside class="variants" aria-label="프로토타입 선택"><div id="variants"></div><section class="variant-note" id="variant-note"></section><p class="lab-note">공통 마법36종, 자동사냥, 장착3칸.<br>진행 상태는 안별로 따로 저장됩니다.</p><details class="lab-assumptions"><summary>체험 설정과 참고작</summary><p>초기 재료, 각성 비용과 효과, 소환 결과는 UX 비교용입니다. 고정 결과를 반복하며 출시 확률과 보장이 아닙니다. 방치 보상은 첫 체험에 준비한2시간 분량입니다.</p><p>달토끼, 소울 스트라이크, 데미갓, Legend of Wizard의 수집과 성장 흐름, 루시퍼의 단계별 기능 변화를 참고했습니다. 새 레이아웃과36종 구성은 우리 제안입니다.</p><a href="../../../research/skills20/" target="_blank" rel="noopener">20종 조사 보고서</a></details><button class="lab-button reset" id="reset">이 안 처음부터</button></aside>
+<section class="game" aria-label="마법서 프로토타입"><header class="game-head"><div class="game-brand"><img src="../img/mage-book.webp" alt=""><div><h2>대마법사</h2><span id="variant-caption"></span></div></div><div class="wallet"><span title="골드"><i>●</i><b id="gold"></b></span><span title="마력 정수"><i>✦</i><b id="essence"></b></span><button id="resources" aria-label="재화 설명">?</button></div></header>
+<div class="battle-wrap"><canvas id="battle" width="800" height="240" aria-label="장착한 세 마법을 사용하는 자동사냥"></canvas><div class="battle-top"><div class="battle-mode" aria-label="자동사냥 환경"><button data-mode="field" aria-pressed="true">일반 사냥</button><button data-mode="boss" aria-pressed="false">보스 돌파</button></div><button id="battle-pause" aria-label="자동사냥 일시정지">Ⅱ</button></div><div class="battle-bottom"><div><span class="auto-mark">AUTO</span><b id="combat-status">자동사냥 중</b><span id="combat-metric"></span></div><button id="idle" class="idle-button">방치 보상<span id="idle-dot"></span></button></div></div>
+<section class="loadout-panel"><div class="section-line"><h3>자동 시전</h3><span>장착한 마법3종을 차례로 사용</span></div><div id="loadout" class="loadout"></div></section>
+<div class="screen-title"><div><p id="screen-kicker"></p><h3 id="screen-title"></h3></div><button id="help" class="help-button" aria-label="마법 등급과 성장 설명">?</button></div>
+<div id="content" class="content"></div>
+<nav class="game-nav" aria-label="게임 화면"><button data-tab="library"><span>▦</span>마법서</button><button data-tab="summon"><span>✧</span>소환</button><button data-tab="grow"><span>↑</span>성장<span class="nav-dot" id="ready-dot" hidden></span></button></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div></section></div>
+<footer class="lab-footer">자동사냥과 마법 성장 UX 체험입니다. 실제 결제와 출시 밸런스는 포함하지 않습니다. 키보드로 버튼을 선택하고 Esc로 창을 닫을 수 있습니다.</footer>
+</main><dialog id="modal" aria-labelledby="modal-title"><div id="modal-content"></div></dialog>
+<script src="core.js"></script><script src="battle.js"></script><script src="app.js"></script></body></html>

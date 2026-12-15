@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='50' font-size='48'>📜</text></svg>" />
+<title>대마법사 키우기 — 정석 키우기 RPG 전면 리부트 기획서</title>
+<style>
+  :root {
+    --bg: #0b0e1a;
+    --panel: #13192e;
+    --panel2: #19213c;
+    --line: rgba(148, 163, 184, 0.16);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --gold: #fbbf24;
+    --sky: #38bdf8;
+    --violet: #a855f7;
+    --green: #34d399;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    background: radial-gradient(circle at 20% 0%, #1c1b3a 0%, var(--bg) 52%);
+    color: var(--text);
+    line-height: 1.65;
+    padding: 28px 18px 80px;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, rgba(56,189,248,0.14), rgba(168,85,247,0.16) 55%, rgba(251,191,36,0.14));
+    border: 1px solid rgba(251,191,36,0.34);
+    border-radius: 22px;
+    padding: 28px 28px 24px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 4px 12px; border-radius: 999px;
+    background: rgba(251,191,36,0.16); border: 1px solid rgba(251,191,36,0.42);
+    color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 0.4px;
+    margin-bottom: 12px;
+  }
+  .hero h1 { font-size: clamp(24px, 3.6vw, 34px); font-weight: 900; letter-spacing: -0.5px; margin-bottom: 10px; }
+  .hero p { color: #cbd5e1; font-size: 14.5px; max-width: 780px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .cta {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 20px; border-radius: 13px; text-decoration: none; font-weight: 900; font-size: 14px;
+    transition: transform .12s, filter .15s;
+  }
+  .cta:hover { transform: translateY(-1px); filter: brightness(1.06); }
+  .cta.primary {
+    background: linear-gradient(180deg, #fde047, #f59e0b);
+    color: #1e1202; box-shadow: 0 8px 24px rgba(245,158,11,0.35);
+  }
+  .cta.secondary {
+    background: rgba(56,189,248,0.15); border: 1px solid rgba(56,189,248,0.4); color: #bae6fd;
+  }
+
+  /* KPI BAR */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .kpi {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 15px 16px;
+  }
+  .kpi .k { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+  .kpi .v { font-size: 21px; font-weight: 900; color: var(--gold); margin: 4px 0; }
+  .kpi .d { font-size: 12px; color: #cbd5e1; }
+
+  /* CARDS */
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px 24px;
+  }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .sec-title { font-size: 19px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+  .pill {
+    font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+    background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.35); color: #7dd3fc;
+  }
+  .sub { font-size: 13.5px; color: #cbd5e1; margin-bottom: 16px; }
+
+  /* TABLE */
+  .tbl-wrap { overflow-x: auto; border-radius: 13px; border: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 11px 13px; text-align: left; border-bottom: 1px solid rgba(148,163,184,0.12); vertical-align: top; }
+  th { background: rgba(15,23,42,0.75); color: #bae6fd; font-weight: 800; font-size: 12px; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  .bad { color: #fda4af; }
+  .good { color: #6ee7b7; font-weight: 700; }
+
+  /* STAGE TIMELINE */
+  .stage-strip {
+    display: grid; grid-template-columns: repeat(10, minmax(64px, 1fr)); gap: 7px;
+    overflow-x: auto; padding-bottom: 4px;
+  }
+  .st-node {
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 6px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .st-node.mid {
+    background: linear-gradient(180deg, rgba(251,191,36,0.22), rgba(217,119,6,0.12));
+    border-color: rgba(251,191,36,0.65);
+  }
+  .st-node.boss {
+    background: linear-gradient(180deg, rgba(251,113,133,0.28), rgba(159,18,57,0.16));
+    border-color: rgba(251,113,133,0.75);
+  }
+  .st-num { font-size: 13px; font-weight: 900; }
+  .st-tag { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px; background: rgba(255,255,255,0.08); color: #cbd5e1; }
+  .st-node.mid .st-tag { background: rgba(251,191,36,0.26); color: #fde68a; }
+  .st-node.boss .st-tag { background: rgba(251,113,133,0.3); color: #fecdd3; }
+  .st-sub { font-size: 10px; color: var(--muted); }
+
+  /* LAYOUT WIREFRAME */
+  .wire-grid { display: grid; grid-template-columns: 310px 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 820px) { .wire-grid { grid-template-columns: 1fr; } }
+  .phone-mock {
+    background: #070a14; border: 2px solid rgba(148,163,184,0.3); border-radius: 26px;
+    padding: 10px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .pm-zone {
+    border-radius: 12px; padding: 10px 11px; font-size: 11.5px; border: 1px dashed rgba(148,163,184,0.3);
+  }
+  .pm-battle {
+    height: 170px; background: linear-gradient(180deg, rgba(56,189,248,0.2), rgba(16,185,129,0.14));
+    border-color: rgba(56,189,248,0.5); display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .pm-quest { background: rgba(251,191,36,0.14); border-color: rgba(251,191,36,0.5); color: #fde68a; font-weight: 800; }
+  .pm-skills { background: rgba(168,85,247,0.14); border-color: rgba(168,85,247,0.45); display: flex; gap: 5px; justify-content: space-between; }
+  .pm-slot { flex: 1; height: 28px; border-radius: 7px; background: rgba(15,23,42,0.75); border: 1px solid rgba(168,85,247,0.45); display: grid; place-items: center; font-size: 10px; font-weight: 800; }
+  .pm-body { height: 155px; background: rgba(30,41,59,0.55); border-color: rgba(148,163,184,0.35); display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+  .pm-row { height: 24px; border-radius: 7px; background: rgba(15,23,42,0.8); padding: 0 9px; display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; color: #cbd5e1; }
+  .pm-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .pm-tab {
+    background: rgba(15,23,42,0.9); border: 1px solid rgba(148,163,184,0.24); border-radius: 9px;
+    padding: 7px 2px; text-align: center; font-size: 10px; font-weight: 800; color: #cbd5e1;
+  }
+  .pm-tab.on { background: rgba(251,191,36,0.22); border-color: rgba(251,191,36,0.65); color: #fde68a; }
+
+  /* GRID CARDS */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+  .mini {
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 15px; padding: 15px 16px;
+  }
+  .mini h3 { font-size: 14.5px; font-weight: 900; color: #f8fafc; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .mini p, .mini li { font-size: 12.8px; color: #cbd5e1; }
+  .mini ul { padding-left: 17px; display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+
+  .formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px; background: rgba(7,10,20,0.85); border: 1px solid rgba(56,189,248,0.25);
+    color: #7dd3fc; padding: 9px 12px; border-radius: 10px; margin-top: 8px; overflow-x: auto;
+  }
+
+  .footer { text-align: center; color: var(--muted); font-size: 12px; padding-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="eyebrow">🧙‍♂️ 대마법사 키우기 · STANDARD IDLE RPG REBOOT GDD v1.0</div>
+    <h1>정석 방치형 키우기 RPG 전면 리부트 기획서</h1>
+    <p>
+      <strong>《대마법사 키우기》 고유 컨셉(9서클 승급 · 지팡이/로브 10종 외형 교체 · 12종 마법 진화 · 원소 정령 3종)</strong>은 100% 유지하면서,
+      유저가 튜토리얼 설명 없이도 첫 3초 만에 즉시 이해하고 몰입할 수 있도록
+      <strong>한국 모바일 방치형 키우기 RPG의 검증된 정석 구조</strong>(레전드 오브 슬라임 · 슬레이어 키우기 표준)로 처음부터 다시 설계했습니다.
+    </p>
+    <div class="hero-actions">
+      <a class="cta primary" href="/archmage-idle.html?reset=1">▶ 정석 리부트 프로토타입 바로 플레이</a>
+      <a class="cta secondary" href="/early-game-fun-1000-analysis.html">📊 1,623건 키우기 초반 재미 리서치 보기</a>
+    </div>
+  </section>
+
+  <!-- KPI SUMMARY -->
+  <section class="kpis">
+    <div class="kpi">
+      <div class="k">UI 레이아웃</div>
+      <div class="v">100% 풀스크린</div>
+      <div class="d">v4 풀스크린 전투 + 중앙 마법바 + 하단 3카드 스탯 + 원형 사이드 레일</div>
+    </div>
+    <div class="kpi">
+      <div class="k">스테이지 & 보스 리듬</div>
+      <div class="v">X-5 / X-10 보스</div>
+      <div class="d">일반 스테이지는 3웨이브 연속 돌파, 보스는 5·10관문에서만 등장</div>
+    </div>
+    <div class="kpi">
+      <div class="k">장비 성장 구조</div>
+      <div class="v">4→1 일괄 합성</div>
+      <div class="d">지팡이 10종·로브 10종, 장착 즉시 마법사 페이퍼돌 외형 변화</div>
+    </div>
+    <div class="kpi">
+      <div class="k">마법 강화 체감</div>
+      <div class="v">Lv.2·4·7 진화</div>
+      <div class="d">레벨업 즉시 진화 세리머니 + 상단 전장에서 바로 시전 체험</div>
+    </div>
+  </section>
+
+  <!-- 1. BEFORE VS AFTER -->
+  <section class="card">
+    <div class="sec-head">
+      <h2 class="sec-title">1. 기존 문제점과 정석 리부트 해결책</h2>
+      <span class="pill">Before → After</span>
+    </div>
+    <p class="sub">실험적인 커스텀 시스템과 낯선 용어를 전면 제거하고, 방치형 유저의 근육 기억(Muscle Memory)에 100% 일치하는 구조로 재설계했습니다.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>문제 영역</th>
+            <th>기존 프로토타입의 어색함</th>
+            <th>정석 리부트 해결 구조 (archmage-idle.html)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>보스 출현 빈도</strong></td>
+            <td class="bad">1-1, 1-2, 1-3 매 스테이지마다 보스가 등장해 피로하고 어색함</td>
+            <td class="good">10스테이지 1챕터 구성 — X-1~X-4 / X-6~X-9는 3웨이브 쾌속 전진, X-5(중간보스) &amp; X-10(챕터보스)에서만 진정한 보스전</td>
+          </tr>
+          <tr>
+            <td><strong>UI 계층 &amp; 개방감</strong></td>
+            <td class="bad">일반 상하 6:4 리스트는 흔하고 전투 화면이 좁으며, '연성' 등 낯선 용어가 혼란</td>
+            <td class="good">v4 100% 풀스크린 전장 + 하단 3카드([기본/치명]) + 중앙 마법바 + 상단 원형 사이드 레일(장비·마법·정령 / 소환·던전·서클) + 투명 플로팅 팝업</td>
+          </tr>
+          <tr>
+            <td><strong>초반 공격력 밸런스</strong></td>
+            <td class="bad">공격력 몇 번만 눌러도 화력이 폭증해 스테이지 난이도가 즉시 붕괴</td>
+            <td class="good">공격력 Lv당 +8.5% 완만 곡선 + 스테이지당 몬스터 HP ×1.33 → 1-1은 3~4타 손맛 유지, 1-5 보스는 장비·마법·스탯 종합 관문</td>
+          </tr>
+          <tr>
+            <td><strong>마법 업그레이드 체감</strong></td>
+            <td class="bad">숫자만 살짝 올라가 강화한 느낌이 약하고 어떤 변화인지 모름</td>
+            <td class="good">Lv당 위력 +32% + Lv.2/4/7 시각 진화(쌍둥이 화염구·5발 빙결·7연쇄 낙뢰) + 진화 세리머니 모달 &amp; 상단 즉시 시전 체험 버튼</td>
+          </tr>
+          <tr>
+            <td><strong>보스 패배 경험</strong></td>
+            <td class="bad">패배 후 멈추거나 맥락 없이 재도전되어 성장 동선이 끊김</td>
+            <td class="good">패배 시 안전 자동 파밍 모드로 자동 전환(골드 수급 지속) + 중앙 [⚔️ 1-5 보스 재도전] 원탭 버튼으로 성장 후 재격파</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 2. CHAPTER & BOSS CADENCE -->
+  <section class="card">
+    <div class="sec-head">
+      <h2 class="sec-title">2. 10스테이지 챕터 &amp; 웨이브/보스 리듬</h2>
+      <span class="pill">Chapter 1~4 × 10 Stages</span>
+    </div>
+    <p class="sub">
+      유저가 <strong>“일반 구간에서는 시원하게 웨이브를 밀고, 5·10관문 보스에서 성장의 벽을 느껴 강화를 하게 되는”</strong> 정석 페이싱을 구현했습니다.
+    </p>
+    <div class="stage-strip">
+      <div class="st-node"><div class="st-num">1-1</div><div class="st-tag">일반</div><div class="st-sub">3웨이브</div></div>
+      <div class="st-node"><div class="st-num">1-2</div><div class="st-tag">일반</div><div class="st-sub">3웨이브</div></div>
+      <div class="st-node"><div class="st-num">1-3</div><div class="st-tag">일반</div><div class="st-sub">3웨이브</div></div>
+      <div class="st-node"><div class="st-num">1-4</div><div class="st-tag">일반</div><div class="st-sub">3웨이브</div></div>
+      <div class="st-node mid"><div class="st-num">1-5</div><div class="st-tag">⚔️ 중간보스</div><div class="st-sub">2서클 조건</div></div>
+      <div class="st-node"><div class="st-num">1-6</div><div class="st-tag">일반</div><div class="st-sub">3웨이브</div></div>
+      <div class="st-node"><div class="st-num">1-7</div><div class="st-tag">일반</div><div class="st-sub">3웨이브</div></div>
+      <div class="st-node"><div class="st-num">1-8</div><div class="st-tag">일반</div><div class="st-sub">3웨이브</div></div>
+      <div class="st-node"><div class="st-num">1-9</div><div class="st-tag">일반</div><div class="st-sub">3웨이브</div></div>
+      <div class="st-node boss"><div class="st-num">1-10</div><div class="st-tag">👑 챕터보스</div><div class="st-sub">2장 해금</div></div>
+    </div>
+    <div class="grid-2" style="margin-top:16px">
+      <div class="mini">
+        <h3>🌊 일반 스테이지 (X-1~X-4, X-6~X-9)</h3>
+        <ul>
+          <li>각 스테이지는 <strong>Wave 1 → 2 → 3</strong>으로 구성, 웨이브 클리어마다 마법사가 부드럽게 우측 행진.</li>
+          <li>Wave 3 전멸 시 <strong>보스 없이 즉시</strong> <code>STAGE CLEAR! → 1-2</code> 배너와 클리어 보너스(골드 + 💎40) 지급 후 자연스럽게 다음 스테이지 전진.</li>
+        </ul>
+      </div>
+      <div class="mini">
+        <h3>👑 보스 스테이지 (X-5 중간보스 / X-10 챕터보스)</h3>
+        <ul>
+          <li>Wave 1~2 정리 후 <strong>20초 제한시간 보스전</strong> 돌입 (상단 전용 보스 HP바 + 카운트다운).</li>
+          <li>처치 시 대량 보석(중간보스 💎250 / 챕터보스 💎500)과 함께 다음 구간/다음 챕터(요정 숲 → 황금 사막 → 홍염 단풍) 해금.</li>
+          <li>시간 초과/HP 0 시 <strong>자동 파밍 전환</strong> 후, 강화 뒤 <code>[⚔️ X-5 보스 재도전]</code>으로 즉시 재도전.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. SPLIT-SCREEN 5-TAB UI/UX -->
+  <section class="card">
+    <div class="sec-head">
+      <h2 class="sec-title">3. 상하 분할 고정 5탭 UI/UX 설계</h2>
+      <span class="pill">Zero Popup Clutter</span>
+    </div>
+    <div class="wire-grid">
+      <div class="phone-mock">
+        <div class="pm-zone pm-battle">
+          <div style="display:flex;justify-content:space-between;font-weight:900;font-size:10.5px;">
+            <span>⚔️ CP 1,240 <span style="color:#4ade80">▲+85</span></span>
+            <span>G 420 · 💎 500 · 2×</span>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-weight:900;color:#fde68a;font-size:12px;">1-2 에메랄드 초원</div>
+            <div style="font-size:10px;color:#cbd5e1;">Wave 2/3 · 마법사 + 정령 3마리 자동 전투</div>
+          </div>
+          <div style="font-size:10px;color:#86efac;text-align:center;">상단 37% 전투 뷰포트 (항상 노출 · 절대 가리지 않음)</div>
+        </div>
+        <div class="pm-zone pm-quest">📜 가이드 퀘스트 [3/12] 장비 11회 소환 (0/11) → +450 💎</div>
+        <div class="pm-zone pm-skills">
+          <div class="pm-slot">AUTO</div>
+          <div class="pm-slot">🔥</div>
+          <div class="pm-slot">❄️</div>
+          <div class="pm-slot">+</div>
+          <div class="pm-slot">🔒</div>
+          <div class="pm-slot">🔒</div>
+          <div class="pm-slot">🔒</div>
+        </div>
+        <div class="pm-zone pm-body">
+          <div style="font-size:10.5px;font-weight:900;color:#bae6fd;">하단 고정 콘텐츠 패널 (탭 전환만 발생)</div>
+          <div class="pm-row"><span>⚔️ 공격력 Lv.12</span><span style="color:#fde047;font-weight:900">G 145</span></div>
+          <div class="pm-row"><span>❤️ 체력 Lv.5</span><span style="color:#fde047;font-weight:900">G 55</span></div>
+          <div class="pm-row"><span>⚡ 치명타 확률 Lv.3</span><span style="color:#fde047;font-weight:900">G 62</span></div>
+        </div>
+        <div class="pm-tabs">
+          <div class="pm-tab on">⚔️<br/>성장</div>
+          <div class="pm-tab">🪄<br/>장비</div>
+          <div class="pm-tab">📖<br/>마법</div>
+          <div class="pm-tab">✨<br/>정령</div>
+          <div class="pm-tab">🔮<br/>소환</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="grid-template-columns:1fr; gap:10px;">
+        <div class="mini">
+          <h3>⚔️ 탭 1 · 성장 (골드 스탯 + 서클 승급)</h3>
+          <p>골드로 올리는 <strong>5대 표준 스탯</strong>(공격력·체력·체력 회복·치명타 확률·치명타 피해) + 꾹 누르기 연속 강화 + <code>×1 / ×10 / ×100</code> 배수 전환. 최상단 <strong>서클 승급 배너</strong>에서 1서클→9서클 조건 확인 및 즉시 승급.</p>
+        </div>
+        <div class="mini">
+          <h3>🪄 탭 2 · 장비 (지팡이 10종 · 로브 10종)</h3>
+          <p>5×2 직관 격자 UI. 중복 4개 보유 시 <strong>[✨ 일괄 합성]</strong>으로 상위 등급 연쇄 승격, <strong>[⚡ 최고 장착]</strong> 원탭으로 최강 지팡이·로브 착용 및 <strong>상단 마법사 외형 실시간 교체</strong>. 미장착 장비도 보유 효과(%) 영구 누적.</p>
+        </div>
+        <div class="mini">
+          <h3>📖 탭 3 · 마법 (12종 덱 편성 &amp; 진화 강화)</h3>
+          <p>보유 마법 카드에서 <strong>[장착/해제]</strong>와 <strong>[⬆ Lv.N 강화!]</strong>를 한 화면에서 처리. Lv.2/4/7 진화 시 전용 세리머니 모달이 뜨며 <strong>[🔥 상단 전장에서 바로 시전해 보기!]</strong> 버튼으로 바뀐 이펙트를 즉시 확인.</p>
+        </div>
+        <div class="mini">
+          <h3>✨ 탭 4 · 정령 &amp; 🔮 탭 5 · 소환/던전</h3>
+          <p>정령 탭에서 홍염·빙결·아카식 정령을 최대 3슬롯 동반 출격. 소환 탭은 정석 <strong>3단 소환 상점(장비·마법·정령)</strong> + 소환 Lv.1~8 확률 상승 + 상단 서브탭 <strong>🏰 던전(골드·보석·장비 1탭 소탕)</strong> 제공.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. BALANCE & PROGRESSION MATH -->
+  <section class="card">
+    <div class="sec-head">
+      <h2 class="sec-title">4. 밸런스 수식 &amp; 1~9서클 성장 로드맵</h2>
+      <span class="pill">Anti-One-Shot Smooth Curve</span>
+    </div>
+    <p class="sub">
+      초반 공격력 클릭 몇 번으로 몬스터가 전부 원킬되어 긴장감이 사라지는 문제를 원천 차단하고,
+      <strong>일반 사냥(3~4타 쾌적함) → 장비/마법 소환 도약 → X-5/X-10 보스 격파 → 서클 승급</strong>의 정석 계단식 쾌감을 수치로 고정했습니다.
+    </p>
+    <div class="grid-2">
+      <div class="mini">
+        <h3>📈 핵심 전투 공식 (src/standard/state.ts)</h3>
+        <div class="formula">ATK(Lv) = (95 + 8.5 × (Lv - 1) × 1.015^(Lv-1)) × 지팡이 × 보유% × 서클배수</div>
+        <div class="formula">MobHP(S) = 360 × 1.33^(S - 1)   // 1-1: 360, 1-2: 479, 1-5: 1,126</div>
+        <div class="formula">BossHP(S) = 9,200 × 1.38^(S - 1) × (X-10 ? 1.45 : 1.0) // 1-5: ~33.4K</div>
+        <div class="formula">SpellMult(Lv) = BaseMult × (1 + (Lv - 1) × 0.32)  // 쿨타임 3.4s ~ 15.0s</div>
+      </div>
+      <div class="mini">
+        <h3>⏱️ 첫 5분 핵심 플레이 경험 타임라인</h3>
+        <ul>
+          <li><strong>0:00~0:30</strong> — 1-1 웨이브 자동 전투 감상, 공격력 Lv.5 달성 → Q1 완료 (+450💎).</li>
+          <li><strong>0:30~1:10</strong> — <code>🔮 소환</code>에서 장비 11회 소환 → 최고 장착 시 <strong>지팡이·로브 외형 즉시 교체</strong> + 1-2 쾌속 돌파.</li>
+          <li><strong>1:10~2:00</strong> — <code>마법 11회 소환</code> → <code>📖 마법</code>에서 <strong>화염구 Lv.2 쌍둥이 화염구 진화 세리머니</strong> + 즉시 시전 체험.</li>
+          <li><strong>2:00~4:00</strong> — <code>정령 소환</code>으로 원소 정령 전장 합류 + 던전 소탕으로 골드/보석 수급.</li>
+          <li><strong>4:00~5:00</strong> — <strong>1-5 중간보스</strong> 최초 진검승부 격파 → <strong>2서클 초급 마도사 승급</strong>(4번째 마법 슬롯 해금!).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tbl-wrap" style="margin-top:16px">
+      <table>
+        <thead>
+          <tr>
+            <th>서클 등급</th>
+            <th>칭호</th>
+            <th>마법 슬롯</th>
+            <th>공격력 배수</th>
+            <th>승급 조건 (스테이지 / 공격력 Lv)</th>
+            <th>승급 보상</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>1서클</strong></td><td>견습 마법사</td><td>3슬롯</td><td>×1.00</td><td>시작 기본</td><td>—</td></tr>
+          <tr><td><strong>2서클</strong></td><td>초급 마도사</td><td><strong>4슬롯</strong></td><td>×1.65</td><td>1-5 중간보스 도달 / ATK Lv.15</td><td>💎 800</td></tr>
+          <tr><td><strong>3서클</strong></td><td>중급 마도사</td><td><strong>5슬롯</strong></td><td>×2.80</td><td>1-10 챕터보스 도달 / ATK Lv.35</td><td>💎 1,200</td></tr>
+          <tr><td><strong>4서클</strong></td><td>정예 마법사</td><td>5슬롯</td><td>×4.80</td><td>2-5 중간보스 도달 / ATK Lv.60</td><td>💎 1,600</td></tr>
+          <tr><td><strong>5서클</strong></td><td>대마도사</td><td><strong>6슬롯 (풀)</strong></td><td>×8.50</td><td>2-10 챕터보스 도달 / ATK Lv.90</td><td>💎 2,200</td></tr>
+          <tr><td><strong>6~9서클</strong></td><td>마탑 현자 → 태초 대마법사</td><td>6슬롯</td><td>×16 ~ ×160</td><td>3-10 ~ 7-10 / ATK Lv.130 ~ 320</td><td>💎 3,000 ~ 10,000</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="footer">
+    대마법사 키우기 (Archmage Idle Standard Reboot) · <code>archmage-idle.html</code> &amp; <code>src/standard/*</code>
+  </div>
+</div>
+</body>
+</html>

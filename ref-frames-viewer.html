@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23121a30' stroke='%23fbbf24' stroke-width='3'/><circle cx='16' cy='16' r='6' fill='%23ff7b29'/></svg>" />
+  <title>메이플스토리 & 원신 vs 우리 파이어볼 (프레임별 분리 직접 비교)</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f1626;
+      --panel2: #151f36;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+      --cyan: #38bdf8;
+      --orange: #fb923c;
+      --green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 50% 6%, #16213d 0%, var(--bg) 62%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+      min-height: 100vh;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: rgba(9, 14, 26, 0.96);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .brand h1 { font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; }
+    .badge {
+      font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.42);
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .btn.on { background: rgba(251, 191, 36, 0.22); border-color: var(--gold); color: #fff6c8; }
+    .btn.cyan.on { background: rgba(56, 189, 248, 0.22); border-color: var(--cyan); color: #e0f2fe; }
+    .btn.emerald {
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      border-color: rgba(255, 255, 255, 0.30);
+      color: #031520;
+      font-weight: 800;
+    }
+
+    .wrap {
+      width: min(1440px, 97vw);
+      margin: 12px auto 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Section Divider Banner */
+    .sec-divider {
+      margin-top: 8px;
+      padding: 12px 16px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.22), rgba(234, 88, 12, 0.10) 55%, rgba(15, 22, 38, 0.95));
+      border: 1.5px solid rgba(251, 146, 60, 0.58);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .sec-divider h2 { font-size: 16px; font-weight: 900; color: #ffedd5; }
+    .sec-divider p { font-size: 12px; color: #fed7aa; margin-top: 2px; }
+
+    /* Game Switcher */
+    .game-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .gtab {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .gtab.on.maple {
+      background: linear-gradient(135deg, rgba(251, 146, 60, 0.26), rgba(234, 88, 12, 0.16));
+      border-color: var(--orange);
+      color: #fff7ed;
+    }
+    .gtab.on.genshin {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(168, 85, 247, 0.18));
+      border-color: var(--cyan);
+      color: #e0f2fe;
+    }
+    .gtab.on.ours {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.26), rgba(249, 115, 22, 0.22));
+      border-color: var(--green);
+      color: #ecfdf5;
+    }
+
+    /* Skill Selector Pills */
+    .skill-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .sk-btn {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 9px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .sk-btn:hover { border-color: rgba(251, 191, 36, 0.55); }
+    .sk-btn.active {
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.22), rgba(15, 22, 38, 0.96));
+      border-color: var(--gold);
+    }
+    .sk-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .sk-name { font-size: 11.8px; font-weight: 800; color: #f8fafc; }
+    .sk-cnt { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: rgba(56, 189, 248, 0.18); color: #7dd3fc; white-space: nowrap; }
+    .sk-meta { font-size: 10.2px; color: var(--muted); }
+
+    /* Live Player Stage */
+    .player-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+    }
+    .player-card.ours-card { border-color: rgba(251, 146, 60, 0.45); }
+    .stage-box {
+      position: relative;
+      min-height: 270px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: #0a101d;
+      border-right: 1px solid var(--border);
+    }
+    .stage-box.bg-checker, .f-img-wrap.bg-checker {
+      background-color: #161d2f;
+      background-image: linear-gradient(45deg, #222c44 25%, transparent 25%),
+        linear-gradient(-45deg, #222c44 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #222c44 75%),
+        linear-gradient(-45deg, transparent 75%, #222c44 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+    .stage-box.bg-meadow, .f-img-wrap.bg-meadow {
+      background: url('./art-preview/bg-meadow.webp') center/cover no-repeat;
+    }
+    .stage-box img {
+      max-width: 100%;
+      max-height: 248px;
+      object-fit: contain;
+      display: block;
+    }
+    .frame-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(7, 11, 20, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+    .player-info {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .player-info h2 { font-size: 16px; font-weight: 900; color: #f8fafc; }
+    .info-sub { font-size: 12px; color: #cbd5e1; margin-top: 4px; line-height: 1.48; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
+    .m-chip {
+      font-size: 10.8px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+    .m-chip strong { color: var(--gold); }
+    .src-link { font-size: 10.8px; color: var(--cyan); word-break: break-all; margin-top: 5px; display: block; }
+
+    .scrub-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .scrub-bar input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
+    .play-ctrls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    /* Filmstrip Grid */
+    .strip-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .strip-card.ours-card { border-color: rgba(251, 146, 60, 0.45); }
+    .strip-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .strip-head h3 { font-size: 13.5px; font-weight: 800; color: var(--gold); }
+    .strip-head span { font-size: 11px; color: var(--muted); }
+
+    .frames-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+      gap: 8px;
+    }
+    .f-cell {
+      background: #0b1120;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+    .f-cell:hover { border-color: rgba(56, 189, 248, 0.7); }
+    .f-cell.cur {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.45);
+    }
+    .f-img-wrap {
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px;
+      background: #0a101d;
+    }
+    .f-img-wrap img {
+      max-width: 100%;
+      max-height: 100px;
+      object-fit: contain;
+      display: block;
+    }
+    .f-meta {
+      padding: 4px 7px;
+      background: rgba(15, 22, 38, 0.92);
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+    }
+    .f-meta strong { color: #fde68a; }
+    .f-meta span { color: var(--muted); }
+
+    /* Live In-Game Meadow Simulation Card for Our 12-Frame Fireball */
+    .live-arena-card {
+      background: var(--panel);
+      border: 1.5px solid rgba(52, 211, 153, 0.45);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .live-arena-head {
+      padding: 9px 14px;
+      background: rgba(7, 11, 20, 0.86);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .live-arena-head strong { font-size: 13.5px; color: #6ee7b7; }
+    .live-arena-body {
+      display: grid;
+      grid-template-columns: minmax(0, 720px) 1fr;
+      gap: 14px;
+      padding: 12px 14px;
+      align-items: center;
+    }
+    .live-arena-body canvas {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+      cursor: pointer;
+    }
+    .live-notes {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+    .live-notes h4 { font-size: 13.5px; color: var(--gold); }
+    .live-notes ul { padding-left: 16px; display: grid; gap: 5px; }
+
+    @media (max-width: 1060px) {
+      .player-card, .live-arena-body { grid-template-columns: 1fr; }
+      .stage-box { border-right: none; border-bottom: 1px solid var(--border); }
+      .skill-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 620px) {
+      .skill-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>메이플스토리 & 원신 vs 우리 파이어볼 (프레임별 분리 직접 비교)</h1>
+      <span class="badge">위: 메이플/원신 실제 원본 | 아래: 우리 파이어볼 메이플 레시피 적용 (A/B 머리)</span>
+    </div>
+    <div class="controls">
+      <button class="btn on" id="btn-bg">배경: 다크</button>
+      <a class="btn emerald" href="#ours-section">아래 우리 파이어볼로 이동</a>
+      <a class="btn" href="vfx-codex-shapes.html">12종 스튜디오</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ==================== TOP: REFERENCE (MAPLESTORY / GENSHIN) ==================== -->
+    <div class="game-tabs">
+      <button class="gtab on maple" id="tab-maple" type="button">메이플스토리 실제 WZ 에셋 (12종)</button>
+      <button class="gtab genshin" id="tab-genshin" type="button">원신 실제 인게임 원소폭발 (7종)</button>
+    </div>
+
+    <section class="skill-grid" id="skill-grid"></section>
+
+    <section class="player-card">
+      <div class="stage-box" id="ref-stage-box">
+        <span class="frame-hud" id="ref-hud">F01 / 16</span>
+        <img id="ref-img" alt="Reference frame" />
+      </div>
+      <div class="player-info">
+        <div>
+          <h2 id="ref-title">로딩 중...</h2>
+          <p class="info-sub" id="ref-desc"></p>
+          <div class="meta-row" id="ref-meta"></div>
+          <span class="src-link" id="ref-src"></span>
+        </div>
+        <div class="scrub-bar">
+          <input type="range" id="ref-scrubber" min="0" max="15" value="0" />
+          <div class="play-ctrls">
+            <button class="btn on" id="ref-play" type="button">일시정지</button>
+            <button class="btn" id="ref-prev" type="button">-1프레임</button>
+            <button class="btn" id="ref-next" type="button">+1프레임</button>
+            <button class="btn cyan on" data-ref-spd="1.0" type="button">1.0x</button>
+            <button class="btn cyan" data-ref-spd="0.5" type="button">0.5x</button>
+            <button class="btn cyan" data-ref-spd="0.25" type="button">0.25x</button>
+            <button class="btn cyan" data-ref-spd="0.12" type="button">0.12x 초저속</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="strip-card">
+      <div class="strip-head">
+        <h3 id="ref-strip-title">원본 프레임 분해 시트</h3>
+        <span>프레임 클릭 시 해당 프레임에 고정됩니다</span>
+      </div>
+      <div class="frames-grid" id="ref-frames-grid"></div>
+    </section>
+
+    <!-- ==================== BOTTOM: OUR NEW 12+12 FRAME FIREBALL ==================== -->
+    <section class="sec-divider" id="ours-section">
+      <div>
+        <h2>우리 대마법사 파이어볼 — 메이플 레시피 적용 (머리 고정 + 꼬리 4포즈 x4 / 착탄 10프레임)</h2>
+        <p>메이플 원본 실측값을 따라 만들었습니다. 머리는 크고 거의 고정, 불꽃은 뒤쪽에만 4가지 포즈를 반복, 착탄은 섬광 → 최대 → 식음 → 어두운 재. A는 메이플처럼 어두운 용암 껍질, B는 우리 톤의 밝은 주황 용암구입니다.</p>
+      </div>
+      <div class="game-tabs">
+        <button class="gtab on ours" id="ours-tab-0" type="button">A 투사체 (16f)</button>
+        <button class="gtab ours" id="ours-tab-1" type="button">A 착탄 (10f)</button>
+        <button class="gtab ours" id="ours-tab-2" type="button">B 투사체 (16f)</button>
+        <button class="gtab ours" id="ours-tab-3" type="button">B 착탄 (10f)</button>
+      </div>
+    </section>
+
+    <section class="player-card ours-card">
+      <div class="stage-box" id="ours-stage-box">
+        <span class="frame-hud" id="ours-hud">F01 / 12</span>
+        <img id="ours-img" alt="Our Fireball frame" />
+      </div>
+      <div class="player-info">
+        <div>
+          <h2 id="ours-title">우리 파이어볼 (투사체 비행 12프레임)</h2>
+          <p class="info-sub" id="ours-desc"></p>
+          <div class="meta-row" id="ours-meta"></div>
+        </div>
+        <div class="scrub-bar">
+          <input type="range" id="ours-scrubber" min="0" max="11" value="0" />
+          <div class="play-ctrls">
+            <button class="btn on" id="ours-play" type="button">일시정지</button>
+            <button class="btn" id="ours-prev" type="button">-1프레임</button>
+            <button class="btn" id="ours-next" type="button">+1프레임</button>
+            <button class="btn cyan on" data-ours-spd="1.0" type="button">1.0x</button>
+            <button class="btn cyan" data-ours-spd="0.5" type="button">0.5x</button>
+            <button class="btn cyan" data-ours-spd="0.25" type="button">0.25x</button>
+            <button class="btn cyan" data-ours-spd="0.12" type="button">0.12x 초저속</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="strip-card ours-card">
+      <div class="strip-head">
+        <h3 id="ours-strip-title">우리 파이어볼 — 전체 12개 프레임 분해 시트</h3>
+        <span>각 프레임을 클릭해 불꽃 혀와 연기 침식 변화를 1장씩 확인하세요</span>
+      </div>
+      <div class="frames-grid" id="ours-frames-grid"></div>
+    </section>
+
+    <!-- Live In-Game Meadow Arena Playback of Our 12+12 Frame Fireball -->
+    <section class="live-arena-card">
+      <div class="live-arena-head">
+        <strong>실전 초원 전투 시뮬레이션 — 위 프레임 원화를 실제 게임처럼 60ms 스텝 재생</strong>
+        <div class="controls">
+          <button class="btn on" id="sim-var" type="button">머리: A 메이플 그대로</button>
+          <button class="btn on" id="sim-path" type="button">궤도: S3 지면 롤링 비행</button>
+          <button class="btn" id="sim-spd" type="button">속도 1.0x</button>
+          <button class="btn emerald" id="sim-cast" type="button">지금 발사 (Space)</button>
+        </div>
+      </div>
+      <div class="live-arena-body">
+        <canvas id="sim-cv" width="720" height="405"></canvas>
+        <div class="live-notes">
+          <h4>메이플 레시피 적용 포인트</h4>
+          <ul>
+            <li><strong>비행 (16프레임, 60ms 균일)</strong>: 큰 머리는 거의 고정, 뒤쪽 불꽃 다발만 4가지 포즈(A-B-C-D)를 4번 반복해 빠르게 깜빡입니다.</li>
+            <li><strong>착탄 (10프레임)</strong>: 섬광 2프레임 → 최대 → 식음 → 어두운 재. 크기는 거의 그대로이고 밝기와 침식으로 사라집니다.</li>
+            <li><strong>머리 A/B</strong>: 위 버튼으로 어두운 용암 껍질(A)과 우리 톤의 밝은 주황구(B)를 바꿔 볼 수 있습니다.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    let manifest = { maple: [], genshin: [], ours: [] };
+
+    const BGS = [
+      { key: '', label: '다크' },
+      { key: 'bg-checker', label: '투명 격자' },
+      { key: 'bg-meadow', label: '초원 배경' },
+    ];
+    let bgIdx = 0;
+
+    function applyBg() {
+      const cls = BGS[bgIdx].key;
+      ['ref-stage-box', 'ours-stage-box'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.className = 'stage-box' + (cls ? ' ' + cls : '');
+      });
+      document.querySelectorAll('.f-img-wrap').forEach((w) => {
+        w.className = 'f-img-wrap' + (cls ? ' ' + cls : '');
+      });
+      document.getElementById('btn-bg').textContent = `배경: ${BGS[bgIdx].label}`;
+    }
+
+    // Generic Flipbook Controller (used cleanly for BOTH Top Ref Player & Bottom Ours Player!)
+    function createFlipbookPlayer(prefix) {
+      let skill = null;
+      let curFrame = 0;
+      let playing = true;
+      let speed = 1.0;
+      let timerId = null;
+
+      const elImg = document.getElementById(`${prefix}-img`);
+      const elHud = document.getElementById(`${prefix}-hud`);
+      const elTitle = document.getElementById(`${prefix}-title`);
+      const elDesc = document.getElementById(`${prefix}-desc`);
+      const elMeta = document.getElementById(`${prefix}-meta`);
+      const elSrc = document.getElementById(`${prefix}-src`);
+      const elStripTitle = document.getElementById(`${prefix}-strip-title`);
+      const elGrid = document.getElementById(`${prefix}-frames-grid`);
+      const elScrub = document.getElementById(`${prefix}-scrubber`);
+      const elPlay = document.getElementById(`${prefix}-play`);
+
+      function showFrame(idx) {
+        if (!skill || !skill.frames.length) return;
+        curFrame = (idx + skill.frames.length) % skill.frames.length;
+        const fr = skill.frames[curFrame];
+        elImg.src = fr.src;
+        elHud.textContent = `F${String(fr.index).padStart(2, '0')} / ${skill.frameCount}  |  ${fr.timeMs}ms (지속 ${fr.delayMs}ms)`;
+        elScrub.value = curFrame;
+        elGrid.querySelectorAll('.f-cell').forEach((c, i) => c.classList.toggle('cur', i === curFrame));
+      }
+
+      function scheduleNext() {
+        clearTimeout(timerId);
+        if (!playing || !skill) return;
+        const delay = Math.max(25, Math.round((skill.frames[curFrame]?.delayMs || 60) / speed));
+        timerId = setTimeout(() => {
+          showFrame(curFrame + 1);
+          scheduleNext();
+        }, delay);
+      }
+
+      function pause() {
+        playing = false;
+        elPlay.textContent = '재생';
+        elPlay.classList.remove('on');
+        clearTimeout(timerId);
+      }
+
+      function load(sk, startFrame = 0) {
+        skill = sk;
+        curFrame = startFrame;
+        if (!skill) return;
+        elTitle.textContent = skill.title;
+        elDesc.textContent = `${skill.game} — ${skill.desc}`;
+        elMeta.innerHTML = `
+          <span class="m-chip">총 프레임: <strong>${skill.frameCount}장</strong></span>
+          <span class="m-chip">해상도: <strong>${skill.width} x ${skill.height}px</strong></span>
+          <span class="m-chip">총 재생 시간: <strong>${(skill.totalMs / 1000).toFixed(2)}초 (${skill.totalMs}ms)</strong></span>
+          <span class="m-chip">레이어: <strong>${skill.part}</strong></span>
+          ${skill.motionScore !== undefined ? `<span class="m-chip">프레임간 변화량: <strong>${skill.motionScore}</strong></span>` : ''}
+          ${skill.qa && skill.qa.head_width !== undefined ? `<span class="m-chip">검사: 머리 폭비 <strong>${skill.qa.head_width}</strong> (메이플 0.62) | 같은 포즈 거리 <strong>${skill.qa.tail_same_pose}</strong> (목표 &lt;1) | 다른 포즈 거리 <strong>${skill.qa.tail_other_pose}</strong> (목표 &ge;3)</span>` : ''}
+          ${skill.qa && skill.qa.shapes_per_pose ? `<span class="m-chip">모양 검사: 포즈별 모양 수 <strong>${skill.qa.shapes_per_pose.join(' / ')}</strong> (메이플 12 이상) | 가장 큰 모양 <strong>${skill.qa.largest.join(' / ')}</strong> (메이플 1300~3400) | 연노랑 날개 비중 <strong>${skill.qa.pale_share}</strong> (메이플 0.15)</span>` : ''}
+          ${skill.qa && skill.qa.area_pct ? `<span class="m-chip">검사: 면적 <strong>${skill.qa.area_pct.join(' / ')}</strong>% (메이플 70/98/100/96/93/88/81/76/64/55) | 정점 후 폭 변화 <strong>${skill.qa.width_change_after_F02}%</strong> (메이플 -16%) | 마지막 어두운 비율 <strong>${skill.qa.dark[skill.qa.dark.length - 1]}</strong> (메이플 0.97)</span>` : ''}
+        `;
+        if (elSrc) elSrc.textContent = `출처: ${skill.sourceUrl}`;
+        elStripTitle.textContent = `${skill.title} — 전체 ${skill.frameCount}개 프레임 분해 시트`;
+        elScrub.max = Math.max(0, skill.frames.length - 1);
+
+        elGrid.innerHTML = skill.frames.map((fr, idx) => `
+          <div class="f-cell ${idx === curFrame ? 'cur' : ''}" data-f="${idx}">
+            <div class="f-img-wrap ${BGS[bgIdx].key}">
+              <img src="${fr.src}" alt="Frame ${fr.index}" loading="eager" />
+            </div>
+            <div class="f-meta">
+              <strong>F${String(fr.index).padStart(2, '0')}</strong>
+              <span>${fr.timeMs}ms (${fr.delayMs}ms)</span>
+            </div>
+          </div>
+        `).join('');
+        elGrid.querySelectorAll('.f-cell').forEach((c) => {
+          c.addEventListener('click', () => { pause(); showFrame(Number(c.dataset.f)); });
+        });
+        showFrame(curFrame);
+        scheduleNext();
+      }
+
+      elPlay.addEventListener('click', () => {
+        playing = !playing;
+        elPlay.textContent = playing ? '일시정지' : '재생';
+        elPlay.classList.toggle('on', playing);
+        if (playing) scheduleNext(); else clearTimeout(timerId);
+      });
+      document.getElementById(`${prefix}-prev`).addEventListener('click', () => { pause(); showFrame(curFrame - 1); });
+      document.getElementById(`${prefix}-next`).addEventListener('click', () => { pause(); showFrame(curFrame + 1); });
+      elScrub.addEventListener('input', (e) => { pause(); showFrame(Number(e.target.value)); });
+      document.querySelectorAll(`[data-${prefix}-spd]`).forEach((b) => {
+        b.addEventListener('click', () => {
+          speed = Number(b.getAttribute(`data-${prefix}-spd`));
+          document.querySelectorAll(`[data-${prefix}-spd]`).forEach((x) => x.classList.toggle('on', x === b));
+          if (playing) scheduleNext();
+        });
+      });
+
+      return { load, pause, showFrame };
+    }
+
+    const refPlayer = createFlipbookPlayer('ref');
+    const oursPlayer = createFlipbookPlayer('ours');
+
+    let curGame = 'maple';
+    let curRefIdx = 0;
+    let curOursIdx = 0;
+
+    function renderRefSkills() {
+      const list = manifest[curGame] || [];
+      const grid = document.getElementById('skill-grid');
+      grid.innerHTML = list.map((sk, i) => `
+        <button class="sk-btn ${i === curRefIdx ? 'active' : ''}" data-i="${i}" type="button">
+          <div class="sk-top">
+            <span class="sk-name">${sk.title.split(' (')[0]}</span>
+            <span class="sk-cnt">${sk.frameCount}프레임</span>
+          </div>
+          <div class="sk-meta">${sk.elem} | ${sk.width}x${sk.height} | ${sk.totalMs}ms</div>
+        </button>
+      `).join('');
+      grid.querySelectorAll('.sk-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          curRefIdx = Number(b.dataset.i);
+          renderRefSkills();
+          refPlayer.load(list[curRefIdx], 0);
+        });
+      });
+    }
+
+    function switchGame(g) {
+      curGame = g;
+      curRefIdx = 0;
+      document.getElementById('tab-maple').classList.toggle('on', g === 'maple');
+      document.getElementById('tab-genshin').classList.toggle('on', g === 'genshin');
+      renderRefSkills();
+      refPlayer.load((manifest[curGame] || [])[0], 0);
+    }
+
+    function selectOurs(idx) {
+      curOursIdx = idx;
+      for (let k = 0; k < 4; k++) document.getElementById('ours-tab-' + k).classList.toggle('on', k === idx);
+      oursPlayer.load((manifest.ours || [])[idx], 0);
+    }
+
+    document.getElementById('tab-maple').addEventListener('click', () => switchGame('maple'));
+    document.getElementById('tab-genshin').addEventListener('click', () => switchGame('genshin'));
+    for (let k = 0; k < 4; k++) document.getElementById('ours-tab-' + k).addEventListener('click', () => selectOurs(k));
+    document.getElementById('btn-bg').addEventListener('click', () => { bgIdx = (bgIdx + 1) % BGS.length; applyBg(); });
+
+    // ==================== LIVE IN-GAME MEADOW ARENA SIMULATOR ====================
+    const simCv = document.getElementById('sim-cv');
+    const simCtx = simCv.getContext('2d');
+    const W = 720, H = 405;
+    const HERO = { x: 185, y: 242 };
+    const TARGET = { x: 486, y: 236 };
+    const MONSTERS = [
+      { row: 1, x: 452, y: 210, phase: 0.1 },
+      { row: 8, x: 522, y: 214, phase: 1.3 },
+      { row: 0, x: 486, y: 236, phase: 2.2 },
+      { row: 4, x: 446, y: 262, phase: 3.4 },
+      { row: 2, x: 526, y: 264, phase: 4.5 },
+    ];
+    const simImgs = { flight: [], impact: [] };
+    const simSets = { A: { flight: [], impact: [] }, B: { flight: [], impact: [] } };
+    let simVar = 'A';
+    function setSimVar(v) { simVar = v; simImgs.flight = simSets[v].flight; simImgs.impact = simSets[v].impact; }
+    function loadImg(src) {
+      return new Promise((res) => {
+        const im = new Image();
+        im.onload = () => res(im);
+        im.onerror = () => res(null);
+        im.src = src;
+      });
+    }
+
+    let groundMode = true; // true = S3 Ground Rolling -> S1 Impact; false = Arcing
+    const SIM_SPDS = [1.0, 0.5, 0.25];
+    let simSpdIdx = 0;
+    let simAge = 0, simClock = 0, simShake = 0, simHit = 0, simCastT = 0;
+    const FLY_DUR = 0.54;
+    const IMP_DUR = 0.60; // 10 frames x 60ms
+
+    function recastSim() {
+      simAge = 0; simShake = 0; simHit = 0; simCastT = 0.40;
+    }
+
+    document.getElementById('sim-path').addEventListener('click', (e) => {
+      groundMode = !groundMode;
+      e.target.textContent = groundMode ? '궤도: S3 지면 롤링 비행' : '궤도: 포물선 비행';
+      recastSim();
+    });
+    document.getElementById('sim-spd').addEventListener('click', (e) => {
+      simSpdIdx = (simSpdIdx + 1) % SIM_SPDS.length;
+      e.target.textContent = `속도 ${SIM_SPDS[simSpdIdx]}x`;
+    });
+    document.getElementById('sim-cast').addEventListener('click', recastSim);
+    simCv.addEventListener('click', recastSim);
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') { e.preventDefault(); recastSim(); }
+    });
+
+    function drawSim() {
+      simCtx.clearRect(0, 0, W, H);
+      simCtx.save();
+      if (simShake > 0.2) simCtx.translate((Math.random() - 0.5) * simShake * 1.4, (Math.random() - 0.5) * simShake);
+      if (simImgs.meadow) simCtx.drawImage(simImgs.meadow, 0, 0, W, H);
+
+      // Shadows
+      simCtx.fillStyle = 'rgba(12, 18, 30, 0.34)';
+      simCtx.beginPath(); simCtx.ellipse(HERO.x, HERO.y + 8, 22, 9, 0, 0, Math.PI * 2); simCtx.fill();
+      for (const m of MONSTERS) {
+        simCtx.beginPath(); simCtx.ellipse(m.x, m.y + 8, 20, 8, 0, 0, Math.PI * 2); simCtx.fill();
+      }
+      // Hero
+      if (simImgs.heroAct && simCastT > 0) {
+        const cw = simImgs.heroAct.width / 12, ch = simImgs.heroAct.height / 4;
+        simCtx.drawImage(simImgs.heroAct, Math.min(5, Math.floor((1 - simCastT / 0.40) * 6)) * cw, 0, cw, ch, HERO.x - 40, HERO.y - 64, 80, 80);
+      } else if (simImgs.heroMain) {
+        const cw = simImgs.heroMain.width / 11, ch = simImgs.heroMain.height / 9;
+        simCtx.drawImage(simImgs.heroMain, (Math.floor(simClock * 5) % 4) * cw, 0, cw, ch, HERO.x - 40, HERO.y - 64, 80, 80);
+      }
+      // Monsters
+      if (simImgs.monsters) {
+        const fw = simImgs.monsters.width / 4, fh = simImgs.monsters.height / 16;
+        for (const m of [...MONSTERS].sort((a, b) => a.y - b.y)) {
+          const col = simHit > 0 ? 2 : (Math.floor(simClock * 3.5 + m.phase) % 2);
+          simCtx.save();
+          if (simHit > 0) simCtx.filter = 'brightness(1.65)';
+          simCtx.drawImage(simImgs.monsters, col * fw, m.row * fh, fw, fh, m.x - 30, m.y - 48, 60, 60);
+          simCtx.restore();
+        }
+      }
+
+      // TRUE 60ms FRAME-BY-FRAME FIREBALL PLAYBACK!
+      const sx = HERO.x + 26, sy = HERO.y - 12;
+      if (simAge < FLY_DUR && simImgs.flight.length > 0) {
+        const u = Math.max(0, Math.min(1, simAge / FLY_DUR));
+        const fIdx = Math.floor(simAge / 0.06) % simImgs.flight.length;
+        const fr = simImgs.flight[fIdx];
+        const px = sx + (TARGET.x - sx) * u;
+        const py = groundMode
+          ? (TARGET.y + 8) - Math.abs(Math.sin(u * Math.PI * 3.0)) * 7
+          : sy + (TARGET.y - sy) * u - Math.sin(u * Math.PI) * 52;
+        if (fr) {
+          // Draw with leading head aligned cleanly at (px, py)
+          const dh = 150, dw = dh * (450 / 320);
+          simCtx.drawImage(fr, px - dw * (316 / 450), py - dh * 0.5, dw, dh);
+        }
+      } else if (simAge >= FLY_DUR && simAge < FLY_DUR + IMP_DUR && simImgs.impact.length > 0) {
+        const impT = simAge - FLY_DUR;
+        const fIdx = Math.min(simImgs.impact.length - 1, Math.floor(impT / 0.06));
+        const fr = simImgs.impact[fIdx];
+        if (fr) {
+          const dw = 240, dh = 240;
+          simCtx.drawImage(fr, TARGET.x - dw * 0.5, (TARGET.y - 8) - dh * (172 / 340), dw, dh);
+        }
+      }
+      simCtx.restore();
+    }
+
+    window.__compareTest = {
+      openCompare(refIdx = 1, oursIdx = 1, frameIdx = 2, simSec = 0.56) {
+        switchGame('maple');
+        curRefIdx = refIdx;
+        renderRefSkills();
+        refPlayer.load(manifest.maple[refIdx], frameIdx);
+        refPlayer.pause();
+        selectOurs(oursIdx);
+        oursPlayer.showFrame(frameIdx);
+        oursPlayer.pause();
+        simAge = simSec;
+        simHit = simSec >= FLY_DUR && simSec < FLY_DUR + 0.18 ? 0.12 : 0;
+        simShake = 0;
+        drawSim();
+      },
+      scrollY: (y) => window.scrollTo(0, y),
+    };
+
+    fetch('./ref-frames/manifest.json')
+      .then((r) => r.json())
+      .then(async (data) => {
+        manifest = data;
+        document.getElementById('tab-maple').textContent = `메이플스토리 실제 WZ 에셋 (${data.maple.length}종)`;
+        document.getElementById('tab-genshin').textContent = `원신 실제 인게임 원소폭발 (${data.genshin.length}종)`;
+        switchGame('maple');
+        selectOurs(0);
+
+        const [meadow, heroMain, heroAct, monsters] = await Promise.all([
+          loadImg('./art-preview/bg-meadow.webp'),
+          loadImg('./art-preview/cute-hero-main.webp'),
+          loadImg('./art-preview/cute-hero-actions.webp'),
+          loadImg('./art-preview/cute-monsters.webp'),
+        ]);
+        simImgs.meadow = meadow; simImgs.heroMain = heroMain; simImgs.heroAct = heroAct; simImgs.monsters = monsters;
+        if (data.ours && data.ours.length >= 4) {
+          const L = (i) => Promise.all(data.ours[i].frames.map((f) => loadImg(f.src)));
+          simSets.A.flight = await L(0); simSets.A.impact = await L(1);
+          simSets.B.flight = await L(2); simSets.B.impact = await L(3);
+          setSimVar('A');
+        }
+        document.getElementById('sim-var').addEventListener('click', (e) => {
+          setSimVar(simVar === 'A' ? 'B' : 'A');
+          e.target.textContent = simVar === 'A' ? '머리: A 메이플 그대로' : '머리: B 우리 톤';
+          recastSim();
+        });
+
+        let last = performance.now();
+        let hitTriggered = false;
+        function tick(now) {
+          const dt = Math.min(0.05, (now - last) / 1000) * SIM_SPDS[simSpdIdx];
+          last = now;
+          simClock += dt;
+          simAge += dt;
+          if (simAge >= FLY_DUR && !hitTriggered) {
+            hitTriggered = true; simShake = 9; simHit = 0.16;
+          }
+          if (simAge >= FLY_DUR + IMP_DUR + 0.45) {
+            simAge = 0; hitTriggered = false; simCastT = 0.40;
+          }
+          simShake = Math.max(0, simShake - dt * 22);
+          simHit = Math.max(0, simHit - dt);
+          simCastT = Math.max(0, simCastT - dt);
+          drawSim();
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+  </script>
+</body>
+</html>

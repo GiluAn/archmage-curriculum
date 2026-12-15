@@ -1,0 +1,339 @@
+{
+  "category": {
+    "id": "06-open-source-libraries-assets",
+    "code": "CAT-06",
+    "pillar": "making",
+    "name": "오픈소스 VFX 라이브러리 & CC0/MIT 무료 에셋 팩",
+    "short": "오픈소스 / CC0",
+    "desc": "웹 Canvas/JS에 바로 참고하거나 커스텀 적용할 수 있는 MIT/CC0 오픈소스 VFX 코드 및 스프라이트 팩"
+  },
+  "count": 18,
+  "items": [
+    {
+      "category": "06-open-source-libraries-assets",
+      "pillar": "making",
+      "title": "patch-gg/pixelfx - 코드 기반 244개 픽셀 아트 VFX 라이브러리 (MIT)",
+      "url": "https://github.com/patch-gg/pixelfx",
+      "format": "GitHub (MIT)",
+      "lang": "EN",
+      "source_name": "GitHub / patch-gg",
+      "summary_ko": "이미지 파일 없이 순수 JS/Canvas 코드로 244개 픽셀 VFX(화염, 폭발, 번개, 얼음, 신성, 암흑, 마법진, 충격파)를 생성하는 MIT 오픈소스다.",
+      "game_apply_ko": "현재 우리 게임 public/pixelfx/에 직접 벤더링하여 4대 마법 x 6등급(C~EX)의 핵심 렌더링 엔진으로 사용 중.",
+      "verified_fact": "",
+      "tags": [
+        "MIT",
+        "pixelfx",
+        "244종",
+        "적용완료"
+      ],
+      "id": "VFX-079"
+    },
+    {
+      "category": "06-open-source-libraries-assets",
+      "pillar": "making",
+      "title": "Jeff-FX-forge - 순수 JS 픽셀 전투 VFX 31종 생성기 (MIT)",
+      "url": "https://github.com/Smidle/Jeff-FX-forge",
+      "format": "GitHub (MIT)",
+      "lang": "EN",
+      "source_name": "GitHub / jeffstudio-dev",
+      "summary_ko": "의존성 없는 순수 JavaScript로 참격, 화염구, 번개, 빙결, 폭발 등 31종의 RPG 전투 픽셀 VFX를 실시간 렌더링하는 오픈소스다.",
+      "game_apply_ko": "단일 파일 Canvas2D 구조에서 턴제/액션 전투 스킬 연출과 타격 프레임을 경량화하는 코드 패턴 참고.",
+      "verified_fact": "",
+      "tags": [
+        "MIT",
+        "전투VFX",
+        "순수JS"
+      ],
+      "id": "VFX-080"
+    },
+    {
+      "category": "06-open-source-libraries-assets",
+      "pillar": "making",
+      "title": "vetyj2/open-RPGFXS - 315종 오픈 RPG 마법 이펙트 시트 + SFX (CC0)",
+      "url": "https://github.com/vetyj2/open-RPGFXS",
+      "format": "GitHub (CC0)",
+      "lang": "EN",
+      "source_name": "GitHub / vetyj2",
+      "summary_ko": "화염, 빙결, 번개, 성광, 암흑 등 클래식 RPG 스타일 마법 애니메이션 스프라이트 시트와 효과음을 CC0로 공개한 저장소다.",
+      "game_apply_ko": "Track B(CC0 에셋 리터치) 실험에서 확인했듯, 기존 스프라이트 시트의 프레임 구성과 색조 보정 파이프라인 벤치마킹에 유용.",
+      "verified_fact": "",
+      "tags": [
+        "CC0",
+        "RPG이펙트",
+        "스프라이트시트"
+      ],
+      "id": "VFX-081"
+    },
+    {
+      "category": "06-open-source-libraries-assets",
+      "pillar": "making",
+      "title": "Kenney.nl - Particle Pack 공식 배포 페이지 (CC0 80+ 텍스처)",
+      "url": "https://kenney.nl/assets/particle-pack",
+      "format": "CC0 에셋",
+      "lang": "EN",
+      "source_name": "Kenney.nl",
+      "summary_ko": "게임 개발계의 표준 CC0 텍스처 팩으로 연기, 불꽃, 스파크, 마법 링, 별빛, 충격파 마스크 80여 종을 퍼블릭 도메인으로 제공한다.",
+      "game_apply_ko": "고해상도 카툰/스타일라이즈드 트랙에서 노이즈/스파크/충격파 링의 베이스 알파 마스크 소스로 즉시 상용 활용 가능.",
+      "verified_fact": "",
+      "tags": [
+        "CC0",
+        "Kenney",
+        "파티클텍스처"
+      ],
+      "id": "VFX-082"
+    },
+    {
+      "category": "06-open-source-libraries-assets",
+      "pillar": "making",
+      "title": "Calinou/kenney-particle-pack - Kenney 파티클 팩 GitHub 미러 (CC0)",
+      "url": "https://github.com/Calinou/kenney-particle-pack",
+      "format": "GitHub (CC0)",
+      "lang": "EN",
+      "source_name": "GitHub / Calinou",
+      "summary_ko": "Kenney Particle Pack의 모든 PNG 텍스처(화염, 연기, 마법, 별빛)를 GitHub에서 직접 파일 단위로 조회하고 내려받을 수 있게 정리한 저장소다.",
+      "game_apply_ko": "우리 프로젝트 public/cc0-vfx/에 필요한 연기/스파크/링 PNG를 버전 관리 가능하게 도입할 때 출처 추적용으로 활용.",
+      "verified_fact": "",
+      "tags": [
+        "CC0",
+        "Kenney미러",
+        "PNG팩"
+      ],
+      "id": "VFX-083"
+    },
+    {
+      "category": "06-open-source-libraries-assets",
+      "pillar": "making",
+      "title": "shorepine/kenney & subsoap/kenney_particle_pack_defold (CC0)",
+      "url": "https://github.com/subsoap/kenney_particle_pack_defold",
+      "format": "GitHub (CC0)",
+      "lang": "EN",
+      "source_name": "GitHub / subsoap",
+      "summary_ko": "Kenney 파티클 텍스처를 실제 게임용 화염/연기/마법 이미터 프리셋으로 조립해 둔 오픈소스 구현 예시 모음이다.",
+      "game_apply_ko": "단순 텍스처 1장을 어떤 수명/회전/스케일/블렌드 커브로 조립해야 진짜 마법처럼 보이는지 프리셋 수치를 참고.",
+      "verified_fact": "",
+      "tags": [
+        "CC0",
+        "이미터프리셋",
+        "조립예시"
+      ],
+      "id": "VFX-084"
+    },
+    {
+      "category": "06-open-source-libraries-assets",
+      "pillar": "making",
+      "title": "drawcall/Proton - 경량 JavaScript 파티클 애니메이션 엔진 (MIT)",
+      "url": "https://github.com/drawcall/Proton",
+      "format": "GitHub (MIT)",
+      "lang": "EN",
+      "source_name": "GitHub / drawcall",
+      "summary_ko": "HTML5 Canvas/WebGL/PixiJS에서 동작하는 성숙한 MIT JS 파티클 엔진으로 중력, 반발력, 소용돌이(Vortex), 컬러 트윈 행동을 내장한다.",
+      "game_apply_ko": "복잡한 물리 기반 마법 입자(블랙홀 흡인, 유성우 중력 낙하, 화염 상승 기류)를 짤 때 Behavior 아키텍처 참고.",
+      "verified_fact": "",
+      "tags": [
+        "MIT",
+        "JS파티클엔진",
+        "물리행동"
+      ],
+      "id": "VFX-085"
+    },
+    {
+      "category": "06-open-source-libraries-assets",
+      "pillar": "making",
+      "title": "tsparticles/tsparticles - 고성능 웹 파티클 라이브러리 (MIT)",
+      "url": "https://github.com/tsparticles/tsparticles",
+      "format": "GitHub (MIT)",
+      "lang": "EN",
+      "source_name": "GitHub / tsParticles",
+      "summary_ko": "TypeScript/Canvas 기반 웹 파티클 생태계 표준 라이브러리로 트레일, 어트랙터, 에미터 체이닝, 60fps 오브젝트 풀링 최적화를 제공한다.",
+      "game_apply_ko": "모바일 브라우저에서 수백 개 입자가 동시 폭발해도 GC 끊김이 없도록 오브젝트 풀링과 배치 드로우 패턴을 참고.",
+      "verified_fact": "",
+      "tags": [
+        "MIT",
+        "TypeScript",
+        "성능최적화"
+      ],
+      "id": "VFX-086"
+    },
+    {
+      "category": "06-open-source-libraries-assets",
+      "pillar": "making",
+      "title": "MapleRecall/html5-particles - 경량 HTML5 Canvas 파티클 생성기",
+      "url": "https://github.com/MapleRecall/html5-particles",
+      "format": "GitHub (오픈소스)",
+      "lang": "EN",
+      "source_name": "GitHub / MapleRecall",
+      "summary_ko": "의존성 없는 순수 HTML5 Canvas에서 화염/폭발/스파크 파티클을 빠르게 프로토타이핑하는 경량 코드 베이스다.",
+      "game_apply_ko": "가벼운 실험 페이지(vfx-test.html)에서 빠르게 파티클 물리 수식을 테스트할 때 참고.",
+      "verified_fact": "",
+      "tags": [
+        "HTML5Canvas",
+        "경량코드",
+        "프로토타입"
+      ],
+      "id": "VFX-087"
+    },
+    {
+      "category": "06-open-source-libraries-assets",
+      "pillar": "making",
+      "title": "rehan-remade/hollow-crown - 메이플풍 픽셀 RPG 오픈소스 (MIT)",
+      "url": "https://github.com/rehan-remade/hollow-crown",
+      "format": "GitHub (MIT)",
+      "lang": "EN",
+      "source_name": "GitHub / rehan-remade",
+      "summary_ko": "메이플스토리에서 영감을 받은 웹 픽셀 액션 RPG 오픈소스로, 12fps 액팅 타이밍, 히트스톱, 데미지 플로팅, 스킬 이펙트 구조를 직접 열람할 수 있다.",
+      "game_apply_ko": "우리 게임이 지향하는 메이플풍 2D 횡스크롤/아레나 타격감과 스킬 시전-히트스톱 연동 구조의 실전 코드 레퍼런스.",
+      "verified_fact": "",
+      "tags": [
+        "MIT",
+        "메이플풍",
+        "12fps",
+        "히트스톱"
+      ],
+      "id": "VFX-088"
+    },
+    {
+      "category": "06-open-source-libraries-assets",
+      "pillar": "making",
+      "title": "HuggingFace Dataset - nyuuzyou/OpenGameArt-CC0",
+      "url": "https://huggingface.co/datasets/nyuuzyou/OpenGameArt-CC0",
+      "format": "CC0 데이터셋",
+      "lang": "EN",
+      "source_name": "Hugging Face",
+      "summary_ko": "OpenGameArt의 퍼블릭 도메인(CC0) 게임 에셋들을 메타데이터와 함께 검색/조회할 수 있게 인덱싱한 오픈 데이터셋이다.",
+      "game_apply_ko": "저작권 걱정 없는 100% CC0 마법/폭발/아이콘 소스를 대량 탐색할 때 라이선스 검증 시간을 대폭 단축.",
+      "verified_fact": "",
+      "tags": [
+        "CC0",
+        "OpenGameArt",
+        "데이터셋"
+      ],
+      "id": "VFX-089"
+    },
+    {
+      "category": "06-open-source-libraries-assets",
+      "pillar": "making",
+      "title": "OpenGameArt.org - 오픈 게임 아트 공식 저장소",
+      "url": "https://opengameart.org",
+      "format": "에셋 포털",
+      "lang": "EN",
+      "source_name": "OpenGameArt",
+      "summary_ko": "CC0 및 CC-BY 라이선스의 2D 폭발, 파이어볼, 번개, 얼음, 마법진 스프라이트 시트와 효과음이 가장 많이 축적된 무료 에셋 포털이다.",
+      "game_apply_ko": "라이선스 필터를 CC0로 고정해 Ansimuz, CodeManu 등의 고품질 픽셀/2D 마법 시트를 확보하는 기본 채널.",
+      "verified_fact": "",
+      "tags": [
+        "OpenGameArt",
+        "CC0검색",
+        "스프라이트"
+      ],
+      "id": "VFX-090"
+    },
+    {
+      "category": "06-open-source-libraries-assets",
+      "pillar": "making",
+      "title": "Paistra - 2D Spell Effects: Free VFX (CC0)",
+      "url": "https://paistra.com/assets/2d-spell-effects",
+      "format": "CC0 에셋",
+      "lang": "EN",
+      "source_name": "Paistra",
+      "summary_ko": "화염구, 번개 구체, 암흑 폭발 등 2D 마법 이펙트 PNG/GIF 스프라이트 시트를 CC0 라이선스로 무료 배포하는 큐레이션 페이지다.",
+      "game_apply_ko": "속성별 기본 투사체와 폭발 프레임 수(8~12프레임) 및 해상도 규격(64x64/128x128) 벤치마킹 소스.",
+      "verified_fact": "",
+      "tags": [
+        "CC0",
+        "2D마법시트",
+        "투사체폭발"
+      ],
+      "id": "VFX-091"
+    },
+    {
+      "category": "06-open-source-libraries-assets",
+      "pillar": "making",
+      "title": "SpritePilot - Free Pixel Art Effects: Explosion, Fire & Smoke (CC0)",
+      "url": "https://spritepilot.com/free-game-assets/effects",
+      "format": "CC0 에셋",
+      "lang": "EN",
+      "source_name": "SpritePilot",
+      "summary_ko": "폭발, 불꽃, 연기, 마법 투사체, 참격 픽셀 아트 이펙트 스프라이트 시트를 CC0 퍼블릭 도메인으로 무료 제공한다.",
+      "game_apply_ko": "픽셀 이펙트 실루엣과 연기 흩어짐 프레임을 실제 PNG로 뜯어보며 우리 코드 이펙트 퀄리티와 1:1 비교하는 기준.",
+      "verified_fact": "",
+      "tags": [
+        "CC0",
+        "픽셀시트",
+        "화염연기폭발"
+      ],
+      "id": "VFX-092"
+    },
+    {
+      "category": "06-open-source-libraries-assets",
+      "pillar": "making",
+      "title": "Skulitom (itch.io) - Pixel Art Explosion Sprite Sheet (Free, CC0)",
+      "url": "https://skulitom.itch.io/pixel-art-explosion-sprite-sheet",
+      "format": "CC0 에셋",
+      "lang": "EN",
+      "source_name": "itch.io / Skulitom",
+      "summary_ko": "깔끔한 4색 팔레트와 선명한 충격파 링을 갖춘 CC0 픽셀 폭발 스프라이트 시트 무료 배포 페이지다.",
+      "game_apply_ko": "폭발 프레임별 크기 증가율과 팔레트 4단계 변화(백 -> 황 -> 주황 -> 짙은 회갈색 연기) 비율 참고.",
+      "verified_fact": "",
+      "tags": [
+        "CC0",
+        "itch.io",
+        "픽셀폭발"
+      ],
+      "id": "VFX-093"
+    },
+    {
+      "category": "06-open-source-libraries-assets",
+      "pillar": "making",
+      "title": "itch.io 무료 2D VFX 에셋 큐레이션 (tag-2d / tag-vfx)",
+      "url": "https://itch.io/game-assets/free/tag-2d/tag-vfx",
+      "format": "에셋 허브",
+      "lang": "EN",
+      "source_name": "itch.io",
+      "summary_ko": "전 세계 인디 픽셀/2D 아티스트들이 올리는 무료 2D 마법, 타격, 오라, 스킬 이펙트 팩(Spellspark, PVFX Foundry 등)을 모아둔 허브다.",
+      "game_apply_ko": "우리 디자인 톤(어두운 외곽선 + 쨍한 채도)에 맞는 외부 에셋을 찾아 리터치(Track B)할 때 최우선 탐색처.",
+      "verified_fact": "",
+      "tags": [
+        "itch.io",
+        "무료VFX",
+        "리터치소스"
+      ],
+      "id": "VFX-094"
+    },
+    {
+      "category": "06-open-source-libraries-assets",
+      "pillar": "making",
+      "title": "itch.io 무료 화염/마법 픽셀 에셋 (tag-fire / tag-magic / tag-pixel-art)",
+      "url": "https://itch.io/game-assets/free/tag-magic/tag-pixel-art",
+      "format": "에셋 허브",
+      "lang": "EN",
+      "source_name": "itch.io",
+      "summary_ko": "파이어볼, 얼음 가시, 번개, 마법진, 힐링 오라 등 마법 전용 무료 픽셀 아트 스프라이트 팩 모음이다.",
+      "game_apply_ko": "신규 마법 속성 추가 시 기존 픽셀 아티스트들이 각 속성을 몇 프레임, 어떤 색조로 표현했는지 빠르게 조사.",
+      "verified_fact": "",
+      "tags": [
+        "itch.io",
+        "마법픽셀",
+        "속성팩"
+      ],
+      "id": "VFX-095"
+    },
+    {
+      "category": "06-open-source-libraries-assets",
+      "pillar": "making",
+      "title": "ellisonleao/magictools - 오픈소스 게임 개발 툴 & VFX 리소스 총람",
+      "url": "https://github.com/ellisonleao/magictools/blob/main/README.md",
+      "format": "GitHub 큐레이션",
+      "lang": "EN",
+      "source_name": "GitHub / magictools",
+      "summary_ko": "파티클 에디터, 스프라이트 시트 패커, 픽셀 툴, 무료 사운드/VFX 리소스 등 오픈소스 게임 개발 도구 수백 종을 분류해 둔 어썸 리스트다.",
+      "game_apply_ko": "스프라이트 패킹, 팔레트 변환, WebGL 셰이더 파이프라인 도입 시 검증된 오픈소스 도구를 선정하는 참고 목록.",
+      "verified_fact": "",
+      "tags": [
+        "AwesomeList",
+        "오픈소스툴",
+        "파이프라인"
+      ],
+      "id": "VFX-096"
+    }
+  ]
+}

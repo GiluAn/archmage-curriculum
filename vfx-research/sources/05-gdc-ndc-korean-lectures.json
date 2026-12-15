@@ -1,0 +1,215 @@
+{
+  "category": {
+    "id": "05-gdc-ndc-korean-lectures",
+    "code": "CAT-05",
+    "pillar": "making",
+    "name": "GDC / NDC 강연 & 국내 실무 VFX 강의",
+    "short": "GDC / NDC / 강의",
+    "desc": "GDC Vault, 넥슨 NDC, 린반, 콜로소, 주뚱, CGENTRY 등 현업 VFX 디렉터 및 아티스트 강연 자료"
+  },
+  "count": 11,
+  "items": [
+    {
+      "category": "05-gdc-ndc-korean-lectures",
+      "pillar": "making",
+      "title": "GDC Vault - Visual Effects Bootcamp: Artistic Principles of VFX",
+      "url": "https://www.gdcvault.com/play/1023943/Visual-Effects-Bootcamp-Artistic-Principles",
+      "format": "GDC 강연",
+      "lang": "EN",
+      "source_name": "GDC Vault (Blizzard / Riot)",
+      "summary_ko": "블리자드(Hadidjah Chamberlain)와 라이엇(Jason Keyser)이 공동 발표한 전설의 GDC 강연으로, 게임플레이-형태-타이밍-명도-색채 5대 VFX 원칙을 하스스톤/LoL 사례로 해부한다.",
+      "game_apply_ko": "우리 게임 VFX 품질 평가표의 절대 기준: ① 0.1초 내 판정 인지 ② 명도 3단 대비 ③ 비대칭 실루엣 ④ 선-팽창-후-침식 타이밍.",
+      "verified_fact": "",
+      "tags": [
+        "GDC",
+        "블리자드",
+        "라이엇",
+        "VFX5원칙"
+      ],
+      "id": "VFX-068"
+    },
+    {
+      "category": "05-gdc-ndc-korean-lectures",
+      "pillar": "making",
+      "title": "GDC Vault - Overwatch: The Elusive Goal (Play by Sound & Visual Clarity)",
+      "url": "https://gdcvault.com/play/1023317/Overwatch-The-Elusive-Goal-Play",
+      "format": "GDC 강연",
+      "lang": "EN",
+      "source_name": "GDC Vault (Blizzard)",
+      "summary_ko": "오버워치처럼 혼전 상황에서 수많은 스킬이 쏟아질 때 위험도와 등급에 따라 시각/청각 우선순위를 제어하는 설계 철학을 다룬다.",
+      "game_apply_ko": "키우기 RPG에서 자동 시전 마법이 겹칠 때 화면 피로도를 줄이고 상위 등급(SS/EX) 마법만 임팩트를 강조하는 우선순위 규칙에 적용.",
+      "verified_fact": "",
+      "tags": [
+        "GDC",
+        "오버워치",
+        "혼전가독성",
+        "우선순위"
+      ],
+      "id": "VFX-069"
+    },
+    {
+      "category": "05-gdc-ndc-korean-lectures",
+      "pillar": "making",
+      "title": "RealTimeVFX - Useful Free GDC Talks (무료 GDC VFX 강연 총정리)",
+      "url": "https://realtimevfx.com/t/useful-free-gdc-talks/219",
+      "format": "강연 큐레이션",
+      "lang": "EN",
+      "source_name": "RealTimeVFX",
+      "summary_ko": "디아블로3(Julian Love), LoL, 오버워치, 인퍼머스 등 무료로 볼 수 있는 역대 최고의 GDC 게임 VFX 강연 링크를 집대성한 명예의 전당 스레드다.",
+      "game_apply_ko": "디아블로3의 '마법 시전 시 지면 균열+조명+파편 동시 연동'과 '스킬 파워 스케일링' 원칙을 추가 심화 학습할 때 필수 관문.",
+      "verified_fact": "",
+      "tags": [
+        "GDC모음",
+        "디아블로3",
+        "VFX명강연"
+      ],
+      "id": "VFX-070"
+    },
+    {
+      "category": "05-gdc-ndc-korean-lectures",
+      "pillar": "making",
+      "title": "RealTimeVFX - VFX for Mobile Games and Apps (AKA The Juice)",
+      "url": "https://realtimevfx.com/t/vfx-for-mobile-games-and-app-aka-the-juice/10766",
+      "format": "실무 토론",
+      "lang": "EN",
+      "source_name": "RealTimeVFX",
+      "summary_ko": "작은 모바일 화면에서 손맛(Game Juice: 히트스톱, 화면 흔들림, 과장된 플래시, 간결한 실루엣)을 극대화하는 모바일 특화 VFX 기법을 정리한다.",
+      "game_apply_ko": "우리 게임은 390x844 모바일 세로 화면이 주 무대이므로 미세한 디테일보다 큼직한 실루엣, 짧은 히트스톱, 강한 코어 대비를 최우선.",
+      "verified_fact": "",
+      "tags": [
+        "모바일VFX",
+        "GameJuice",
+        "히트스톱"
+      ],
+      "id": "VFX-071"
+    },
+    {
+      "category": "05-gdc-ndc-korean-lectures",
+      "pillar": "making",
+      "title": "[NDC] 게임 이펙트를 시작하는 법 (넥슨 개발자 컨퍼런스 공식 영상)",
+      "url": "https://www.youtube.com/watch?v=2jlaUT5uGSI",
+      "format": "NDC 강연",
+      "lang": "KO",
+      "source_name": "Nexon NDC",
+      "summary_ko": "넥슨 현업 VFX 아티스트가 게임 이펙트의 역할(타격감, 판정 전달, 세계관 표현)과 초보자가 흔히 저지르는 실수(과한 글로우, 밋밋한 타이밍)를 짚어준다.",
+      "game_apply_ko": "우리 게임 초기 시안에서 겪은 '크기만 키운 밋밋함'과 '후반부 깨짐/과발광' 문제를 진단하고 교정하는 실무 체크리스트로 활용.",
+      "verified_fact": "",
+      "tags": [
+        "NDC",
+        "넥슨",
+        "타격감",
+        "실무입문"
+      ],
+      "id": "VFX-072"
+    },
+    {
+      "category": "05-gdc-ndc-korean-lectures",
+      "pillar": "making",
+      "title": "Coloso - VFX 아티스트 이기송의 아티스틱 게임 이펙트 테크닉",
+      "url": "https://www.youtube.com/watch?v=9e4YHHlxqOE",
+      "format": "국내 강의",
+      "lang": "KO",
+      "source_name": "Coloso / 이기송",
+      "summary_ko": "국내 정상급 VFX 아티스트 이기송의 무료 공개 강의로, 단순 파티클 나열을 넘어 아티스틱한 형태감과 리듬감을 살리는 이펙트 설계를 다룬다.",
+      "game_apply_ko": "파티클 개수를 무작정 늘리는 대신 핵심 히어로 형태(Hero Shape) 1~2개와 보조 입자의 주종 관계를 명확히 설정.",
+      "verified_fact": "",
+      "tags": [
+        "콜로소",
+        "이기송",
+        "히어로형태",
+        "한국어"
+      ],
+      "id": "VFX-073"
+    },
+    {
+      "category": "05-gdc-ndc-korean-lectures",
+      "pillar": "making",
+      "title": "Coloso - 김충겸 무료특강: 파티클 시스템만을 활용한 2D 이펙트 제작",
+      "url": "https://coloso.co.kr/products/free-gamegraphic-kimchungkyeom",
+      "format": "국내 특강",
+      "lang": "KO",
+      "source_name": "Coloso / 김충겸",
+      "summary_ko": "복잡한 3D 메쉬 없이 2D 파티클 시스템과 텍스처 조합만으로 완성도 높은 게임 마법/타격 이펙트를 뽑아내는 실무 노하우 특강이다.",
+      "game_apply_ko": "2D Canvas 기반인 우리 프로젝트에서 최소 리소스로 최대 퀄리티를 내는 2D 파티클 레이어 설계에 직접 부합.",
+      "verified_fact": "",
+      "tags": [
+        "콜로소",
+        "2D파티클",
+        "김충겸"
+      ],
+      "id": "VFX-074"
+    },
+    {
+      "category": "05-gdc-ndc-korean-lectures",
+      "pillar": "making",
+      "title": "주뚱 - 2D 이펙트 드로잉 튜토리얼 (연기/폭발 실전)",
+      "url": "https://www.youtube.com/watch?v=f38SW5yul4A",
+      "format": "국내 튜토리얼",
+      "lang": "KO",
+      "source_name": "주뚱",
+      "summary_ko": "국내 인기 2D FX 크리에이터 주뚱이 2D 연기/폭발의 덩어리 잡기, 프레임 변화, 외곽 강약 조절을 짧고 명쾌하게 시연한다.",
+      "game_apply_ko": "폭발 후 남는 연기가 동그란 원이 아니라 덩어리진 구름 실루엣으로 흩어지게 만드는 드로잉 감각 참고.",
+      "verified_fact": "",
+      "tags": [
+        "주뚱",
+        "2D드로잉",
+        "연기표현"
+      ],
+      "id": "VFX-075"
+    },
+    {
+      "category": "05-gdc-ndc-korean-lectures",
+      "pillar": "making",
+      "title": "린반의 게임이펙트 - 언리얼5 스타일라이즈드 무료강의 (인프런)",
+      "url": "https://www.inflearn.com/course/%EB%A6%B0%EB%B0%98%EC%9D%98%EA%B2%8C%EC%9E%84%EC%9D%B4%ED%8E%99%ED%8A%B8%EC%96%B8%EB%A6%AC%EC%96%BC5-%EC%8A%A4%ED%83%80%EC%9D%BC%EB%9D%BC%EC%9D%B4%EC%A6%88%EB%93%9C?cid=338307",
+      "format": "국내 강의",
+      "lang": "KO",
+      "source_name": "린반 / 인프런",
+      "summary_ko": "넥슨 FX 파트장 출신 린반 강사의 스타일라이즈드 이펙트 강의로, 번개/스킬 이펙트의 텍스처 제작부터 타이밍/연출 조립까지 다룬다.",
+      "game_apply_ko": "한국형 RPG(메이플/던파/키우기류) 유저들이 선호하는 화려하고 깔끔한 스타일라이즈드 마법 감성 기준 참고.",
+      "verified_fact": "",
+      "tags": [
+        "린반",
+        "스타일라이즈드",
+        "한국RPG감성"
+      ],
+      "id": "VFX-076"
+    },
+    {
+      "category": "05-gdc-ndc-korean-lectures",
+      "pillar": "making",
+      "title": "CGENTRY - 2D 이펙트 시퀀스 소스 제작 초급/고급(다이나믹) 강좌",
+      "url": "https://www.youtube.com/watch?v=s8msP93IvN4",
+      "format": "국내 강의",
+      "lang": "KO",
+      "source_name": "CGENTRY",
+      "summary_ko": "국내 게임 그래픽 아카데미 CGENTRY의 시퀀스 스프라이트 제작 및 다이나믹 스킬 연출 강의 프리뷰로 프레임 시퀀스 설계법을 보여준다.",
+      "game_apply_ko": "마법 시퀀스를 8~16프레임 스프라이트 시트로 구울 때 프레임 간 이동량(Spacing) 가속/감속 곡선 참고.",
+      "verified_fact": "",
+      "tags": [
+        "CGENTRY",
+        "시퀀스소스",
+        "스프라이트"
+      ],
+      "id": "VFX-077"
+    },
+    {
+      "category": "05-gdc-ndc-korean-lectures",
+      "pillar": "making",
+      "title": "EP-06 - VFX for Games 인터뷰 (Simon Schreibt)",
+      "url": "https://www.youtube.com/watch?v=4Mf9AoH1XfM",
+      "format": "인터뷰 팟캐스트",
+      "lang": "EN",
+      "source_name": "Jack the Generalist",
+      "summary_ko": "테크니컬 아티스트 Simon Schreibt가 실무 게임 VFX에서 가독성, 성능, 아트 디렉션 균형을 어떻게 맞추는지 깊이 있게 이야기한다.",
+      "game_apply_ko": "웹/모바일 2D 게임에서 무리한 실시간 셰이더 대신 '잘 설계된 텍스처+간결한 코드'로 60fps와 고퀄리티를 동시에 잡는 철학.",
+      "verified_fact": "",
+      "tags": [
+        "인터뷰",
+        "SimonSchreibt",
+        "실무철학"
+      ],
+      "id": "VFX-078"
+    }
+  ]
+}

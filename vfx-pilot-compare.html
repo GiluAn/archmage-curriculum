@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>기존 벡터 도형 vs 신규 페인팅 텍스처 + WebGL 유체 파일럿 비교</title>
+  <style>
+    :root {
+      --bg: #080d1a;
+      --card: #11182c;
+      --border: rgba(148, 163, 184, 0.22);
+      --gold: #fde047;
+      --cyan: #38bdf8;
+      --rose: #fb7185;
+      --emerald: #34d399;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 24px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(8, 13, 26, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+    .hdr-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    h1 { margin: 0; font-size: 16px; font-weight: 800; }
+    .sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: #162038;
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn.on {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.16);
+      color: #e0f2fe;
+    }
+    .btn-fire {
+      border: none;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      font-weight: 800;
+    }
+    .tabs {
+      max-width: 1240px;
+      margin: 12px auto 0;
+      padding: 0 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .tab {
+      border: 2px solid var(--border);
+      background: #11182c;
+      color: #cbd5e1;
+      padding: 10px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .tab.on {
+      border-color: var(--gold);
+      background: rgba(253, 224, 71, 0.12);
+      color: #fff;
+    }
+    .tab strong { display: block; font-size: 13.5px; }
+    .tab span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .compare-wrap {
+      max-width: 1240px;
+      margin: 12px auto 0;
+      padding: 0 12px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 820px) {
+      .compare-wrap { grid-template-columns: 1fr; }
+    }
+    .pane {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .pane.old { border-color: rgba(251, 113, 133, 0.45); }
+    .pane.new { border-color: rgba(52, 211, 153, 0.55); box-shadow: 0 0 28px rgba(52, 211, 153, 0.12); }
+    .pane-head {
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(8, 13, 26, 0.65);
+      border-bottom: 1px solid var(--border);
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .tag-old { background: rgba(251, 113, 133, 0.18); color: #fda4af; }
+    .tag-new { background: rgba(52, 211, 153, 0.20); color: #6ee7b7; }
+    .pane-title { font-size: 13px; font-weight: 800; }
+    .cv-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0d1526;
+      cursor: pointer;
+    }
+    .cv-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .pane-foot {
+      padding: 9px 12px;
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      border-top: 1px solid var(--border);
+    }
+    .diff-box {
+      max-width: 1240px;
+      margin: 12px auto 0;
+      padding: 0 12px;
+    }
+    .diff-card {
+      background: #10172b;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+    .diff-card strong { color: var(--gold); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-inner">
+      <div>
+        <h1>도형감 제거 파일럿 비교 (기존 코드 벡터 vs 신규 페인팅 텍스처 + WebGL 유체)</h1>
+        <p class="sub">두 화면이 같은 타이밍에 동시 발사됩니다. 화면을 터치해도 즉시 재발사됩니다.</p>
+      </div>
+      <div class="controls">
+        <button class="btn on" id="btn-bg">초원 배경</button>
+        <button class="btn" id="btn-spd">속도 1.0x</button>
+        <button class="btn btn-fire" id="btn-cast">동시 재발사</button>
+        <a class="btn" href="vfx-parts-picker.html">파츠 진단기</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="tabs" id="spell-tabs">
+    <button class="tab on" data-spell="fireball">
+      <strong>1. 화염구 (Lv.15)</strong>
+      <span>페인팅 불꽃/연기 텍스처 파티클</span>
+    </button>
+    <button class="tab" data-spell="arcane_ray">
+      <strong>2. 아케인 빔 (Lv.15)</strong>
+      <span>WebGL GLSL 유체 플라즈마 셰이더</span>
+    </button>
+    <button class="tab" data-spell="star_judge">
+      <strong>3. 은하 대심판 (Lv.15)</strong>
+      <span>페인팅 은하 성운 + WebGL 볼륨 빛기둥</span>
+    </button>
+  </div>
+
+  <div class="compare-wrap">
+    <section class="pane old">
+      <div class="pane-head">
+        <span class="pane-title">BEFORE: 기존 Canvas 2D 코드 벡터 도형</span>
+        <span class="tag tag-old">기존 방식</span>
+      </div>
+      <div class="cv-wrap" id="wrap-old">
+        <canvas id="cv-old" width="720" height="405"></canvas>
+      </div>
+      <div class="pane-foot" id="foot-old"></div>
+    </section>
+
+    <section class="pane new">
+      <div class="pane-head">
+        <span class="pane-title">AFTER: 페인팅 텍스처 파티클 + WebGL 유체 셰이더</span>
+        <span class="tag tag-new">신규 파일럿 (도형 코드 0%)</span>
+      </div>
+      <div class="cv-wrap" id="wrap-new">
+        <canvas id="cv-new" width="720" height="405"></canvas>
+      </div>
+      <div class="pane-foot" id="foot-new"></div>
+    </section>
+  </div>
+
+  <div class="diff-box">
+    <div class="diff-card" id="diff-note"></div>
+  </div>
+
+  <script type="module">
+    import { createCodexVfxEngine } from './vfx-spiral/codex-vfx-esm.js';
+    import { loadPilotTextures, createPilotVfxEngine } from './vfx-pilot/pilot-vfx-esm.js';
+
+    const TAU = Math.PI * 2;
+    const W = 720, H = 405;
+    const HERO = { x: 185, y: 242 };
+    const TARGET = { x: 486, y: 236 };
+
+    const SPELL_NOTES = {
+      fireball: {
+        old: '코드 벡터 리본 꼬리(P04/P08) + 원 3개 합친 카툰 뭉게구름(P09) + 벡터 나선 회오리(P18)',
+        neu: '실제 페인팅 불꽃 브러시(tex-flame-wisp) + 페인팅 뭉게연기(tex-smoke-fire) + 화염 폭발 스프라이트(tex-fire-burst)를 수십 개 동적 파티클로 회전/흐름 분사',
+        diff: '<strong>화염구 핵심 변화:</strong> 기존에 "원 3개 구름, 매끈한 벡터 띠, 깔때기 도형"으로 보이던 파츠를 전부 제거하고, 실제 게임 원화급 페인팅 불꽃/연기 텍스처가 실시간으로 피어오르고 소용돌이치도록 바꿨습니다.',
+      },
+      arcane_ray: {
+        old: '3색 줄무늬 직선 빔(P07) + 타원 고리 및 2줄 벡터 나선 띠(P05) + 검은 원 발사구(P11)',
+        neu: '실시간 WebGL GLSL 4-옥타브 FBM 유체 플라즈마 셰이더 + 페인팅 성운 코어 + 페인팅 보라 연무 파티클',
+        diff: '<strong>아케인 빔 핵심 변화:</strong> 경계가 칼같이 잘리던 줄무늬 빔과 타원 링 도형을 완전히 없애고, GPU 셰이더에서 픽셀 단위로 일렁이며 흘러가는 진짜 유체 플라즈마 광선으로 교체했습니다.',
+      },
+      star_judge: {
+        old: '납작하게 그린 벡터 나선 원판(P16) + 3색 줄무늬 수직 빛기둥(P07) + 검은 타원 중심(P11)',
+        neu: '2겹 역회전 페인팅 은하 성운 텍스처(tex-galaxy-nebula) + WebGL 볼륨 오로라/별빛 기둥 셰이더 + 보케 별가루',
+        diff: '<strong>은하 대심판 핵심 변화:</strong> 천공 은하를 진짜 페인팅 성운 텍스처 2겹 역회전으로 교체하고, 내려꽂히는 별빛 기둥도 벡터 띠 대신 WebGL 노이즈 볼륨 광선으로 부드럽게 녹였습니다.',
+      },
+    };
+
+    const images = {};
+    function loadImg(key, src) {
+      return new Promise((res) => {
+        const im = new Image();
+        im.onload = () => { images[key] = im; res(im); };
+        im.onerror = () => res(null);
+        im.src = src;
+      });
+    }
+
+    const cvOld = document.getElementById('cv-old');
+    const ctxOld = cvOld.getContext('2d');
+    const cvNew = document.getElementById('cv-new');
+    const ctxNew = cvNew.getContext('2d');
+
+    const oldEngine = createCodexVfxEngine({ unit: 1.0 });
+    let newEngine = null;
+
+    let curSpell = 'fireball';
+    let darkBg = false;
+    let speedMul = 1.0;
+    let autoFire = true;
+    let time = 0;
+    let cycleTimer = 0;
+    let castSeq = 1;
+
+    function makeSceneState() {
+      return {
+        shake: 0,
+        heroCast: 0,
+        monsters: [
+          { row: 1, x: 452, y: 210, flash: 0, squash: 1, phase: 0.1 },
+          { row: 8, x: 522, y: 214, flash: 0, squash: 1, phase: 1.3 },
+          { row: 0, x: 486, y: 236, flash: 0, squash: 1, phase: 2.2 },
+          { row: 4, x: 446, y: 262, flash: 0, squash: 1, phase: 3.4 },
+          { row: 2, x: 526, y: 264, flash: 0, squash: 1, phase: 4.5 },
+        ],
+      };
+    }
+
+    let stateOld = makeSceneState();
+    let stateNew = makeSceneState();
+
+    function onBeatFor(st) {
+      return (b) => {
+        if (b.shake) st.shake = Math.max(st.shake, Math.min(6.5, b.shake * 0.7));
+        for (const m of st.monsters) {
+          m.flash = 0.15;
+          m.squash = b.grand ? 0.84 : 0.89;
+        }
+      };
+    }
+
+    function syncNotes() {
+      const n = SPELL_NOTES[curSpell];
+      document.getElementById('foot-old').textContent = n.old;
+      document.getElementById('foot-new').textContent = n.neu;
+      document.getElementById('diff-note').innerHTML = n.diff;
+    }
+
+    function castBoth() {
+      if (!newEngine) return;
+      const seed = 700 + castSeq * 37;
+      castSeq++;
+      oldEngine.clear();
+      newEngine.clear();
+      stateOld.heroCast = 0.40;
+      stateNew.heroCast = 0.40;
+      oldEngine.spawn(curSpell, 3, HERO, TARGET, seed, onBeatFor(stateOld));
+      newEngine.spawn(curSpell, HERO, TARGET, seed, onBeatFor(stateNew));
+      cycleTimer = curSpell === 'star_judge' ? 1.85 : curSpell === 'fireball' ? 1.80 : 1.45;
+    }
+
+    function stepOne(st, dt) {
+      if (st.heroCast > 0) st.heroCast = Math.max(0, st.heroCast - dt);
+      if (st.shake > 0) st.shake = Math.max(0, st.shake - dt * 26);
+      for (const m of st.monsters) {
+        if (m.flash > 0) m.flash = Math.max(0, m.flash - dt);
+        m.squash += (1 - m.squash) * Math.min(1, dt * 14);
+      }
+    }
+
+    function stepAll(dtRaw) {
+      const dt = Math.max(0, Math.min(0.05, dtRaw)) * speedMul;
+      time += dt;
+      stepOne(stateOld, dt);
+      stepOne(stateNew, dt);
+      oldEngine.update(dt);
+      newEngine?.update(dt);
+      if (autoFire) {
+        cycleTimer -= dt;
+        if (cycleTimer <= 0) castBoth();
+      }
+    }
+
+    function renderPane(ctx, engine, st) {
+      const sx = st.shake > 0 ? Math.sin(time * 120) * st.shake : 0;
+      const sy = st.shake > 0 ? Math.cos(time * 105) * st.shake * 0.6 : 0;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (!darkBg && images.meadow) {
+        const im = images.meadow;
+        const bs = Math.max(W / im.width, H / im.height);
+        ctx.drawImage(im, (W - im.width * bs) / 2, (H - im.height * bs) / 2, im.width * bs, im.height * bs);
+      } else {
+        const g = ctx.createRadialGradient(W * 0.56, H * 0.52, 10, W * 0.5, H * 0.5, W * 0.72);
+        g.addColorStop(0, '#1e2845');
+        g.addColorStop(1, '#080d1a');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      ctx.setTransform(1, 0, 0, 1, sx, sy);
+      engine.drawBack(ctx);
+
+      // Hero
+      ctx.fillStyle = 'rgba(12, 18, 30, 0.34)';
+      ctx.beginPath(); ctx.ellipse(HERO.x, HERO.y + 8, 22, 9, 0, 0, TAU); ctx.fill();
+      if (images.heroAct && st.heroCast > 0) {
+        const cw = images.heroAct.width / 12, ch = images.heroAct.height / 4;
+        const fr = Math.min(5, Math.floor((1 - st.heroCast / 0.40) * 6));
+        ctx.drawImage(images.heroAct, fr * cw, 0, cw, ch, HERO.x - 40, HERO.y - 64, 80, 80);
+      } else if (images.heroMain) {
+        const cw = images.heroMain.width / 11, ch = images.heroMain.height / 9;
+        ctx.drawImage(images.heroMain, (Math.floor(time * 5) % 4) * cw, 0, cw, ch, HERO.x - 40, HERO.y - 64, 80, 80);
+      }
+
+      // Monsters
+      const ms = images.monsters;
+      for (const m of [...st.monsters].sort((a, b) => a.y - b.y)) {
+        ctx.fillStyle = 'rgba(12, 18, 30, 0.32)';
+        ctx.beginPath(); ctx.ellipse(m.x, m.y + 8, 20, 8, 0, 0, TAU); ctx.fill();
+        if (ms) {
+          const fw = ms.width / 4, fh = ms.height / 16;
+          const col = m.flash > 0 ? 2 : (Math.floor(time * 3.5 + m.phase) % 2);
+          ctx.save();
+          ctx.translate(m.x, m.y + 8);
+          ctx.scale(1 / m.squash, m.squash);
+          if (m.flash > 0) ctx.filter = 'brightness(1.8)';
+          ctx.drawImage(ms, col * fw, m.row * fh, fw, fh, -30, -56, 60, 60);
+          ctx.restore();
+        }
+      }
+
+      engine.drawFront(ctx);
+    }
+
+    function renderBoth() {
+      renderPane(ctxOld, oldEngine, stateOld);
+      if (newEngine) renderPane(ctxNew, newEngine, stateNew);
+    }
+
+    document.querySelectorAll('#spell-tabs .tab').forEach((btn) => {
+      btn.onclick = () => {
+        curSpell = btn.dataset.spell;
+        document.querySelectorAll('#spell-tabs .tab').forEach((b) => b.classList.toggle('on', b === btn));
+        syncNotes();
+        castBoth();
+      };
+    });
+    document.getElementById('btn-bg').onclick = (e) => {
+      darkBg = !darkBg;
+      e.currentTarget.textContent = darkBg ? '다크 배경' : '초원 배경';
+      e.currentTarget.classList.toggle('on', !darkBg);
+    };
+    document.getElementById('btn-spd').onclick = (e) => {
+      speedMul = speedMul === 1.0 ? 0.35 : 1.0;
+      e.currentTarget.textContent = speedMul === 1.0 ? '속도 1.0x' : '슬로우 0.35x';
+      e.currentTarget.classList.toggle('on', speedMul < 1.0);
+    };
+    document.getElementById('btn-cast').onclick = castBoth;
+    document.getElementById('wrap-old').onclick = castBoth;
+    document.getElementById('wrap-new').onclick = castBoth;
+
+    window.__pilotCompare = {
+      setSpell(id, stepSec = 0.4) {
+        curSpell = id;
+        autoFire = false;
+        speedMul = 1.0;
+        document.querySelectorAll('#spell-tabs .tab').forEach((b) => b.classList.toggle('on', b.dataset.spell === id));
+        syncNotes();
+        castBoth();
+        if (stepSec > 0) {
+          const steps = Math.ceil(stepSec / (1 / 60));
+          const dt = stepSec / steps;
+          for (let i = 0; i < steps; i++) stepAll(dt);
+        }
+        renderBoth();
+        return id;
+      },
+    };
+
+    Promise.all([
+      loadImg('meadow', 'art-preview/bg-meadow.webp'),
+      loadImg('heroMain', 'art-preview/cute-hero-main.webp'),
+      loadImg('heroAct', 'art-preview/cute-hero-actions.webp'),
+      loadImg('monsters', 'art-preview/cute-monsters.webp'),
+      loadPilotTextures('./vfx-pilot/'),
+    ]).then(([,,,, tex]) => {
+      newEngine = createPilotVfxEngine(tex, { width: W, height: H, unit: 1.0 });
+      syncNotes();
+      castBoth();
+      document.documentElement.dataset.ready = 'true';
+      let last = performance.now();
+      function tick(now) {
+        stepAll((now - last) / 1000);
+        last = now;
+        renderBoth();
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>

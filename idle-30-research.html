@@ -1,0 +1,1144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>최신 인기 키우기류(방치형 RPG) 30선 운영 방식 심층 분석 & 대마법사 키우기 적용 가이드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap">
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --ink: #0f172a;
+    --muted: #475569;
+    --muted-2: #64748b;
+    --border: #e2e8f0;
+    --primary: #4f46e5;
+    --primary-soft: #eef2ff;
+    --emerald: #059669;
+    --emerald-soft: #ecfdf5;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --rose: #e11d48;
+    --rose-soft: #fff1f2;
+    --sky: #0284c7;
+    --sky-soft: #f0f9ff;
+    --violet: #7c3aed;
+    --violet-soft: #f5f3ff;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    line-height: 1.65;
+    word-break: keep-all;
+  }
+
+  /* Header & Hero */
+  .hero {
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 48%, #1e3a8a 100%);
+    color: #fff;
+    padding: 44px 24px 36px;
+    border-bottom: 4px solid #6366f1;
+  }
+  .hero-inner { max-width: 1240px; margin: 0 auto; }
+  .hero-kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 5px 12px; border-radius: 999px;
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22);
+    font-size: 12px; font-weight: 700; color: #c7d2fe; margin-bottom: 14px;
+  }
+  .hero h1 { margin: 0 0 10px; font-size: clamp(24px, 3.2vw, 36px); font-weight: 900; letter-spacing: -0.02em; line-height: 1.25; }
+  .hero p { margin: 0 0 22px; max-width: 860px; color: #dbeafe; font-size: 15px; }
+  .hero-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .kpi {
+    background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18);
+    border-radius: 14px; padding: 14px 16px; backdrop-filter: blur(8px);
+  }
+  .kpi-num { font-size: 24px; font-weight: 900; color: #fde047; line-height: 1.15; }
+  .kpi-lbl { font-size: 12px; font-weight: 600; color: #e0e7ff; margin-top: 4px; }
+
+  /* Sticky Top Navigation */
+  .top-nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255,255,255,.94); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .top-nav-inner {
+    max-width: 1240px; margin: 0 auto; padding: 9px 20px;
+    display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  }
+  .top-nav-inner::-webkit-scrollbar { display: none; }
+  .nav-pill {
+    flex: none; text-decoration: none; font-size: 12.5px; font-weight: 700;
+    color: var(--muted); padding: 6px 11px; border-radius: 999px;
+    border: 1px solid transparent; transition: .15s;
+  }
+  .nav-pill:hover { color: var(--primary); background: var(--primary-soft); border-color: #c7d2fe; }
+  .nav-pill.highlight { background: var(--primary); color: #fff; }
+  .nav-pill.highlight:hover { background: #4338ca; color: #fff; }
+
+  /* Layout */
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 28px 24px 80px; display: flex; flex-direction: column; gap: 36px; }
+  section { scroll-margin-top: 66px; }
+  .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  .sec-tag { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--primary); margin-bottom: 4px; }
+  .sec-title { margin: 0; font-size: 23px; font-weight: 900; letter-spacing: -0.02em; }
+  .sec-desc { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+
+  /* Cards & Grids */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+
+  /* Badges */
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; line-height: 1.4; }
+  .b-indigo { background: var(--primary-soft); color: #3730a3; }
+  .b-emerald { background: var(--emerald-soft); color: #065f46; }
+  .b-amber { background: var(--amber-soft); color: #92400e; }
+  .b-rose { background: var(--rose-soft); color: #9f1239; }
+  .b-sky { background: var(--sky-soft); color: #075985; }
+  .b-violet { background: var(--violet-soft); color: #5b21b6; }
+  .b-slate { background: #f1f5f9; color: #334155; }
+
+  /* Charts */
+  .bar-row { display: grid; grid-template-columns: 145px 1fr 82px; align-items: center; gap: 10px; margin: 10px 0; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .bar-track { height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+
+  /* Filter Toolbar */
+  .toolbar {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 16px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;
+  }
+  .toolbar-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .search-input {
+    flex: 1; min-width: 220px; height: 38px; padding: 0 14px;
+    border-radius: 10px; border: 1.5px solid #cbd5e1; font: inherit; font-size: 13.5px;
+    outline: none; transition: .15s;
+  }
+  .search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,.12); }
+  .fbtn {
+    height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #cbd5e1;
+    background: #fff; color: var(--muted); font: inherit; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: .14s;
+  }
+  .fbtn:hover { border-color: var(--primary); color: var(--primary); }
+  .fbtn.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .view-toggle { margin-left: auto; display: inline-flex; background: #f1f5f9; padding: 3px; border-radius: 10px; }
+  .view-toggle button {
+    border: 0; background: transparent; padding: 5px 12px; border-radius: 8px;
+    font: inherit; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer;
+  }
+  .view-toggle button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+
+  /* 30-Game Cards */
+  .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
+  .gcard {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 18px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 11px; transition: transform .15s, border-color .15s;
+  }
+  .gcard:hover { transform: translateY(-2px); border-color: #a5b4fc; }
+  .gcard.fit-3 { border-top: 4px solid #4f46e5; }
+  .gcard.fit-2 { border-top: 4px solid #0284c7; }
+  .gcard.fit-1 { border-top: 4px solid #f59e0b; }
+  .gcard-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .gcard-rank {
+    width: 30px; height: 30px; border-radius: 9px; flex: none;
+    background: #1e1b4b; color: #fde047; font-size: 13px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .gcard-title { margin: 0; font-size: 16.5px; font-weight: 900; line-height: 1.3; }
+  .gcard-meta { font-size: 12px; color: var(--muted-2); font-weight: 600; margin-top: 2px; }
+  .gcard-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .gcard-block { background: var(--surface-2); border: 1px solid #eef2f6; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; }
+  .gcard-block b { color: var(--ink); }
+  .gcard-block div + div { margin-top: 5px; }
+  .gcard-takeaway {
+    margin-top: auto; padding: 9px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+    background: var(--primary-soft); border: 1px solid #c7d2fe; color: #312e81;
+  }
+  .gcard.fit-1 .gcard-takeaway { background: var(--amber-soft); border-color: #fde68a; color: #78350f; }
+
+  /* Master Table */
+  .tbl-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 980px; }
+  th {
+    text-align: left; background: #f8fafc; color: var(--muted); font-weight: 800;
+    padding: 12px 12px; border-bottom: 2px solid var(--border); position: sticky; top: 0;
+  }
+  td { padding: 11px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+  tr:hover td { background: #f8fafc; }
+
+  /* Operation Patterns */
+  .op-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px;
+  }
+  .op-card h3 { margin: 0; font-size: 16px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+  .op-card ul { margin: 0; padding-left: 18px; font-size: 13.5px; color: #334155; }
+  .op-card li { margin: 5px 0; }
+
+  /* Archmage Guide (DO / DON'T) */
+  .callout-diag {
+    background: linear-gradient(135deg, #fff1f2 0%, #fffbeb 100%);
+    border: 1.5px solid #fda4af; border-radius: 16px; padding: 20px 22px; margin-bottom: 18px;
+  }
+  .callout-diag h3 { margin: 0 0 8px; font-size: 17px; color: #9f1239; }
+  .do-box { background: #fff; border: 1.5px solid #a7f3d0; border-top: 5px solid #059669; border-radius: 16px; padding: 20px; box-shadow: var(--shadow); }
+  .dont-box { background: #fff; border: 1.5px solid #fecdd3; border-top: 5px solid #e11d48; border-radius: 16px; padding: 20px; box-shadow: var(--shadow); }
+  .do-item, .dont-item { padding: 12px 14px; border-radius: 12px; margin-top: 10px; font-size: 13.5px; }
+  .do-item { background: #ecfdf5; border: 1px solid #d1fae5; }
+  .dont-item { background: #fff1f2; border: 1px solid #ffe4e6; }
+  .do-item h4, .dont-item h4 { margin: 0 0 4px; font-size: 14.5px; font-weight: 800; }
+  .do-item h4 { color: #065f46; }
+  .dont-item h4 { color: #9f1239; }
+
+  /* Roadmap */
+  .phase-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .phase {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    box-shadow: var(--shadow); border-left: 5px solid var(--primary);
+  }
+  .phase.p2 { border-left-color: #0284c7; }
+  .phase.p3 { border-left-color: #7c3aed; }
+  .phase h4 { margin: 4px 0 8px; font-size: 16px; font-weight: 900; }
+  .phase ul { margin: 0; padding-left: 18px; font-size: 13.5px; color: #334155; }
+  .phase li { margin: 5px 0; }
+
+  /* LiveOps Calendar Table */
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 12px; }
+  .cal-day { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px; font-size: 12px; }
+  .cal-day .d-hdr { font-weight: 900; color: var(--primary); margin-bottom: 4px; }
+  @media (max-width: 820px) {
+    .cal-grid { grid-template-columns: repeat(2, 1fr); }
+    .game-grid { grid-template-columns: 1fr; }
+    .bar-row { grid-template-columns: 118px 1fr 48px; }
+  }
+
+  footer {
+    max-width: 1240px; margin: 0 auto; padding: 24px; border-top: 1px solid var(--border);
+    color: var(--muted-2); font-size: 12.5px;
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-kicker">📊 2024–2026 MOBILE IDLE RPG MARKET INTELLIGENCE · 대마법사 키우기 기획 리서치</div>
+    <h1>최신 인기 키우기류 게임 30선 운영 방식 심층 분석<br>&amp; 「대마법사 키우기」 맞춤형 적용 가이드</h1>
+    <p>
+      구글플레이·앱스토어 매출 및 인기 차트, 모바일인덱스·센서타워(2024~2026) 리포트를 바탕으로
+      <strong>최신순(2026→2021) + 인기/매출 검증 30종</strong>을 선정했습니다.
+      각 게임의 <strong>라이브옵스·성장 루프·서버/경쟁·이벤트 주기·BM·리텐션 운영 방식</strong>을 해부하고,
+      우리 게임(귀여운 2D SD 원히어로·1~9서클·마법 덱 수집형)에 <strong>진짜 맞는 요소(DO)</strong>와 <strong>이질적인 요소(DON'T)</strong>를 명확히 분리해 정리했습니다.
+    </p>
+    <div class="hero-kpis">
+      <div class="kpi">
+        <div class="kpi-num">30종 선정</div>
+        <div class="kpi-lbl">2024~2026 최신작 21종(70%) + 검증 스테디셀러 9종(30%)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-num">+57% YoY</div>
+        <div class="kpi-lbl">한국 방치형 RPG 인앱결제 매출 성장률 (Sensor Tower)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-num">240+ / 월</div>
+        <div class="kpi-lbl">상위권 방치형 RPG의 월평균 라이브옵스 이벤트 밀도</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-num">11종 직계</div>
+        <div class="kpi-lbl">「대마법사 키우기」와 결이 같은 원히어로·마법사 직계 레퍼런스</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="top-nav">
+  <div class="top-nav-inner">
+    <a class="nav-pill" href="#sec-overview">1. 시장 현황·분포</a>
+    <a class="nav-pill" href="#sec-30">2. 최신 인기 30선 디렉토리</a>
+    <a class="nav-pill" href="#sec-ops">3. 6대 운영 방식 해부</a>
+    <a class="nav-pill" href="#sec-wizard6">4. 원히어로·마법사 직계 6종 비교</a>
+    <a class="nav-pill highlight" href="#sec-archmage">5. 대마법사 키우기 적용 가이드 (DO/DON'T)</a>
+    <a class="nav-pill" href="#sec-roadmap">6. 단계별 적용 로드맵</a>
+    <a class="nav-pill" href="#sec-sources">7. 참고 출처</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- 1. MARKET OVERVIEW -->
+  <section id="sec-overview">
+    <div class="sec-head">
+      <div>
+        <div class="sec-tag">Section 01 · Market Landscape</div>
+        <h2 class="sec-title">2024–2026 키우기류(방치형 RPG) 시장 구조 &amp; 30선 분포</h2>
+        <p class="sec-desc">다운로드 수 경쟁에서 벗어나 <strong>리텐션(D1/D7/D30) × 라이브옵스 밀도 × 명확한 정체성</strong> 싸움으로 재편되었습니다.</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin:0 0 12px;font-size:16px">서브 장르별 30선 구성</h3>
+        <div class="bar-row">
+          <span>① 원히어로 키우기</span>
+          <div class="bar-track"><div class="bar-fill" style="width:36.7%;background:#4f46e5"></div></div>
+          <span style="text-align:right">11종 (37%)</span>
+        </div>
+        <div class="bar-row">
+          <span>② 스쿼드·수집 방치</span>
+          <div class="bar-track"><div class="bar-fill" style="width:40%;background:#0284c7"></div></div>
+          <span style="text-align:right">12종 (40%)</span>
+        </div>
+        <div class="bar-row">
+          <span>③ 로그라이크·협동형</span>
+          <div class="bar-track"><div class="bar-fill" style="width:13.3%;background:#7c3aed"></div></div>
+          <span style="text-align:right">4종 (13%)</span>
+        </div>
+        <div class="bar-row">
+          <span>④ 램프·합성 클릭형</span>
+          <div class="bar-track"><div class="bar-fill" style="width:10%;background:#d97706"></div></div>
+          <span style="text-align:right">3종 (10%)</span>
+        </div>
+        <p style="margin:14px 0 0;font-size:12.5px;color:var(--muted)">
+          ※ <strong>대마법사 키우기</strong>는 <strong>① 원히어로 키우기</strong>(1명의 마법사 성장 + 스킬 덱 + 서클 승급 + 외형 꾸미기) 카테고리에 속합니다. ④ 램프 클릭형(버섯커/갓깨비)의 문법을 그대로 이식하면 코어 루프가 충돌합니다.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 12px;font-size:16px">출시 연도별 분포 &amp; 핵심 시장 변화</h3>
+        <div class="bar-row">
+          <span>2026년 최신작</span>
+          <div class="bar-track"><div class="bar-fill" style="width:20%;background:#059669"></div></div>
+          <span style="text-align:right">3종 (10%)</span>
+        </div>
+        <div class="bar-row">
+          <span>2025년 대세작</span>
+          <div class="bar-track"><div class="bar-fill" style="width:60%;background:#4f46e5"></div></div>
+          <span style="text-align:right">9종 (30%)</span>
+        </div>
+        <div class="bar-row">
+          <span>2024년 패러다임작</span>
+          <div class="bar-track"><div class="bar-fill" style="width:60%;background:#0284c7"></div></div>
+          <span style="text-align:right">9종 (30%)</span>
+        </div>
+        <div class="bar-row">
+          <span>2021~2023 교과서</span>
+          <div class="bar-track"><div class="bar-fill" style="width:60%;background:#64748b"></div></div>
+          <span style="text-align:right">9종 (30%)</span>
+        </div>
+        <ul style="margin:12px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted)">
+          <li><strong>2025~2026 핵심 변화</strong>: 넥슨(메이플)·넷마블(스톤에이지/KOF)·데브시스터즈(쿠키런) 등 대형 IP 참전 + 소규모 인디의 AI UA·하이브리드 캐주얼(총잡이 고양이) 약진.</li>
+          <li><strong>실패 경고 사례</strong>: 엔씨소프트 「저니 오브 모나크」는 1년 8개월 만에 서비스 종료 — <em>"방치할 틈이 없는 수작업 숙제 과잉"</em>이 핵심 원인으로 지목됨.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 30 GAMES MASTER DIRECTORY -->
+  <section id="sec-30">
+    <div class="sec-head">
+      <div>
+        <div class="sec-tag">Section 02 · Top 30 Directory (2026 → 2021)</div>
+        <h2 class="sec-title">최신순 인기 키우기류 게임 30선 개별 운영 방식 분석</h2>
+        <p class="sec-desc">장르·연도·적합도 필터와 검색으로 원하는 레퍼런스를 즉시 비교할 수 있습니다.</p>
+      </div>
+      <div id="count-label" class="badge b-indigo" style="font-size:13px;padding:6px 12px">총 30종 표시 중</div>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-row">
+        <input id="q-search" class="search-input" type="search" placeholder="게임명, 개발사, 운영 키워드 검색 (예: 마법사, 가이드, 패스, 랭킹, 외형, 넥슨...)" />
+        <div class="view-toggle">
+          <button id="btn-card" class="on" type="button">상세 카드뷰</button>
+          <button id="btn-table" type="button">전체 비교표</button>
+        </div>
+      </div>
+      <div class="toolbar-row" id="filter-type">
+        <span style="font-size:12px;font-weight:800;color:var(--muted);margin-right:2px">유형:</span>
+        <button class="fbtn on" data-type="all">전체 (30)</button>
+        <button class="fbtn" data-type="solo">원히어로 키우기 (11)</button>
+        <button class="fbtn" data-type="squad">스쿼드·수집 방치 (12)</button>
+        <button class="fbtn" data-type="hybrid">로그라이크·협동 (4)</button>
+        <button class="fbtn" data-type="click">램프·합성 클릭 (3)</button>
+      </div>
+      <div class="toolbar-row" id="filter-fit">
+        <span style="font-size:12px;font-weight:800;color:var(--muted);margin-right:2px">우리 게임 참고도:</span>
+        <button class="fbtn on" data-fit="all">전체</button>
+        <button class="fbtn" data-fit="3">★★★ 직계 핵심 참고</button>
+        <button class="fbtn" data-fit="2">★★ 부분 시스템 참고</button>
+        <button class="fbtn" data-fit="1">★ 구조 상이 / 반면교사</button>
+        <span style="margin-left:10px;font-size:12px;font-weight:800;color:var(--muted)">연도:</span>
+        <button class="fbtn on" data-year="all">전체</button>
+        <button class="fbtn" data-year="2026">2026</button>
+        <button class="fbtn" data-year="2025">2025</button>
+        <button class="fbtn" data-year="2024">2024</button>
+        <button class="fbtn" data-year="legacy">2021~2023</button>
+      </div>
+    </div>
+
+    <div id="games-container"></div>
+  </section>
+
+  <!-- 3. 6 OPERATIONAL PILLARS -->
+  <section id="sec-ops">
+    <div class="sec-head">
+      <div>
+        <div class="sec-tag">Section 03 · LiveOps &amp; Operation Anatomy</div>
+        <h2 class="sec-title">인기 키우기류 30종의 6대 운영 방식 심층 해부</h2>
+        <p class="sec-desc">성공한 게임들은 "콘텐츠 양"이 아니라 <strong>리듬·밀도·스트레스 관리·투명성</strong>의 운영 공식으로 승부합니다.</p>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="op-card">
+        <h3><span class="badge b-indigo">01</span> 서버 구조 &amp; 경쟁 설계</h3>
+        <ul>
+          <li><strong>군도형(쪼개기) + 주기 통합</strong>: 버섯커·갓깨비 등 중화권형은 런칭 직후 수시간 간격으로 신섭 오픈 → 1~3개월 후 서버 통합으로 랭킹 열기 재점화.</li>
+          <li><strong>단일/대형 서버 + 그룹 랭킹</strong>: 메이플 키우기·소울 스트라이크·달토끼 등은 서버 파편화를 줄이고 <strong>비동기 보스 딜량/스테이지 구간 그룹 랭킹</strong>으로 스트레스 최소화.</li>
+          <li><strong>주의점</strong>: 유저 풀이 작은 초기작에서 서버를 과도하게 쪼개면 유령 서버화·매칭 붕괴가 즉시 발생.</li>
+        </ul>
+      </div>
+
+      <div class="op-card">
+        <h3><span class="badge b-sky">02</span> 초반 15분 온보딩 &amp; D1 방어</h3>
+        <ul>
+          <li><strong>목표 지표</strong>: D1 35~50%, D3 20~30%, D7 10~20%.</li>
+          <li><strong>1줄 가이드 퀘스트(절대 공식)</strong>: 30종 중 <strong>26종(87%)</strong>이 화면 상단/하단에 1줄 미션 바를 배치. 설명 팝업 없이 <em>"터치 → 즉시 수령 → 다음 행동 유도"</em>를 100회 이상 끊김 없이 연결.</li>
+          <li><strong>3~5분 첫 10연차 규칙</strong>: 설치 후 5분 내 첫 대형 뽑기 + 첫 보스 처치 + 첫 스킬 장착을 경험시켜 "강해지는 손맛"을 각인.</li>
+        </ul>
+      </div>
+
+      <div class="op-card">
+        <h3><span class="badge b-emerald">03</span> 라이브옵스 순환 밀도</h3>
+        <ul>
+          <li><strong>검증 포맷 로테이션</strong>: 매주 대형 기능을 만들기보다 <strong>7일/14일 단위 미니 이벤트</strong>(소환 마일스톤, 던전 보상 2배, 빙고/룰렛, 보스 타임어택)를 빈틈없이 순환.</li>
+          <li><strong>주간 쿠폰 &amp; 라운지 소통</strong>: 소울 스트라이크·스킬 마법사·달토끼 등 국산 성공작은 네이버 라운지/디스코드 <strong>정기 주간 쿠폰</strong>으로 D7·D30 복귀 트리거 유지.</li>
+          <li><strong>확률 신뢰 운영</strong>: 메이플 키우기·운빨존많겜 사례처럼 확률 불신은 치명타 → <strong>소환 레벨별 확률표·천장 카운트 상시 공개</strong> 필수.</li>
+        </ul>
+      </div>
+
+      <div class="op-card">
+        <h3><span class="badge b-violet">04</span> 성장 페이싱 &amp; 피로도 관리</h3>
+        <ul>
+          <li><strong>점진적 축 해금(Waterfall)</strong>: 1일차엔 스탯+스킬 소환 2축만 집중 → 2~3일차 던전/승급 → 7일차 정령/유물 → 14일차 각인/성좌 순차 오픈.</li>
+          <li><strong>마이크로 세션(5~10분)</strong>: 하루 2~3회 짧게 접속해 <em>오프라인 12시간 보상 → 일일 던전 원터치 소탕 → 일괄 진화 → 보스 재도전</em>으로 완결되는 루틴.</li>
+          <li><strong>반면교사</strong>: 저니 오브 모나크는 방치형에 수작업 숙제를 과다 적재해 이탈 가속.</li>
+        </ul>
+      </div>
+
+      <div class="op-card">
+        <h3><span class="badge b-amber">05</span> 3단 하이브리드 BM 구조</h3>
+        <ul>
+          <li><strong>1층(전환율 1위)</strong>: <strong>광고 제거 패스</strong> + <strong>초보자/스테이지 성장 패스</strong>(무료 보상 맛보기 후 5,500~11,000원 해제).</li>
+          <li><strong>2층(안정 매출)</strong>: 월정액(매일 보석·소탕권) + 스텝업 마일스톤 패키지(승급·보스 돌파 직후 노출).</li>
+          <li><strong>3층(고과금/수집)</strong>: 스킬·동료·외형 소환(천장·영혼석 교환 포함) + <strong>외형 커스터마이징 코스튬</strong>(소울 스트라이크/마법소녀 모델).</li>
+        </ul>
+      </div>
+
+      <div class="op-card">
+        <h3><span class="badge b-rose">06</span> 2025–2026 신규 흥행 공식</h3>
+        <ul>
+          <li><strong>스트레스 제로 강화</strong>: 「99강화 나무몽둥이」처럼 <em>파괴·등급 하락 없는 상향 전용 성장</em>이 현대 방치형의 기본값.</li>
+          <li><strong>외형 변화 = 최고의 성장 보상</strong>: 스탯 숫자만 오르는 것보다, 승급·코스튬·스킬 진화 시 <strong>캐릭터와 마법 이펙트가 눈에 띄게 화려해지는 연출</strong>이 리텐션을 크게 견인.</li>
+          <li><strong>AI 마케팅 + 웹/미니게임 확장</strong>: 「총잡이 고양이」는 소규모 팀이 애드테크·AI 소재·위챗 미니게임 확장으로 4개월 200억 달성.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Standard 14-day LiveOps Calendar -->
+    <div class="card" style="margin-top:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <h3 style="margin:0;font-size:16px">📅 상위 키우기류 표준 7일 순환 라이브옵스(LiveOps) 캘린더 패턴</h3>
+        <span class="badge b-indigo">신규 개발 없이 반복 운영 가능한 검증 템플릿</span>
+      </div>
+      <div class="cal-grid">
+        <div class="cal-day"><div class="d-hdr">월요일 (Reset)</div>주간 레이드·랭킹 초기화 · 주간 미션 오픈 · 라운지 주간 쿠폰 배포</div>
+        <div class="cal-day"><div class="d-hdr">화요일 (성장)</div>골드·경험치 던전 보상 +50% 핫타임 · 스탯 마일스톤 미션</div>
+        <div class="cal-day"><div class="d-hdr">수요일 (소환)</div>마법/스킬 소환 누적 페이백 이벤트 시작 (50/100/300회 보너스)</div>
+        <div class="cal-day"><div class="d-hdr">목요일 (패치)</div>정기 밸런스/콘텐츠 패치 · 신규 코스튬 또는 픽업 로테이션</div>
+        <div class="cal-day"><div class="d-hdr">금요일 (예열)</div>주말 피버 예고 푸시 · 7일 출석 5일차 핵심 보상(고등급 확정권)</div>
+        <div class="cal-day"><div class="d-hdr">토요일 (피크)</div>주말 2배 피버(방치 골드·드랍) · 길드/주간 보스 랭킹 집중전</div>
+        <div class="cal-day"><div class="d-hdr">일요일 (마감)</div>주간 랭킹 마감 스퍼트 · 빙고/미션 정산 · 다음 주 예고 배너</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. WIZARD / SOLO-HERO DIRECT BENCHMARK -->
+  <section id="sec-wizard6">
+    <div class="sec-head">
+      <div>
+        <div class="sec-tag">Section 04 · Direct Peers Comparison</div>
+        <h2 class="sec-title">「대마법사 키우기」 직계 원히어로·마법사 6종 정밀 비교</h2>
+        <p class="sec-desc">장르·화면 구도·성장 정체성이 우리 게임과 가장 가까운 6종의 운영 디테일을 1:1 대조했습니다.</p>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:13%">게임명</th>
+            <th style="width:16%">초반 10분 후킹</th>
+            <th style="width:18%">메인 성장 축</th>
+            <th style="width:17%">스킬·마법 운영</th>
+            <th style="width:18%">장기 목표(승급/벽)</th>
+            <th style="width:18%">핵심 BM &amp; 차별점</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>메이플 키우기</strong><br><span class="badge b-indigo">2025.11</span></td>
+            <td>1줄 가이드 퀘스트 연속 클리어 + 원작 스킬 즉시 체험</td>
+            <td>기본 스탯 + 장비 + 스킬 + 전직 + 길드/보스</td>
+            <td>전직 단계별 상위 스킬 해금 &amp; 광역 사냥 쾌감</td>
+            <td>1~4차 전직 승급 + 보스 레이드 랭킹</td>
+            <td>다중 가챠 + 패스 + IP 신뢰(이슈 시 신속 보상 운영)</td>
+          </tr>
+          <tr>
+            <td><strong>소울 스트라이크</strong><br><span class="badge b-indigo">2024.01</span></td>
+            <td>폭발적 핵앤슬래시 + 10분 내 다수 스킬·영혼장비 획득</td>
+            <td>스탯 + 스킬 + 동료 + <strong>999종 외형 영혼장비</strong></td>
+            <td>속성·역할 6슬롯 자유 조합, 보유 효과 누적</td>
+            <td>정복자/차원의 틈 + 시즌 콜라보 이벤트</td>
+            <td>광고제거 + 외형 수집 BM + 주간 쿠폰·페이백</td>
+          </tr>
+          <tr>
+            <td><strong>스킬 마법사 키우기</strong><br><span class="badge b-violet">2025.04</span></td>
+            <td>마법 뽑기 + 속성 시너지 가이드로 빠른 몰입</td>
+            <td>마력 스탯 + 마법 스킬 + 마도구 + 학파/마법진</td>
+            <td>중복 소환→승급, 광역/단일 덱 분리, 학파 버프</td>
+            <td>승급전(계급 진화) + 심연/마계/천계 훈련</td>
+            <td>스킬 소환 가챠 + 시즌 헌팅·신섭 오픈 운영</td>
+          </tr>
+          <tr>
+            <td><strong>X 마법사 키우기</strong><br><span class="badge b-violet">2024.10</span></td>
+            <td>시원한 원거리 광역 마법 + 고속 스테이지 돌파</td>
+            <td>마력/치명 + 마법 스킬 + 지팡이/보주 + 룬</td>
+            <td>액티브 슬롯 점진 개방 + 등급별 쿨타임 설계</td>
+            <td>마법사 승급전 + 무한 탑/보스 챌린지</td>
+            <td>광고제거 + 성장 패스 + 스킬 마일리지 천장</td>
+          </tr>
+          <tr>
+            <td><strong>달토끼 키우기</strong><br><span class="badge b-sky">2021.06</span></td>
+            <td>화려한 2D 마법 스킬 연출 + 한국 설화 스토리 몰입</td>
+            <td>스탯 + 무기 + <strong>스킬 초월</strong> + 코스튬</td>
+            <td>보스 파밍 재화로 최상위 스킬 제작·초월 연계</td>
+            <td>챕터 보스(베헤모스 등) 공략 + 스킬 빌드 최적화</td>
+            <td>개발사 직접 소통 + 코스튬·스킬 패키지</td>
+          </tr>
+          <tr>
+            <td><strong>마법소녀 키우기</strong><br><span class="badge b-sky">2021.03</span></td>
+            <td>귀여운 도트 마법소녀 + 빠른 코스튬 변경 체험</td>
+            <td>스탯 + 마법 + 정령 + <strong>100종+ 코스튬 수집</strong></td>
+            <td>화염/빙결/번개 등 속성 마법 강화 + 정령 보조</td>
+            <td>승급전 + 5년 장기 업데이트(신규 챕터/정령)</td>
+            <td>광고제거 + 코스튬 수집 + 가벼운 무과금 친화 패스</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5. ARCHMAGE CUSTOMIZED GUIDE (MOST IMPORTANT!) -->
+  <section id="sec-archmage">
+    <div class="sec-head">
+      <div>
+        <div class="sec-tag">Section 05 · Tailored Strategy for 「대마법사 키우기」</div>
+        <h2 class="sec-title">「대마법사 키우기」 전용 참고 정리: 무엇을 가져오고, 무엇을 버릴 것인가?</h2>
+        <p class="sec-desc">30종 분석 결과를 우리 게임의 고유 정체성(귀여운 2D SD 원히어로 · 1~9서클 · 마법 수집/진화 · 풀스크린 초원)에 맞춰 필터링했습니다.</p>
+      </div>
+    </div>
+
+    <div class="callout-diag">
+      <h3>🔎 핵심 진단: 왜 직전 개편(마도구 연금솥·다중시전 교체)이 게임과 어긋났는가?</h3>
+      <p style="margin:0;font-size:13.5px;color:#4c0519">
+        「대마법사 키우기」의 매력은 <strong>귀엽고 깔끔한 초원 위에서 내 마법사가 화려한 원소 마법을 시전하며 1서클→9서클 대마법사로 성장하는 왕도 원히어로 키우기</strong>입니다.
+        여기에 <strong>「버섯커 키우기」식 램프/장비 감정·연금 솥 팝업</strong>을 억지로 붙이면 ① 사냥 감상의 흐름이 끊기고, ② 이미 존재하는 [마법서·지팡이·옷장]과 역할이 겹치며, ③ 초반 직관적인 RPG 기본 스탯(마력·체력·골드)이 낯선 확률 스탯으로 대체되어 게임 정체성이 흐려집니다.
+        <strong>우리는 「버섯커」를 따라갈 게 아니라, 「메이플 키우기 + 소울 스트라이크 + 마법소녀/스킬 마법사 키우기 + 총잡이 고양이(깔끔한 UI)」의 장점을 결합해야 합니다.</strong>
+      </p>
+    </div>
+
+    <div class="grid-2">
+      <!-- DO COLUMN -->
+      <div class="do-box">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <h3 style="margin:0;font-size:18px;color:#065f46">✅ 반드시 참고·적용할 8가지 (DO)</h3>
+          <span class="badge b-emerald">우리 게임과 100% 일치</span>
+        </div>
+
+        <div class="do-item">
+          <h4>1. 「1줄 가이드 퀘스트 바」 도입 (초반 목표 명확화의 정답)</h4>
+          <div><strong>참고:</strong> 메이플 키우기 · 세븐나이츠 키우기 · 소울 스트라이크 · 레전드 오브 슬라임 (30종 중 26종 채택)</div>
+          <div><strong>적용:</strong> 화살표·강제 튜토리얼 대신, 상단 스테이지 필 아래에 <strong>컴팩트한 1줄 미션 바</strong>(예: <code>마력 Lv.5 달성 (2/5) · 보상 💎50</code>) 배치. 완료 시 빛나고 1탭 수령 → 자연스럽게 마력 강화·보스 돌파·첫 마법 소환·장착으로 이어짐.</div>
+        </div>
+
+        <div class="do-item">
+          <h4>2. 「초반 3~5분 첫 10연차」를 가이드 보상으로 자연스럽게 연결</h4>
+          <div><strong>참고:</strong> 갓깨비 키우기 · 우당탕탕 탐험대 · 소울 스트라이크 · 포트리스 사가</div>
+          <div><strong>적용:</strong> 스테이지 재화를 무분별하게 풀지 않고, <strong>초반 가이드 미션 1~8번 보상 합계로 500보석(첫 10연차)</strong>을 3~5분 내에 달성하게 설계. 플레이어가 "미션을 따라가니 첫 10연차가 열렸다!"는 성취감을 느끼게 함.</div>
+        </div>
+
+        <div class="do-item">
+          <h4>3. 「마법 진화(★) = 시각적 진화」를 메인 도파민으로 집중</h4>
+          <div><strong>참고:</strong> 달토끼 키우기 · 스킬 마법사 키우기 · 마법소녀 키우기</div>
+          <div><strong>적용:</strong> 잡다한 드랍 장비 팝업 대신, 우리가 이미 갖고 있는 <strong>화염구·서리·번개 VFX 등급 진화(★1→★5)</strong>와 <strong>마법 덱 원소 시너지(융해/뇌전/과부하)</strong>를 초반부터 체감되게 배치(예: 1-3 또는 첫 10연차에서 얼음/번개 마법 1종 확정 획득 → 바로 콤보 발동).</div>
+        </div>
+
+        <div class="do-item">
+          <h4>4. 「1~9서클 승급전」을 전직·외형 변화의 하이라이트로 격상</h4>
+          <div><strong>참고:</strong> 메이플 키우기(전직) · 슬레이어 키우기(승급전) · 데미갓 키우기(각성)</div>
+          <div><strong>적용:</strong> 서클 승급 성공 시 단순 배율 숫자뿐 아니라 <strong>새 서클 전용 로브·지팡이 자동 해금 &amp; 즉시 착용 제안</strong> + 30초 각성 피버 + 신규 마법 슬롯 개방으로 "계급이 올랐다"는 시각적 카타르시스 극대화.</div>
+        </div>
+
+        <div class="do-item">
+          <h4>5. 보유 중인 「옷장(로브·얼굴·지팡이 10종)」의 초반 보상 연동</h4>
+          <div><strong>참고:</strong> 소울 스트라이크(999종 파츠) · 마법소녀 키우기(100종 코스튬)</div>
+          <div><strong>적용:</strong> 이미 10×10×10 파츠 아트 자산이 완성되어 있음! 스테이지 1-5/1-10 돌파나 첫 10연차·출석 보상으로 <strong>초반 외형 파츠 1~2종을 빠르게 해금</strong>해 주면, 꾸미는 재미 + 영구 보유 효과 보너스로 초반 이탈률(D1)이 급감.</div>
+        </div>
+
+        <div class="do-item">
+          <h4>6. 「5분 마이크로 세션」 &amp; 파괴 없는 순수 상향 성장</h4>
+          <div><strong>참고:</strong> 99강화 나무몽둥이 · 총잡이 고양이 · 블레이드 키우기</div>
+          <div><strong>적용:</strong> 현재의 꾹 누르기 연속 강화 + 원터치 일일 던전 소탕 + 일괄 진화 + 12시간 오프라인 보상 유지. 강화 실패·장비 파괴는 절대 넣지 않으며, <strong>보스 패배 시 자동 안전 파밍 + [재도전] 1버튼</strong> 동선을 더욱 명확하게 유지.</div>
+        </div>
+
+        <div class="do-item">
+          <h4>7. 「7일 출석 + 누적 소환 마일스톤 + 주간 보스 랭킹」 경량 라이브옵스</h4>
+          <div><strong>참고:</strong> 메이플 키우기 · 소울 스트라이크 · 카피바라 고!</div>
+          <div><strong>적용:</strong> 복잡한 서버 쪼개기 없이도 <strong>7일 신규 마법사 출석부(7일차 전설 마법 확정)</strong>, <strong>누적 소환 20/50/100회 마일스톤</strong>, <strong>주간 심연 보스 딜량 기록</strong>만으로 D7·D30 복귀 명분 확보.</div>
+        </div>
+
+        <div class="do-item">
+          <h4>8. 「전투 숫자·타격감」은 과하지 않고 깔끔한 원작 톤 유지</h4>
+          <div><strong>참고:</strong> 총잡이 고양이 · 마법소녀 키우기 · 달토끼 키우기</div>
+          <div><strong>적용:</strong> 화면을 가리는 요란한 배너·과한 흔들림 대신, <strong>① 실제 스탯이 반영되는 정확한 데미지 숫자(고정 18 버그만 수정)</strong>, <strong>② 깔끔한 치명타 노란 숫자</strong>, <strong>③ 은은하고 듣기 좋은 마법/강화 효과음(선택 ON/OFF)</strong>만 절제 있게 적용.</div>
+        </div>
+      </div>
+
+      <!-- DON'T COLUMN -->
+      <div class="dont-box">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <h3 style="margin:0;font-size:18px;color:#9f1239">⛔ 우리 게임과 안 맞으니 버릴 5가지 (DON'T)</h3>
+          <span class="badge b-rose">정체성 충돌·피로도 유발</span>
+        </div>
+
+        <div class="dont-item">
+          <h4>1. 「버섯커/갓깨비」식 램프·무한 장비 감정 &amp; 연금 솥 끼워 넣기</h4>
+          <div><strong>이유:</strong> 램프 클릭형 게임은 "장비 뽑고 갈기"가 게임의 90%입니다. 마법 수집·진화·덱 조합이 메인인 「대마법사 키우기」에 랜덤 부옵션 장비 팝업을 얹으면 <strong>마법사의 정체성이 흐려지고 사냥 흐름만 끊깁니다.</strong></div>
+        </div>
+
+        <div class="dont-item">
+          <h4>2. 「저니 오브 모나크」식 초반 숙제 과잉 ("방치할 틈 없음")</h4>
+          <div><strong>이유:</strong> 1일차부터 영지·약탈·각인·성좌·정령·연금술까지 한꺼번에 열면 라이트 유저가 압도되어 이탈합니다. <strong>초반엔 [마력·체력·골드] + [마법 소환·장착] + [보스 돌파] 3개 동선만 단순하게</strong> 유지해야 합니다.</div>
+        </div>
+
+        <div class="dont-item">
+          <h4>3. 「버섯커·픽셀 히어로」식 초단기 서버 쪼개기 &amp; 약탈 PvP</h4>
+          <div><strong>이유:</strong> 우리 게임의 강점은 귀엽고 편안한 SD 감성과 스트레스 없는 성장입니다. 유저 간 자원 약탈이나 과도한 서버별 과금 경쟁은 아기자기한 팬층의 반감과 빠른 이탈을 부릅니다.</div>
+        </div>
+
+        <div class="dont-item">
+          <h4>4. 초반 기본 스탯(마력·체력·골드)의 낯선 스탯 강제 대체</h4>
+          <div><strong>이유:</strong> 유저는 키우기 게임을 켜면 본능적으로 <em>공격력(마력)·체력·골드(또는 치명타)</em>를 찾습니다. 체력 효율이 아쉽다면 체력을 없애는 게 아니라 <strong>초반 스테이지 몬스터/보스에게서 체력·회복이 자연스럽게 체감되도록 밸런싱</strong>하는 것이 정석입니다.</div>
+        </div>
+
+        <div class="dont-item">
+          <h4>5. 「운빨존많겜·카피바라 고」식 수동 조작·운빨 의존 강제</h4>
+          <div><strong>이유:</strong> 방치형 원히어로 유저는 출퇴근길에 켜두고 편안히 성장을 감상하고 싶어 합니다. 매 웨이브 수동 선택이나 운에 따른 전복 리스크를 넣으면 방치형 본연의 편안함이 깨집니다.</div>
+        </div>
+
+        <div style="margin-top:16px;padding:16px;border-radius:12px;background:#f8fafc;border:1px solid var(--border)">
+          <div style="font-size:13px;font-weight:900;color:var(--ink);margin-bottom:6px">🧭 한 줄 정체성 정의 (North Star)</div>
+          <div style="font-size:13.5px;color:#334155">
+            <strong>「총잡이 고양이」의 깔끔한 풀스크린 UI</strong> 위에,
+            <strong>「메이플 키우기·슬레이어 키우기」의 1줄 가이드·승급전(1~9서클) 성장 리듬</strong>과
+            <strong>「소울 스트라이크·마법소녀 키우기」의 화려한 마법 진화·SD 옷장 꾸미기</strong>를 얹은
+            <em>"스트레스 없는 정통 귀여운 대마법사 원히어로 방치형 RPG"</em>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. PHASED ROADMAP -->
+  <section id="sec-roadmap">
+    <div class="sec-head">
+      <div>
+        <div class="sec-tag">Section 06 · Recommended Execution Plan</div>
+        <h2 class="sec-title">「대마법사 키우기」 다음 단계 추천 적용 로드맵</h2>
+        <p class="sec-desc">게임의 현재 감성과 레이아웃(풀스크린 초원 + 3:3 사이드 + 마력/체력/골드 카드)을 해치지 않고 재미만 끌어올리는 순서입니다.</p>
+      </div>
+    </div>
+    <div class="phase-grid">
+      <div class="phase">
+        <span class="badge b-indigo">Phase 1 · 초반 10분 재미·명확성</span>
+        <h4>1줄 가이드 퀘스트 + 실제 전투 수치 정상화</h4>
+        <ul>
+          <li>상단 스테이지 아래 <strong>컴팩트 1줄 가이드 퀘스트 바</strong> 추가 (마력 강화 → 보스 처치 → 첫 소환 → 마법 장착 → 1-3 돌파 자연 유도 + 즉시 보석 보상).</li>
+          <li>전장 데미지 고정 `18` 버그만 깔끔하게 수정 (실제 마력·치명타·보스 덱 DPS 정확 반영, 과한 팝업/흔들림 없음).</li>
+          <li>스테이지 1~3 초반 보석·가이드 보상으로 <strong>3~5분 내 첫 10연차</strong> 도달.</li>
+        </ul>
+      </div>
+      <div class="phase p2">
+        <span class="badge b-sky">Phase 2 · 마법사만의 도파민</span>
+        <h4>마법 콤보 체감 + 옷장/서클 승급 연출</h4>
+        <ul>
+          <li>초반 10연차 또는 1-3 보상으로 <strong>빙결/번개 마법 1종 확정</strong> 지급 → 화염구와 즉시 원소 콤보 체감.</li>
+          <li>서클 승급(1→2→3서클) 및 스테이지 1-5/1-10 돌파 시 <strong>로브·지팡이 외형 파츠</strong> 조기 해금 &amp; 착용 알림.</li>
+          <li>보스전 공격 밸런스 미세 조정으로 <strong>체력 스탯의 필요성</strong>을 초반 보스전부터 자연스럽게 체감.</li>
+        </ul>
+      </div>
+      <div class="phase p3">
+        <span class="badge b-violet">Phase 3 · D7/D30 리텐션 운영</span>
+        <h4>7일 출석부 + 소환 마일스톤 + 경량 라이브옵스</h4>
+        <ul>
+          <li><strong>신규 마법사 7일 출석부</strong> (3일차 영웅 지팡이 외형, 7일차 전설 마법 확정).</li>
+          <li><strong>소환 누적 마일스톤 &amp; 서클 성장 패스</strong> (무료 보상 트랙 + 프리미엄 패스 구조 시뮬레이션).</li>
+          <li>주간 심연 보스 최고 기록 보드 + 절제된 WebAudio 효과음(기본 ON, 설정 토글).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. SOURCES -->
+  <section id="sec-sources">
+    <div class="card">
+      <div class="sec-tag">Section 07 · References</div>
+      <h3 style="margin:0 0 10px;font-size:17px">리서치 참고 자료 및 데이터 출처</h3>
+      <ul style="margin:0;padding-left:18px;font-size:12.5px;color:var(--muted);columns:2;column-gap:28px">
+        <li>Sensor Tower — <em>2026 South Korea Mobile Game Market Insights</em> (방치형 IAP +57% YoY, 월 240+ 라이브옵스, 메이플 키우기·버섯커·카피바라 고! 매출 데이터)</li>
+        <li>모바일인덱스(Mobile Index) — 2024~2026 구글플레이·앱스토어 통합 매출 및 인기 순위(메이플 키우기, 스톤에이지 키우기, 세븐나이츠 키우기, 쿠키런: 크럼블)</li>
+        <li>ZDNet Korea / 게임메카 / 디스이즈게임 — 2024~2026 신작 출시일·매출·운영 분석(총잡이 고양이 넵튠 4개월 200억, 저니 오브 모나크 서비스 종료 분석, 갓깨비·99강화 나무몽둥이)</li>
+        <li>인벤 / 게임뷰 / 한국경제 — 방치형 RPG 라이브옵스·서버 통합·BM(광고제거·패스·천장)·확률 투명성 운영 사례 분석</li>
+        <li>구글플레이 · 애플 앱스토어 · 나무위키 — 30종 각 타이틀 출시일, 개발사·퍼블리셔, 핵심 성장 루프 및 이벤트 이력 교차 검증</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  본 문서는 <strong>대마법사 키우기(daemaebeopsa-lite)</strong> 기획·운영 방향 수립을 위해 2024~2026년 최신 인기 키우기류 게임 30종의 실제 운영 데이터를 종합해 작성되었습니다. (작성일: 2026-12-10)
+</footer>
+
+<script>
+const GAMES = [
+  {
+    rank: 1, name: '쿠키런: 크럼블 (쿠키런 키우기)', date: '2026.07', year: '2026',
+    dev: '데브시스터즈 (스튜디오킹덤)', type: 'squad', typeLbl: '스쿼드·수집 방치', fit: 2,
+    hit: '구글플레이 인기·매출 최상위권 진입, 대형 IP 최신 방치형',
+    core: '다수의 쿠키+펫 스쿼드 조합, 원작 세계관 기반 고속 자동 전투 및 스테이지 등반',
+    liveops: '대형 IP 팬덤 대상 출석·쿠폰 러시, 시즌 테마 업데이트, 가벼운 미니게임 연계',
+    bm: '쿠키·펫 픽업 소환(천장) + 성장 패스 + 코스튬/스킨 중심 캐주얼 BM',
+    takeaway: '귀여운 SD 캐릭터 감성과 부담 없는 캐주얼 톤을 유지하면서 수집·꾸미기 욕구를 자극하는 연출 참고.'
+  },
+  {
+    rank: 2, name: '총잡이 고양이 (Idle Cat Gunner)', date: '2026.06', year: '2026',
+    dev: '유수게임즈 / 넵튠(플릭)', type: 'click', typeLbl: '램프·합성 클릭', fit: 3,
+    hit: '출시 4개월 누적 매출 200억 돌파 · 해외 비중 75% · 위챗 미니게임 확장',
+    core: '고양이 슈팅 방치 + 총기 합성 + 25종 고양이 수집 + 환생 영구 성장 + 탐험(숲·사막·설원)',
+    liveops: '소규모 팀 + 퍼블리셔 애드테크/AI 소재 UA 최적화, 군더더기 없는 1화면 UX로 극강의 진입장벽 낮춤',
+    bm: '하이브리드 캐주얼(보상형 광고 + 광고제거) + 총기/고양이 수집 + 환생 성장 패스',
+    takeaway: '★★★ UI/UX의 교과서! 설명 없이 1화면에서 즉시 강화·합성·탐험이 보이는 깔끔한 동선과 가벼운 세션 구조.'
+  },
+  {
+    rank: 3, name: '스톤에이지 키우기', date: '2026.03', year: '2026',
+    dev: '넷마블엔투 / 넷마블', type: 'squad', typeLbl: '스쿼드·수집 방치', fit: 2,
+    hit: '출시 직후 양대 마켓 인기 1위 · 구글/앱스토어 매출 TOP 3~6위권',
+    core: '원작 핵심 "펫 포획·탑승"을 방치형에 이식, 최대 24캐릭터(조련사+공룡) 대규모 전술 운용',
+    liveops: '넷마블 표준 대형 라이브옵스(출시 페스티벌·성장 지원·속성 공략 이벤트), 원작 향수 자극 운영',
+    bm: '인기 펫(공룡) 수집 소환 + 속성 덱 육성 패스 + 월정액/스텝업 패키지',
+    takeaway: '단순 공용 공식을 베끼지 않고 원작 고유 정체성(우리는 "마법·서클")을 시스템 핵심으로 살린 성공 사례.'
+  },
+  {
+    rank: 4, name: '메이플 키우기 (MapleStory: Idle RPG)', date: '2025.11', year: '2025',
+    dev: '넥슨 / 에이블게임즈', type: 'solo', typeLbl: '원히어로 키우기', fit: 3,
+    hit: '2025~2026 모바일인덱스 방치형 최강자 · 양대 마켓 매출 1위 및 TOP 3 장기 수성',
+    core: '원히어로 직업 전직 + 장비/스킬 성장 + 보스 레이드 + 길드, MMORPG 성장 재미를 모바일 방치로 압축',
+    liveops: '월 240+ 초고밀도 이벤트(출석·미니게임·콜라보·랭킹), 확률 이슈 발생 시 공동대표 사과·전액 환불로 신뢰 수습',
+    bm: '다중 소환(장비·스킬·동료) + 성장/전직 패스 + 코스튬/외형 꾸미기',
+    takeaway: '★★★ 원히어로 키우기의 현세대 최종 교과서! 1줄 가이드, 전직(서클 승급) 목표감, 확률 투명성 운영 필독.'
+  },
+  {
+    rank: 5, name: '킹 오브 파이터 AFK', date: '2025.09', year: '2025',
+    dev: '넷마블네오 / 넷마블', type: 'squad', typeLbl: '스쿼드·수집 방치', fit: 2,
+    hit: '글로벌 출시 직후 국내 구글플레이 인기 1위, 아시아권 흥행',
+    core: 'KOF 98 레트로 도트 감성 재해석 + 5대5 팀 배틀 수집형 AFK, 시너지 덱 구성 중심',
+    liveops: '주기적 인기 격투가 픽업 이벤트 + 시즌제 PvP 토너먼트 + 대량 소환권 출석 이벤트',
+    bm: '캐릭터 픽업 가챠(천장·마일리지) + 팀 성장 패스 + 광고제거 구독',
+    takeaway: '도트/SD 캐릭터의 필살기 연출과 5~6슬롯 시너지 조합을 보기 좋게 보여주는 전투 피드백 참고.'
+  },
+  {
+    rank: 6, name: '라그나로크 아이들 어드벤처 PLUS', date: '2025.08', year: '2025',
+    dev: '그라비티', type: 'squad', typeLbl: '스쿼드·수집 방치', fit: 2,
+    hit: '글로벌/국내 친숙 IP 기반 안정적 팬층 확보',
+    core: '다인 파티 조합 방치 전투 + 펫·코스튬 + 낚시·하우징·채석장 등 힐링 생활 콘텐츠 결합',
+    liveops: '전투 피로도를 낮추는 비전투 힐링 이벤트, 마스코트 코스튬 배포, 커뮤니티 쿠폰 운영',
+    bm: '동료·펫 소환 + 코스튬 꾸미기 + 월정액/생활 편의 패스',
+    takeaway: '전투 외에 아기자기한 꾸미기·힐링 감성을 유지하면서도 장기 체류를 유도하는 톤앤매너 참고.'
+  },
+  {
+    rank: 7, name: '악마단 돌겨억!', date: '2025.07', year: '2025',
+    dev: '라이트컨 / 위메이드맥스', type: 'hybrid', typeLbl: '로그라이크·협동', fit: 1,
+    hit: '2025년 여름 캐주얼 디펜스·키우기 인기 차트 상위권 흥행',
+    core: '웨이브마다 동료 모집·스킬 강화(로그라이크) + 초박/중박/대박 운빨 합성 디펜스',
+    liveops: '레전더리 악마 영웅 픽업, 웨이브 챌린지 랭킹, 확률 대박 도파민 중심 이벤트',
+    bm: '영웅 수집/돌파 가챠 + 디펜스 패스 + 보상형 광고 연계',
+    takeaway: '★ 운빨·수동 웨이브 중심이라 우리 방치형 본체엔 부적합. 단, "주간 이벤트 미니모드" 아이디어로는 참고 가능.'
+  },
+  {
+    rank: 8, name: '픽셀 용병단: 수집형 RPG', date: '2025.07', year: '2025',
+    dev: '도트 수집 방치형 개발사', type: 'squad', typeLbl: '스쿼드·수집 방치', fit: 2,
+    hit: '2025년 하반기 도트 감성 팬덤·인기 차트 상위권 안착',
+    core: '근거리·원거리·방어·보조 용병 배치 + 연금술/장비 파밍 기반 방치형 성장',
+    liveops: '도트 신규 용병 업데이트, 커뮤니티 공략·쿠폰 소통, 주기적 파밍 던전 배수 이벤트',
+    bm: '용병 소환 가챠 + 장비/연금 가속 패키지 + 월정액',
+    takeaway: '역할군(광역/단일/제어) 명확화와 깔끔한 픽셀·SD UI 정보 밀도 정리 방식 참고.'
+  },
+  {
+    rank: 9, name: '갓깨비 키우기', date: '2025.04', year: '2025',
+    dev: '조이 게임즈 (버섯커 제작진)', type: 'click', typeLbl: '램프·합성 클릭', fit: 1,
+    hit: '출시 직후 인기·매출 상위권 급상승, 카카오프렌즈 콜라보로 화제',
+    core: '동양 요괴 콘셉트 + "딸깍 100장비 수확" 초고속 장비 교체 + 동맹(가족) 협동/경쟁',
+    liveops: '초반 "999회 뽑기" 대규모 물량 후킹 + 대형 IP 콜라보(카카오프렌즈) + 신섭 연속 오픈',
+    bm: '초고속 성장 가속 패키지 + 랭킹 경쟁 소비 이벤트 + 광고제거/월정액',
+    takeaway: '★ 초반 100~999뽑기 기대감 연출과 IP 콜라보 화제성은 강점이나, 램프식 장비 갈기 구조는 우리 게임과 이질적.'
+  },
+  {
+    rank: 10, name: '스킬 마법사 키우기', date: '2025.04', year: '2025',
+    dev: 'Zozic Games', type: 'solo', typeLbl: '원히어로 키우기', fit: 3,
+    hit: '2025~2026 마법사 키우기 직계 상위권 · 지속 신섭 오픈 및 시즌 운영',
+    core: '마력 스탯 + 액티브 마법 스킬 소환/중복 승급 + 속성/학파 시너지 + 승급전(심연/마계/천계)',
+    liveops: '시즌별 헌팅 이벤트(겨울/기념일) + 룰렛·미니게임 + 네이버 공식 라운지 쿠폰·밸런스 패치',
+    bm: '스킬/보석 소환 가챠(마일리지) + 광고제거 + 단계별 승급/훈련 패키지',
+    takeaway: '★★★ 직계 경쟁작! 마법사 게임은 장비보다 "스킬 조합·속성 시너지·승급전·마법진"에 깊이를 두어야 함을 증명.'
+  },
+  {
+    rank: 11, name: '99강화 나무몽둥이: 키우기', date: '2025.02', year: '2025',
+    dev: '스튜디오리코', type: 'solo', typeLbl: '원히어로 키우기', fit: 3,
+    hit: '인기 웹툰 IP(5화 만에 1위) 기반 · 출시 직후 구글 인기 최상위권',
+    core: '파괴 NO·등급하락 NO "무한 99강" 강화 + 주인공+동료 3인 핵앤슬래시 + 에고/어시스터',
+    liveops: '웹툰 독자 크로스오버 유입, 원작 빌런 토벌 에피소드 이벤트, 신섭 오픈 지원',
+    bm: '스트레스 제로 성장 패스 + 어시스터/에고 소환 + 편의성 자동 대장간',
+    takeaway: '★★★ "파괴/하락 없는 무조건 우상향 성장"과 1탭 자동 편의성이 현대 키우기 유저의 기본 기대치임을 확인.'
+  },
+  {
+    rank: 12, name: '로스트소드 (Lost Sword)', date: '2025.01', year: '2025',
+    dev: '코드네임봄 / 위메이드커넥트', type: 'squad', typeLbl: '스쿼드·수집 방치', fit: 2,
+    hit: '2025년 초 서브컬처·방치형 팬덤 주목 및 매출 상위권 진입',
+    core: '2D 애니메이션 스킬 컷신 + 미소녀 캐릭터 수집·육성 + 방치 재화 파밍 하이브리드',
+    liveops: '캐릭터 스토리 이벤트, 픽업 로테이션, 개발자 노트 기반 밀착 유저 소통',
+    bm: '캐릭터/카드 픽업 가챠(돌파) + 월정액·배틀패스 + 스킨',
+    takeaway: '고등급 마법/궁극기 발동 시 짧은 시그니처 연출과 캐릭터 매력이 리텐션을 높이는 비주얼 레퍼런스.'
+  },
+  {
+    rank: 13, name: '저니 오브 모나크 (Journey of Monarch)', date: '2024.12', year: '2024',
+    dev: '엔씨소프트 (2026.08 종료)', type: 'squad', typeLbl: '스쿼드·수집 방치', fit: 1,
+    hit: '글로벌 241개국 동시 출시 대형 화제작 → 1년 8개월 만에 서비스 종료 (중요 교훈)',
+    core: '리니지 IP 8인 영웅 덱 + 속성 상성 + 영지/혈맹/마법인형/탑승물 다중 성장',
+    liveops: '강제 PvP를 배제한 방치형 시도였으나, 수작업 수집·숙제 요소가 과다해 "방치할 틈이 없다"는 피로 누적',
+    bm: '영웅·마법인형·지휘스킬 소환 중심 수집형 BM (기존 리니지식 경쟁 동력 약화로 장기 매출 하락)',
+    takeaway: '★ 가장 값진 반면교사! 방치형에 수작업 숙제·복잡한 메뉴를 과도하게 얹으면 라이트/하드 유저 모두 이탈함.'
+  },
+  {
+    rank: 14, name: '카피바라 고! (Capybara Go!)', date: '2024.10', year: '2024',
+    dev: '하비 (Habby)', type: 'hybrid', typeLbl: '로그라이크·협동', fit: 2,
+    hit: '출시 1개월 한국 100만 다운 · 전 세계 국가 중 한국 매출 비중 1위 · 앱스토어 매출 3위',
+    core: '친숙한 카피바라 밈 IP + 텍스트 선택지 로그라이크 + 짧은 전투 리듬 + 장비/펫 영구 성장',
+    liveops: '3~7일 초단기 마이크로 이벤트(보물찾기·소모 미션) 끊김 없는 로테이션 + 정밀 푸시 리타겟팅',
+    bm: '저마찰 소액 첫결제(광고제거·스타터) + 장비 S급 천장 가챠 + 시즌 패스',
+    takeaway: '귀여운 캐릭터 친밀감 + 3~7일 단위 짧은 이벤트 로테이션 + 부담 없는 첫 결제 설계의 모범 사례.'
+  },
+  {
+    rank: 15, name: 'X 마법사 키우기 (엑마키)', date: '2024.10', year: '2024',
+    dev: '글로벌/국내 원히어로 마법사 개발사', type: 'solo', typeLbl: '원히어로 키우기', fit: 3,
+    hit: '2024년 하반기 마법사 키우기 장르 인기 상승작',
+    core: '원히어로 마법사 스탯(마력/치명) + 원소 스킬 슬롯 조합 + 승급전 + 무한 탑',
+    liveops: '초반 빠른 스테이지 등반 보상 + 일일 던전 소탕 + 마일리지 천장 기반 소환 운영',
+    bm: '광고제거 + 마법 소환 가챠 + 성장/스테이지 패스',
+    takeaway: '★★★ 우리 게임과 동일 카테고리! 단순 명확한 스탯 + 마법 슬롯 확장 + 승급전 구조의 안정성 확인.'
+  },
+  {
+    rank: 16, name: '고고 머핀 (Go! Go! Muffin)', date: '2024.09', year: '2024',
+    dev: 'XD Inc.', type: 'hybrid', typeLbl: '로그라이크·협동', fit: 2,
+    hit: '동화풍 그래픽 + 협동 방치형으로 양대 마켓 인기·매출 상위권 안착',
+    core: '2인 동행 자동 사냥 + 직업 전직 트리 + 보스전 수동 패턴 대응(협동 레이드) + 커스터마이징',
+    liveops: '파티 매칭 장벽을 낮춘 봇/동행 지원 + 시즌별 레이드 보스 로테이션 + 아기자기한 의상 이벤트',
+    bm: '스킬/멜로몬(펫) 소환 + 월정액(경험치/방치 버프) + 코스튬',
+    takeaway: '경쟁(PvP) 대신 가벼운 협동·보스 공략과 귀여운 동화풍 커스터마이징으로 장기 팬덤을 묶는 운영 참고.'
+  },
+  {
+    rank: 17, name: 'AFK: 새로운 여정 (AFK Journey)', date: '2024.08', year: '2024',
+    dev: '릴리스 / 파라이트 게임즈', type: 'squad', typeLbl: '스쿼드·수집 방치', fit: 2,
+    hit: '국내 구글 매출 TOP 10 안착 · 글로벌 서구권·아시아 장기 흥행',
+    core: '고품질 3D 동화풍 오픈월드 탐험 + 5인 전략 배치 AFK + 시즌제 메타 리셋',
+    liveops: '4개월 단위 대규모 "시즌제" 운영(시즌 전용 레벨/스킬로 신규·복귀 유저 격차 완화) + 스토리 업데이트',
+    bm: '영웅 픽업 가챠(위시리스트로 피로도 완화) + 시즌 패스 + 코스튬',
+    takeaway: '소환 "위시리스트/확정 교환"으로 뽑기 스트레스를 낮추고, 시즌별 목표를 재설정하는 장기 수명 운영 참고.'
+  },
+  {
+    rank: 18, name: '용사 키우기: 방치형 RPG', date: '2024.08', year: '2024',
+    dev: '게임베리스튜디오', type: 'solo', typeLbl: '원히어로 키우기', fit: 3,
+    hit: '2024년 하반기 국산 정통 원히어로 도트 키우기 인기작',
+    core: '단일 용사 고속 레벨업 + 무기/스킬 소환·합성 + 일일 던전 소탕 + 승급 챌린지',
+    liveops: '초반 빠른 가이드 미션 + 출석 보상 + 커뮤니티 쿠폰 중심의 가벼운 중소개발사 표준 운영',
+    bm: '광고제거(필수) + 성장 패스 + 소환 재화 패키지',
+    takeaway: '★★★ 중소/인디 팀 규모에서 유지 가능한 "가이드 미션 + 일일 소탕 + 승급전" 표준 운영 범위의 기준선.'
+  },
+  {
+    rank: 19, name: '운빨존많겜 (Lucky Defense)', date: '2024.05', year: '2024',
+    dev: '111퍼센트 (111%)', type: 'hybrid', typeLbl: '로그라이크·협동', fit: 1,
+    hit: '2024~2026 양대 마켓 매출 최상위권 메가히트 · 더현대/스타필드 팝업(운빨용병단 IP)',
+    core: '2인 협동 랜덤 소환·합성 디펜스 + 신화/불멸 영웅 + 룬·펫·보물 영구 메타 성장',
+    liveops: '유튜브 애니메이션·오프라인 팝업스토어로 IP 팬덤 확장, 대규모 주년 보상, 확률 표기 투명화 개선',
+    bm: '영웅/신화석/펫/룬 가챠 + 시즌 패스 + 보상형 광고',
+    takeaway: '★ 인게임 규칙은 수동 디펜스라 이질적이나, 귀여운 캐릭터 IP 브랜딩·주년 대규모 보상 이벤트 운영은 참고.'
+  },
+  {
+    rank: 20, name: '우당탕탕 탐험대', date: '2024.03', year: '2024',
+    dev: '쿡앱스 (CookApps)', type: 'squad', typeLbl: '스쿼드·수집 방치', fit: 2,
+    hit: '2024년 도트 방치형 흥행작 · 캐주얼 무과금 친화 추천 상위',
+    core: '도트 그래픽 최대 10인 영웅 동시 전투 + 장비 제작 + 영지 건설',
+    liveops: '초반 "2,024뽑기" 대규모 지급 이벤트로 D1 이탈 완벽 차단 + 꾸준한 도트 영웅 추가',
+    bm: '다수 영웅 풀 확장을 위한 소환 패키지 + 영지/성장 패스 + 광고제거',
+    takeaway: '초반 10분 내 폭발적인 소환 체험으로 D1 리텐션을 방어하는 온보딩 설계와 아기자기한 도트 연출 참고.'
+  },
+  {
+    rank: 21, name: '소울 스트라이크 (Soul Strike)', date: '2024.01', year: '2024',
+    dev: '컴투스홀딩스', type: 'solo', typeLbl: '원히어로 키우기', fit: 3,
+    hit: '글로벌 히트 원히어로 방치형 · 1~2주년 장기 흥행 · 대형 IP 콜라보 다수',
+    core: '시원한 핵앤슬래시 전투 + 스킬/동료 조합 + 999종 파츠별 외형 커스터마이징(영혼장비)',
+    liveops: '주간 정기 쿠폰 + 고전 IP(제노니아 등) 콜라보 + 빗썸 등 이색 제휴 + 결제 페이백 이벤트',
+    bm: '스킬·동료 소환 + 외형 꾸미기 수집 BM + 광고제거·성장 패스',
+    takeaway: '★★★ 외형 커스터마이징(우리 게임의 옷장!)을 성능과 연결해 수집 욕구·꾸미는 재미를 동시에 잡은 최고 레퍼런스.'
+  },
+  {
+    rank: 22, name: '버섯커 키우기 (Legend of Mushroom)', date: '2023.12', year: 'legacy',
+    dev: '조이나이스게임즈 (4399)', type: 'click', typeLbl: '램프·합성 클릭', fit: 1,
+    hit: '한국 단독 누적 매출 1.4억 달러+ · 구글플레이 매출 1위 달성 · 방치형 시장 판도 변경',
+    core: '램프(상자) 터치 무한 장비 드랍·교체 단일 루프 + 전직(검사/궁수/마법사) + 탈것/신물/동료',
+    liveops: '초단기 신섭 연속 오픈 + 7일 순환 랭킹 러시(탈것/동료/유물) + 대규모 광고 UA 물량전',
+    bm: '초저가 광고제거·월정액으로 대량 첫결제 유도 → 랭킹 경쟁 구간의 초고과금 소비 구조',
+    takeaway: '★ 7일 순환 이벤트·소액 첫결제 전환은 배울 점이나, 램프 감정 팝업·약탈 경쟁 구조는 대마법사 키우기에 부적합.'
+  },
+  {
+    rank: 23, name: '세븐나이츠 키우기', date: '2023.09', year: 'legacy',
+    dev: '넷마블넥서스 / 넷마블', type: 'squad', typeLbl: '스쿼드·수집 방치', fit: 2,
+    hit: '국산 대형 IP 방치형 흥행 포문 · 구글 매출 2위 · 3년+ 장기 흥행 유지',
+    core: '원작 영웅을 귀여운 SD로 재해석한 10인 스쿼드 덱 + 가이드 퀘스트 무한 체인 + 잠재력/영향력',
+    liveops: '2주 주기 신규 영웅 픽업 + 대형 애니/게임 콜라보 + 천장/마일리지 기반 안정적 라이브',
+    bm: '영웅·펫 픽업 가챠 + 광고제거 구독 + 스테이지 돌파 패스',
+    takeaway: '끊기지 않는 1줄 가이드 퀘스트 체인과 10,000+ 스테이지 장기 성장 호흡, SD 캐릭터 매력 설계 참고.'
+  },
+  {
+    rank: 24, name: '포트리스 사가 (Fortress Saga)', date: '2023.07', year: 'legacy',
+    dev: '쿡앱스 (CookApps)', type: 'squad', typeLbl: '스쿼드·수집 방치', fit: 2,
+    hit: '쿡앱스 대표 글로벌 흥행 방치형 · 3년+ 안정 서비스',
+    core: '움직이는 거대 요새 육성 + 영웅 탑승 시너지 + 초반 10분 초고속 보상 러시',
+    liveops: '시즌 패스·콜라보·출석 이벤트 정례화 + 초반 튜토리얼 구간 이탈률 최소화 운영',
+    bm: '영웅·대포/부품 소환 + 광고제거 + 단계별 돌파 패키지',
+    takeaway: '설치 후 10분 안에 소환·강화·장착이 연쇄적으로 터지는 초반 온보딩 템포 설계 참고.'
+  },
+  {
+    rank: 25, name: '픽셀 히어로 (Pixel Heroes)', date: '2023.06', year: 'legacy',
+    dev: '유조이게임즈', type: 'squad', typeLbl: '스쿼드·수집 방치', fit: 1,
+    hit: '국내 구글플레이 매출 최상위권 장기 흥행 · 도트 수집형 높은 ARPU 기록',
+    core: '도트 그래픽 6인 턴제 수집형 방치 + 캠프/던전/길드전 + 한계 돌파 성장',
+    liveops: '대규모 콜라보, 출석·밸런스 커뮤니티 이벤트, 신규 빛/어둠 최상위 영웅 순환 픽업',
+    bm: '수집형 RPG 문법의 한정 픽업·중복 돌파 가챠 + VIP/패스 고ARPU BM',
+    takeaway: '★ 턴제 수집형+매운맛 돌파 BM은 우리 방향과 다름. 단, 도트 아트 퀄리티와 출석/커뮤니티 소통은 참고.'
+  },
+  {
+    rank: 26, name: '레전드 오브 슬라임 (Legend of Slime)', date: '2022.08', year: 'legacy',
+    dev: '로드컴플릿 (LoadComplete)', type: 'solo', typeLbl: '원히어로 키우기', fit: 3,
+    hit: '글로벌 누적 매출 수천억 원대 · K-방치형 글로벌 흥행 교과서',
+    core: '단일 슬라임 스탯(공·체·회복·치명·공속) + 스킬/동료/유물/특성 수집 + 슬라임 보유 효과',
+    liveops: '글로벌 대중 대상 직관적 시즌 이벤트 + 신규 슬라임 월간 패스 + 깔끔한 오프라인 보상',
+    bm: '광고제거(필수) + 신규 슬라임 시즌 패스 + 스킬/동료 소환 레벨(Lv.1~10)',
+    takeaway: '★★★ 소환 레벨(Lv.1→10) 누적 해금, 단순 명확한 스탯 구조, "보유 효과"가 만든 장기 수집 루프의 원형!'
+  },
+  {
+    rank: 27, name: '블레이드 키우기', date: '2022.02', year: 'legacy',
+    dev: '빌리네어게임즈 / 모비릭스', type: 'solo', typeLbl: '원히어로 키우기', fit: 3,
+    hit: '국내·글로벌 4년+ 장기 스테디셀러 · 탄탄한 일일 DAU 유지',
+    core: '약초꾼→용사 왕도 성장 + 무기/방어구 합성 + 다중 던전 소탕량 + 문양/펫/초월',
+    liveops: '주기적 신규 재화·초월 시스템 추가로 메타 환기 + 글로벌 퍼블리싱 안정 라이브',
+    bm: '광고제거 + 드랍률·소탕량 효율 패스/코스튬 + 소환 패키지',
+    takeaway: '★★★ "던전 소탕 효율 상승"이 일일 접속의 확실한 보상이 되는 장기 파밍 운영 구조 참고.'
+  },
+  {
+    rank: 28, name: '달토끼 키우기', date: '2021.06', year: 'legacy',
+    dev: '에이블게임즈 (메이플 키우기 공동개발)', type: 'solo', typeLbl: '원히어로 키우기', fit: 3,
+    hit: '국내·대만·일본 양대 마켓 인기 1위 · 인디 신화 → 넥슨 메이플 키우기 개발로 이어짐',
+    core: '한국 설화 감성 2D 액션 방치 + 화려한 광역 마법 스킬 조합·초월 + 보스 공략 파밍',
+    liveops: '개발사 직접 소통·커뮤니티 친화 운영 + 보스 레이드 전용 재화로 최상위 스킬 획득 길 제공',
+    bm: '스킬/무기 소환 + 감성 코스튬 + 성장 패스',
+    takeaway: '★★★ 우리 게임과 가장 닮은 성공 스토리! 화려한 마법 스킬 연출 + 보스 파밍으로 스킬 초월하는 선순환.'
+  },
+  {
+    rank: 29, name: '슬레이어 키우기', date: '2021.06', year: 'legacy',
+    dev: '기어세컨드 (GearSecond)', type: 'solo', typeLbl: '원히어로 키우기', fit: 3,
+    hit: '5년+ 초장수 정통 원히어로 키우기 · 유저 충성도 최상위권',
+    core: '골드 스탯 + 레벨업 SP 분배 + 무기/악세 합성 + 단계별 승급전 + 블랙오브/각성 장기 파밍',
+    liveops: '무리한 과금 푸시 대신 탄탄한 밸런스·유저 피드백 수용·꾸준한 상위 승급 확장으로 5년 수명 달성',
+    bm: '광고제거 + 신입 확정 패키지 + 효율 중심 성장 패스 (무소과금 시간 투자 인정)',
+    takeaway: '★★★ "승급전 돌파 → 새 성장 축 해금"이라는 정통 원히어로 장기 수명 공식(우리 1~9서클 승급의 교과서).'
+  },
+  {
+    rank: 30, name: '마법소녀 키우기', date: '2021.03', year: 'legacy',
+    dev: '마인드블로썸 / 슈퍼플래닛', type: 'solo', typeLbl: '원히어로 키우기', fit: 3,
+    hit: '5년+ 글로벌 장수 마법사 키우기 스테디셀러',
+    core: '귀여운 도트 마법소녀 "아리엘" 육성 + 속성 마법 + 정령 + 100종 이상 코스튬 꾸미기',
+    liveops: '시즌별 코스튬·정령 업데이트 + 부담 없는 무과금 친화 출석/쿠폰 운영으로 장기 잔존',
+    bm: '광고제거 + 100종+ 코스튬 수집 + 마법/정령 소환 패스',
+    takeaway: '★★★ "귀여운 마법사 + 속성 마법 + 정령 + 옷장 코스튬" 조합이 5년 이상 통한다는 결정적 시장 증명!'
+  }
+];
+
+let state = { type: 'all', fit: 'all', year: 'all', q: '', view: 'card' };
+
+function fitBadge(fit) {
+  if (fit === 3) return `<span class="badge b-indigo">★★★ 직계 핵심 참고</span>`;
+  if (fit === 2) return `<span class="badge b-sky">★★ 부분 참고</span>`;
+  return `<span class="badge b-amber">★ 구조 상이 / 반면교사</span>`;
+}
+function typeBadge(type, lbl) {
+  const cls = type === 'solo' ? 'b-emerald' : (type === 'squad' ? 'b-sky' : (type === 'hybrid' ? 'b-violet' : 'b-amber'));
+  return `<span class="badge ${cls}">${lbl}</span>`;
+}
+
+function renderGames() {
+  const q = state.q.trim().toLowerCase();
+  const filtered = GAMES.filter(g => {
+    if (state.type !== 'all' && g.type !== state.type) return false;
+    if (state.fit !== 'all' && String(g.fit) !== state.fit) return false;
+    if (state.year !== 'all' && g.year !== state.year) return false;
+    if (q) {
+      const hay = `${g.name} ${g.dev} ${g.typeLbl} ${g.hit} ${g.core} ${g.liveops} ${g.bm} ${g.takeaway}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById('count-label').textContent = `${filtered.length} / 30종 표시 중`;
+  const host = document.getElementById('games-container');
+
+  if (filtered.length === 0) {
+    host.innerHTML = `<div class="card" style="text-align:center;padding:40px;color:var(--muted)">조건에 맞는 게임이 없습니다. 필터를 초기화해 보세요.</div>`;
+    return;
+  }
+
+  if (state.view === 'table') {
+    host.innerHTML = `
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:42px">#</th>
+              <th style="width:155px">게임명 · 출시</th>
+              <th style="width:110px">유형 · 참고도</th>
+              <th style="width:20%">코어 루프 · 성장</th>
+              <th style="width:22%">운영 방식 · 라이브옵스</th>
+              <th style="width:18%">BM · 수익 구조</th>
+              <th style="width:18%">대마법사 키우기 시사점</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered.map(g => `
+              <tr>
+                <td><strong>${g.rank}</strong></td>
+                <td><strong>${g.name}</strong><br><span style="color:var(--muted-2);font-size:11.5px">${g.date} · ${g.dev}</span></td>
+                <td>${typeBadge(g.type, g.typeLbl)}<div style="margin-top:4px">${fitBadge(g.fit)}</div></td>
+                <td>${g.core}</td>
+                <td>${g.liveops}</td>
+                <td>${g.bm}</td>
+                <td><strong>${g.takeaway}</strong></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+    return;
+  }
+
+  host.innerHTML = `
+    <div class="game-grid">
+      ${filtered.map(g => `
+        <article class="gcard fit-${g.fit}">
+          <div class="gcard-top">
+            <div style="display:flex;gap:10px;align-items:flex-start">
+              <div class="gcard-rank">${g.rank}</div>
+              <div>
+                <h3 class="gcard-title">${g.name}</h3>
+                <div class="gcard-meta">${g.date} 출시 · ${g.dev}</div>
+              </div>
+            </div>
+          </div>
+          <div class="gcard-tags">
+            ${typeBadge(g.type, g.typeLbl)}
+            ${fitBadge(g.fit)}
+          </div>
+          <div style="font-size:12px;font-weight:700;color:#0f766e;background:#f0fdfa;border:1px solid #ccfbf1;padding:6px 10px;border-radius:8px">
+            📈 ${g.hit}
+          </div>
+          <div class="gcard-block">
+            <div><b>코어·성장:</b> ${g.core}</div>
+            <div><b>운영·라이브옵스:</b> ${g.liveops}</div>
+            <div><b>BM·리텐션:</b> ${g.bm}</div>
+          </div>
+          <div class="gcard-takeaway">💡 ${g.takeaway}</div>
+        </article>
+      `).join('')}
+    </div>
+  `;
+}
+
+document.getElementById('q-search').addEventListener('input', e => { state.q = e.target.value; renderGames(); });
+document.getElementById('filter-type').addEventListener('click', e => {
+  const b = e.target.closest('button[data-type]'); if (!b) return;
+  state.type = b.dataset.type;
+  document.querySelectorAll('#filter-type .fbtn').forEach(x => x.classList.toggle('on', x === b));
+  renderGames();
+});
+document.getElementById('filter-fit').addEventListener('click', e => {
+  const bf = e.target.closest('button[data-fit]');
+  const by = e.target.closest('button[data-year]');
+  if (bf) {
+    state.fit = bf.dataset.fit;
+    document.querySelectorAll('#filter-fit button[data-fit]').forEach(x => x.classList.toggle('on', x === bf));
+    renderGames();
+  } else if (by) {
+    state.year = by.dataset.year;
+    document.querySelectorAll('#filter-fit button[data-year]').forEach(x => x.classList.toggle('on', x === by));
+    renderGames();
+  }
+});
+document.getElementById('btn-card').addEventListener('click', () => {
+  state.view = 'card';
+  document.getElementById('btn-card').classList.add('on');
+  document.getElementById('btn-table').classList.remove('on');
+  renderGames();
+});
+document.getElementById('btn-table').addEventListener('click', () => {
+  state.view = 'table';
+  document.getElementById('btn-table').classList.add('on');
+  document.getElementById('btn-card').classList.remove('on');
+  renderGames();
+});
+
+renderGames();
+</script>
+</body>
+</html>

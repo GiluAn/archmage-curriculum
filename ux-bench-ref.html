@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>안 B · 안 C vs 실제 폰 인게임 메인화면 1:1 비교</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gothic+A1:wght@500;700;800&display=swap">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 680px at 50% 0%,#15244d,#060b16 72%);color:#fff;font-family:'Gothic A1',system-ui,sans-serif;padding:20px 18px 50px;word-break:keep-all}
+  .wrap{max-width:1620px;margin:0 auto;display:flex;flex-direction:column;gap:30px}
+  h1{font-family:'Jua',sans-serif;font-size:24px;color:#fde68a;margin:0 0 4px}
+  .sub{font-size:13px;color:#93c5fd;margin:0;font-weight:700}
+
+  .sec{display:flex;flex-direction:column;gap:14px}
+  .sec-hd{display:flex;align-items:center;gap:10px;padding:11px 15px;border-radius:14px;border:1.5px solid rgba(145,190,255,.28)}
+  .sec-hd.b{border-color:#c084fc;background:linear-gradient(90deg,rgba(56,28,96,.88),rgba(18,24,52,.92))}
+  .sec-hd.c{border-color:#38bdf8;background:linear-gradient(90deg,rgba(14,56,92,.88),rgba(18,24,52,.92))}
+  .sec-title{font-family:'Jua',sans-serif;font-size:19px}
+  .sec-sub{font-size:12px;color:#cbd5e1;font-weight:700}
+
+  .row{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:15px;align-items:stretch}
+  .card{background:linear-gradient(180deg,#162448,#0d1630);border:1.5px solid rgba(145,190,255,.22);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+  .card.ours{border:2px solid #ffd23f;box-shadow:0 0 24px rgba(255,210,63,.28)}
+  .card-hd{padding:9px 12px;border-bottom:1px solid rgba(145,190,255,.15);display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .cname{font-family:'Jua',sans-serif;font-size:15px;color:#fff}
+  .tag{padding:2px 8px;border-radius:999px;font-family:'Jua',sans-serif;font-size:10px;flex:none}
+  .tag-gold{background:linear-gradient(180deg,#fef08a,#d97706);color:#241100}
+  .tag-purp{background:linear-gradient(180deg,#e9d5ff,#7e22ce);color:#fff}
+  .tag-blue{background:linear-gradient(180deg,#7dd3fc,#0284c7);color:#fff}
+
+  .shot{background:#040812;height:490px;display:flex;align-items:center;justify-content:center;padding:8px;cursor:zoom-in}
+  .shot img{max-width:100%;max-height:100%;border-radius:10px;object-fit:contain;display:block}
+  .body{padding:10px 12px 12px;font-size:11.5px;line-height:1.52;color:#cbd5e1;font-weight:700;display:flex;flex-direction:column;gap:5px;flex:1}
+  .body b{color:#fde68a}
+  .play-link{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;height:34px;border-radius:9px;background:linear-gradient(180deg,#ffe46b,#d88506);color:#241100;font-family:'Jua',sans-serif;font-size:12.5px;text-decoration:none}
+
+  /* Lightbox for full-size 1:1 inspection */
+  #lb{position:fixed;inset:0;background:rgba(3,6,16,.92);display:none;align-items:center;justify-content:center;z-index:99;padding:20px;cursor:zoom-out}
+  #lb img{max-width:94vw;max-height:92vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.85)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>우리 안 B · 안 C vs 실제 폰 인게임 메인화면 1:1 비교</h1>
+    <p class="sub">스토어 홍보 배너를 전부 제외하고, 실제 플레이 중 캡처된 순수 인게임 UI만 1:1 세로 비율로 모았습니다. (이미지를 클릭하면 원본 크기로 확대됩니다)</p>
+  </div>
+
+  <!-- ================= GROUP B ================= -->
+  <section class="sec">
+    <div class="sec-hd b">
+      <span class="tag tag-purp" style="font-size:12px;padding:3px 10px">그룹 B</span>
+      <div>
+        <div class="sec-title">안 B 비교 — 상단 전투(50%) + 하단 즉시 성장·코어 허브(50%)</div>
+        <div class="sec-sub">하단 절반에 스탯 강화 또는 중앙 코어 오브젝트(램프·마도서)를 상시 펼쳐두고 탭 없이 바로 누르는 구조</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card ours">
+        <div class="card-hd"><span class="cname">우리 게임 · 안 B</span><span class="tag tag-gold">★ 실플레이</span></div>
+        <div class="shot" onclick="zoom(this)"><img src="bench-ref/our_b.png" alt="우리 안 B"></div>
+        <div class="body">
+          <div><b>화면 비율:</b> 전투 55% / 하단 마도서+5스탯 45%</div>
+          <div><b>핵심:</b> 중앙 마도서 개봉 + `마력·체력·치명·치피·골드` 5스탯 즉시 점등</div>
+          <a class="play-link" href="archmage-v4.html?ux=b&reset=1" target="_blank">안 B 바로 플레이 ›</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span class="cname">슬레이어 키우기</span><span class="tag tag-purp">실제 폰 화면</span></div>
+        <div class="shot" onclick="zoom(this)"><img src="bench-ref/real_slayer.jpg" alt="슬레이어 키우기 실제 메인"></div>
+        <div class="body">
+          <div><b>화면 비율:</b> 전투 50% / 하단 스탯 강화 리스트 50%</div>
+          <div><b>비교 포인트:</b> 하단에 `공격력·체력·치명타·치피`와 `×1/MAX`가 바로 펼쳐져 있어 <b>우리 안 B 5스탯과 가장 흡사한 정석 구조</b></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span class="cname">버섯커 키우기 (하단 램프)</span><span class="tag tag-purp">실제 폰 화면</span></div>
+        <div class="shot" onclick="zoom(this)"><img src="bench-ref/real_lom_bottom.png" alt="버섯커 키우기 실제 하단"></div>
+        <div class="body">
+          <div><b>화면 비율:</b> 전투 52% / 하단 장비+중앙 램프 48%</div>
+          <div><b>비교 포인트:</b> 하단 중앙의 거대한 <b>마법 램프(Lv.22)</b> + Auto 버튼이 우리 안 B 중앙 마도서와 직결됨</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span class="cname">레전드 오브 슬라임 (1-1)</span><span class="tag tag-purp">실제 초반 화면</span></div>
+        <div class="shot" onclick="zoom(this)"><img src="bench-ref/real_slime_early.png" alt="슬라임 키우기 실제 초반"></div>
+        <div class="body">
+          <div><b>화면 비율:</b> 상단 슬라임 전투 + 하단 즉시 스탯 영역</div>
+          <div><b>비교 포인트:</b> 초반 1-1에 복잡한 버튼 없이 전투 + 상단 웨이브 + 스킬 바만 깔끔히 노출</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span class="cname">소울 스트라이크</span><span class="tag tag-purp">실제 인게임 전투</span></div>
+        <div class="shot" onclick="zoom(this)"><img src="bench-ref/real_soulstrike.jpg" alt="소울 스트라이크 실제 전투"></div>
+        <div class="body">
+          <div><b>화면 비율:</b> 몰이사냥 전투 + 하단 5스킬 + 우측 핵심 메뉴</div>
+          <div><b>비교 포인트:</b> 마법 이펙트가 화면을 꽉 채울 때 UI가 전투를 가리지 않는 어두운 반투명 톤 참고</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GROUP C ================= -->
+  <section class="sec">
+    <div class="sec-hd c">
+      <span class="tag tag-blue" style="font-size:12px;padding:3px 10px">그룹 C</span>
+      <div>
+        <div class="sec-title">안 C 비교 — 풀스크린 탑뷰 전장(75%+) + 하단 퀵스탯·필드 드롭</div>
+        <div class="sec-sub">넓은 사냥 필드를 75~80% 시원하게 살리고, 하단 최소 공간에만 즉시 강화·스킬 바를 얹는 구조</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card ours">
+        <div class="card-hd"><span class="cname">우리 게임 · 안 C</span><span class="tag tag-gold">★ 실플레이</span></div>
+        <div class="shot" onclick="zoom(this)"><img src="bench-ref/our_c.png" alt="우리 안 C"></div>
+        <div class="body">
+          <div><b>화면 비율:</b> 79% 풀스크린 전장 + 반투명 플로팅 5스탯</div>
+          <div><b>핵심:</b> 필드 바닥 마법서 드롭 + 하단 2단 반투명 5스탯 즉시 점등</div>
+          <a class="play-link" href="archmage-v4.html?ux=c&reset=1" target="_blank">안 C 바로 플레이 ›</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span class="cname">총잡이 고양이 (1)</span><span class="tag tag-blue">실제 폰 화면</span></div>
+        <div class="shot" onclick="zoom(this)"><img src="bench-ref/real_gunnercat.png" alt="총잡이 고양이 실제 메인"></div>
+        <div class="body">
+          <div><b>화면 비율:</b> 82% 풀스크린 사냥 + 하단 <b>3개 스탯 즉시 강화 버튼</b></div>
+          <div><b>비교 포인트:</b> <b>안 C와 가장 똑같은 구조!</b> 넓은 전장 바로 아래에 `공격·공속·체력` 버튼 3개가 떠 있어 설명 없이 바로 누르게 됨</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span class="cname">총잡이 고양이 (전투)</span><span class="tag tag-blue">실제 폰 화면</span></div>
+        <div class="shot" onclick="zoom(this)"><img src="bench-ref/real_gunnercat2.png" alt="총잡이 고양이 실제 전투"></div>
+        <div class="body">
+          <div><b>화면 비율:</b> 풀스크린 사냥 + 하단 초록 점등 퀵스탯</div>
+          <div><b>비교 포인트:</b> 골드가 찰 때 하단 퀵스탯 버튼이 <b>초록색으로 점등</b>되며 전투와 성장이 한눈에 연결됨</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span class="cname">블레이드 키우기</span><span class="tag tag-blue">실제 폰 화면</span></div>
+        <div class="shot" onclick="zoom(this)"><img src="bench-ref/real_blade.png" alt="블레이드 키우기 실제 메인"></div>
+        <div class="body">
+          <div><b>화면 비율:</b> 78% 탑뷰 초원 사냥 + 하단 6스킬 바 + 6탭</div>
+          <div><b>비교 포인트:</b> 우리와 똑같은 <b>탑뷰 초원 사냥</b> 시점에서, 하단 6스킬 + 6탭만 깔끔하게 얹은 풀스크린 비율</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span class="cname">세븐나이츠 키우기</span><span class="tag tag-blue">실제 폰 화면</span></div>
+        <div class="shot" onclick="zoom(this)"><img src="bench-ref/real_7k.jpg" alt="세븐나이츠 키우기 실제 메인"></div>
+        <div class="body">
+          <div><b>화면 비율:</b> 76% 풀스크린 탑뷰 전장 + 하단 슬림 UI</div>
+          <div><b>비교 포인트:</b> 퀘스트 1줄 + 아군 덱/스킬 + 하단 6탭을 전장 하단에 얇게 눌러 담아 개방감을 극대화</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="lb" onclick="this.style.display='none'"><img id="lb-img" src="" alt=""></div>
+<script>
+function zoom(el){
+  const img = el.querySelector('img');
+  if(!img) return;
+  document.getElementById('lb-img').src = img.src;
+  document.getElementById('lb').style.display = 'flex';
+}
+</script>
+</body>
+</html>

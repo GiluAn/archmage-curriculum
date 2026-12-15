@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>버섯커 키우기 (Legend of Mushroom) — 실제 인게임 UX/UI 레퍼런스</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gothic+A1:wght@500;700;800&display=swap">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#090f20;color:#fff;font-family:'Gothic A1',system-ui,sans-serif;padding:18px 18px 42px;word-break:keep-all}
+  .wrap{max-width:1360px;margin:0 auto}
+  h1{font-family:'Jua',sans-serif;font-size:24px;color:#fde68a;margin:0 0 6px}
+  .sub{font-size:13px;color:#93c5fd;margin:0 0 18px;font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px}
+  .card{background:linear-gradient(180deg,#162344,#0e1730);border:1.5px solid rgba(145,190,255,.25);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+  .card-hd{padding:11px 14px;border-bottom:1px solid rgba(145,190,255,.15);display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .badge{padding:2px 8px;border-radius:999px;background:linear-gradient(180deg,#fef08a,#d97706);color:#241100;font-family:'Jua',sans-serif;font-size:11px;flex:none}
+  .title{font-family:'Jua',sans-serif;font-size:16px;color:#fff}
+  .img-box{background:#060a16;padding:10px;display:flex;align-items:center;justify-content:center;min-height:300px}
+  .img-box img{max-width:100%;max-height:540px;border-radius:10px;display:block;object-fit:contain}
+  .note{padding:11px 14px;font-size:12px;line-height:1.55;color:#cbd5e1;font-weight:700}
+  .note b{color:#fde68a}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>〈버섯커 키우기〉 실제 인게임 UX / UI 레퍼런스 (6장)</h1>
+  <p class="sub">출처: 공식 App Store(KR) · Deconstructor of Fun 실플레이 분석 캡처 (2024)</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-hd"><span class="title">1. 메인 전투 + 하단 중앙 램프 구조</span><span class="badge">핵심 홈</span></div>
+      <div class="img-box"><img src="lom-ref/01_battle_lamp.jpg" alt="전투와 램프"></div>
+      <div class="note">전투장 하단 정중앙에 <b>거대한 황금 램프</b>가 배치되어 있고, 왼쪽에 10부위 장비 슬롯, 우측에 스킬 슬롯이 둘러싸고 있습니다.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><span class="title">2. 세로 메인 하단: 장비 그리드 + 램프 + Auto</span><span class="badge">실제 세로 UI</span></div>
+      <div class="img-box"><img src="lom-ref/02_main_lamp_gear.png" alt="장비와 램프"></div>
+      <div class="note">우측 화면이 실제 세로 메인 하단입니다. <b>장비 슬롯 + 중앙 램프(보유 개수 4 · 램프 Lv.22) + Auto 버튼 + 하단 6탭</b>이 엄지 반경 안에 전부 모입니다.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><span class="title">3. 램프 터치 직후: 장착(Equip) vs 판매(Sell)</span><span class="badge">도파민 루프</span></div>
+      <div class="img-box"><img src="lom-ref/03_equip_sell_auto.png" alt="장비 비교와 자동 개봉"></div>
+      <div class="note">램프를 누르면 기존 장비 vs 새 장비 비교 팝업이 뜨며, <b>빨간 ▼/초록 ▲ 화살표</b>만 보고 1초 만에 <b>판매(골드+경험치)</b> 또는 <b>장착</b>을 고릅니다.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><span class="title">4. 골드 소비처 = 램프 레벨업 (등급 확률표)</span><span class="badge">골드 사용처</span></div>
+      <div class="img-box"><img src="lom-ref/04_lamp_levelup.png" alt="램프 레벨업"></div>
+      <div class="note">판매로 모은 골드는 스탯 대신 <b>램프 레벨업</b>에 투자해 상위 등급(Mythic·Legendary·Immortal 등) 확률을 끌어올립니다.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><span class="title">5. 스킬 5슬롯 + 뽑기(소환 Lv) + 도감</span><span class="badge">보석 사용처</span></div>
+      <div class="img-box"><img src="lom-ref/05_skill_gacha.png" alt="스킬 뽑기"></div>
+      <div class="note">보석(다이아)은 <b>스킬/동료 인형뽑기</b>에 사용하며, 우리 게임의 독립 서고 레벨과 동일하게 <b>소환 레벨(Lv.13)</b>이 누적 상승합니다.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><span class="title">6. 정원: 광산 채굴 + 테크트리 연구</span><span class="badge">내실 축</span></div>
+      <div class="img-box"><img src="lom-ref/06_mine_research.png" alt="광산과 연구"></div>
+      <div class="note">광산에서 캔 광석으로 <b>테크트리 연구(Base ATK +5600% 등)</b>를 올리는 장기 내실 구조입니다.</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

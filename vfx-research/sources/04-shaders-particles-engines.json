@@ -1,0 +1,340 @@
+{
+  "category": {
+    "id": "04-shaders-particles-engines",
+    "code": "CAT-04",
+    "pillar": "making",
+    "name": "실시간 셰이더 / 디졸브 / 극좌표 & 엔진 공식 문서",
+    "short": "셰이더 / 엔진",
+    "desc": "극좌표 UV, 노이즈 디졸브/침식(Erosion), 2D SDF, Unity/Unreal/Godot 파티클 및 2D 광원 공식 매뉴얼"
+  },
+  "count": 18,
+  "items": [
+    {
+      "category": "04-shaders-particles-engines",
+      "pillar": "making",
+      "title": "The Book of Shaders - 인터랙티브 프래그먼트 셰이더 교과서",
+      "url": "https://thebookofshaders.com/",
+      "format": "인터랙티브 교재",
+      "lang": "EN",
+      "source_name": "Patricio Gonzalez Vivo & Jen Lowe",
+      "summary_ko": "쉐이핑 함수(smoothstep), 거리장(Distance Field), 노이즈(Perlin/Value), 셀룰러(Voronoi), FBM 프랙탈까지 마법 셰이더의 수학 기초를 인터랙티브 코드로 가르친다.",
+      "game_apply_ko": "Canvas2D/WebGL 마법진, 에너지 파동, 화염 노이즈, 블랙홀 왜곡을 절차적으로 짤 때 필요한 모든 수학 함수 레퍼런스.",
+      "verified_fact": "",
+      "tags": [
+        "GLSL",
+        "노이즈",
+        "FBM",
+        "Smoothstep"
+      ],
+      "id": "VFX-050"
+    },
+    {
+      "category": "04-shaders-particles-engines",
+      "pillar": "making",
+      "title": "Inigo Quilez - 2D Distance Functions (2D SDF 수학 공식 사전)",
+      "url": "https://iquilezles.org/articles/distfunctions2d/",
+      "format": "기술 레퍼런스",
+      "lang": "EN",
+      "source_name": "Inigo Quilez",
+      "summary_ko": "Shadertoy 공동 창시자 이니고 킬레즈의 2D SDF 공식 총정리로, 원/별/육각형/초승달/번개 세그먼트와 부드러운 합집합(smin)을 정확히 계산하는 수식을 제공한다.",
+      "game_apply_ko": "마법진 기하 문양, 얼음 결정, 블랙홀 사건의 지평선, 에너지 칼날 실루엣을 해상도 깨짐 없이 선명하게 그리는 핵심 수식.",
+      "verified_fact": "",
+      "tags": [
+        "2DSDF",
+        "수학공식",
+        "기하도형",
+        "IQ"
+      ],
+      "id": "VFX-051"
+    },
+    {
+      "category": "04-shaders-particles-engines",
+      "pillar": "making",
+      "title": "SimonSchreibt - Game Art Tricks (AAA 게임 VFX 트릭 해부)",
+      "url": "https://simonschreibt.de/game-art-tricks/",
+      "format": "기술 블로그",
+      "lang": "EN",
+      "source_name": "Simon Schreibt",
+      "summary_ko": "실제 상용 게임들의 화염, 폭발, 마법, 광원 VFX가 어떤 영리한 텍스처 패킹과 UV 스크롤, 메쉬 트릭으로 만들어졌는지 리버스 엔지니어링해 공개한다.",
+      "game_apply_ko": "무거운 시뮬레이션 없이도 2~3장의 노이즈 스크롤과 마스크 조합만으로 AAA급 마법 질감을 내는 최적화 아이디어 보고.",
+      "verified_fact": "",
+      "tags": [
+        "GameArtTricks",
+        "UV스크롤",
+        "최적화",
+        "리버스엔지니어링"
+      ],
+      "id": "VFX-052"
+    },
+    {
+      "category": "04-shaders-particles-engines",
+      "pillar": "making",
+      "title": "SimonSchreibt - Stylized VFX in RIME (스타일라이즈드 이펙트 분석)",
+      "url": "https://simonschreibt.de/gat/stylized-vfx-in-rime/",
+      "format": "케이스 스터디",
+      "lang": "EN",
+      "source_name": "Simon Schreibt",
+      "summary_ko": "게임 RIME의 스타일라이즈드 불꽃, 연기, 마법 입자가 어떻게 단색에 가까운 셰이딩과 부드러운 실루엣만으로 고급스러움을 유지하는지 분석한다.",
+      "game_apply_ko": "픽셀이 아닌 카툰/스타일라이즈드 트랙에서 그라데이션 과용을 피하고 깔끔한 2~3톤 셀 셰이딩을 유지하는 핵심 참고.",
+      "verified_fact": "",
+      "tags": [
+        "RIME",
+        "스타일라이즈드",
+        "셀셰이딩"
+      ],
+      "id": "VFX-053"
+    },
+    {
+      "category": "04-shaders-particles-engines",
+      "pillar": "making",
+      "title": "SimonSchreibt - Simon's Old VFX 아카이브",
+      "url": "https://simonschreibt.de/gat/simons-old-vfx/",
+      "format": "기술 아카이브",
+      "lang": "EN",
+      "source_name": "Simon Schreibt",
+      "summary_ko": "고전 2D/3D 게임 시절 적은 메모리와 스프라이트만으로 강렬한 마법과 폭발을 구현했던 실전 트릭 모음이다.",
+      "game_apply_ko": "모바일 웹 Canvas 환경에서 60fps를 지키면서 화려한 SS/EX 마법을 구현하기 위한 경량 레이어링 기법 참고.",
+      "verified_fact": "",
+      "tags": [
+        "경량VFX",
+        "모바일최적화",
+        "고전트릭"
+      ],
+      "id": "VFX-054"
+    },
+    {
+      "category": "04-shaders-particles-engines",
+      "pillar": "making",
+      "title": "Cyanilux - Unity Shader Graph 튜토리얼 허브",
+      "url": "https://www.cyanilux.com/",
+      "format": "기술 블로그",
+      "lang": "EN",
+      "source_name": "Cyanilux",
+      "summary_ko": "노드 기반 셰이더 그래프(디졸브, 아웃라인, 포탈, 홀로그램, 극좌표 왜곡)를 가장 명확한 도해와 수식으로 정리한 대표 테크니컬 아트 블로그다.",
+      "game_apply_ko": "블랙홀 소용돌이(Polar Swirl)와 빙결 크리스탈 굴절/림라이트 표현 로직을 웹 코드로 이식할 때 1차 참고.",
+      "verified_fact": "",
+      "tags": [
+        "Cyanilux",
+        "ShaderGraph",
+        "디졸브",
+        "포탈"
+      ],
+      "id": "VFX-055"
+    },
+    {
+      "category": "04-shaders-particles-engines",
+      "pillar": "making",
+      "title": "Cyanilux - Intro to Shader Graph (노드 수식 입문)",
+      "url": "https://www.cyanilux.com/tutorials/intro-to-shader-graph/",
+      "format": "가이드",
+      "lang": "EN",
+      "source_name": "Cyanilux",
+      "summary_ko": "UV 패닝, Remap, Step/Smoothstep, Voronoi 노이즈, 그라데이션 샘플링 등 마법 이펙트 셰이더의 6대 필수 노드를 설명한다.",
+      "game_apply_ko": "그라데이션 램프 매핑(흑백 노이즈 -> 속성 5색 변환) 원리를 모든 속성 마법에 통일 적용하는 기반.",
+      "verified_fact": "",
+      "tags": [
+        "UV패닝",
+        "Voronoi",
+        "그라데이션매핑"
+      ],
+      "id": "VFX-056"
+    },
+    {
+      "category": "04-shaders-particles-engines",
+      "pillar": "making",
+      "title": "MinionsArt - Stylized VFX Breakdown (Patreon 공개 포스트)",
+      "url": "https://www.patreon.com/minionsart/posts/vfx-breakdown-71191108",
+      "format": "분해 튜토리얼",
+      "lang": "EN",
+      "source_name": "MinionsArt",
+      "summary_ko": "인디 씬에서 가장 유명한 스타일라이즈드 셰이더 작가 MinionsArt의 마법 VFX 분해 포스트로 노이즈 마스크와 밝은 경계선(Erosion Rim) 구현을 다룬다.",
+      "game_apply_ko": "불꽃/에너지가 사라질 때 어두워지며 없어지는 대신 경계선이 가장 밝게 타오르며 침식되는(Glowing Erosion Edge) 연출에 적용.",
+      "verified_fact": "",
+      "tags": [
+        "MinionsArt",
+        "ErosionRim",
+        "스타일라이즈드"
+      ],
+      "id": "VFX-057"
+    },
+    {
+      "category": "04-shaders-particles-engines",
+      "pillar": "making",
+      "title": "Unity VFX Graph - Disintegrate and Dissolve Effect Tutorial",
+      "url": "https://www.youtube.com/watch?v=we406Hc_WrM",
+      "format": "영상 튜토리얼",
+      "lang": "EN",
+      "source_name": "Gabriel Aguiar Prod.",
+      "summary_ko": "실시간 VFX 교육 대표 채널 Gabriel Aguiar의 디졸브 및 입자 분해(Disintegrate) 튜토리얼로, 침식 경계에서 불티 파티클을 방출하는 기법을 시연한다.",
+      "game_apply_ko": "마법 폭발이 꺼질 때 침식되는 외곽선에서 미세 불씨/얼음가루/전기 스파크가 피어오르는 잔여 연출 설계에 활용.",
+      "verified_fact": "",
+      "tags": [
+        "GabrielAguiar",
+        "디졸브",
+        "분해파티클"
+      ],
+      "id": "VFX-058"
+    },
+    {
+      "category": "04-shaders-particles-engines",
+      "pillar": "making",
+      "title": "Using Polar Coordinates in Unity Shader Graphs (극좌표 방사형 마법)",
+      "url": "https://www.youtube.com/watch?v=Nj1YynIG9vQ",
+      "format": "영상 튜토리얼",
+      "lang": "EN",
+      "source_name": "World of Zero",
+      "summary_ko": "직교 좌표(XY)를 극좌표(각도/반지름)로 변환해 중심에서 사방으로 뻗어 나가는 충격파, 포탈, 블랙홀 소용돌이를 만드는 법을 설명한다.",
+      "game_apply_ko": "블랙홀(흡인 소용돌이)과 EX 등급 방사형 충격파(Radial Shockwave)의 UV 회전 수학 모델로 직접 활용.",
+      "verified_fact": "",
+      "tags": [
+        "극좌표",
+        "소용돌이",
+        "충격파"
+      ],
+      "id": "VFX-059"
+    },
+    {
+      "category": "04-shaders-particles-engines",
+      "pillar": "making",
+      "title": "Dissolve Shader Tutorial - Part 1 (노이즈 침식 기초)",
+      "url": "https://www.youtube.com/watch?v=ki0LObpYG3I",
+      "format": "영상 튜토리얼",
+      "lang": "EN",
+      "source_name": "Alberto Martinez Villaran",
+      "summary_ko": "노이즈 텍스처와 임계값(Threshold)을 비교해 마법과 연기를 자연스럽게 녹여내는 디졸브 셰이더 핵심 원리를 설명한다.",
+      "game_apply_ko": "고정 알파 페이드아웃을 대체하는 노이즈 기반 마법 소멸 구현의 기초.",
+      "verified_fact": "",
+      "tags": [
+        "디졸브",
+        "임계값",
+        "노이즈마스크"
+      ],
+      "id": "VFX-060"
+    },
+    {
+      "category": "04-shaders-particles-engines",
+      "pillar": "making",
+      "title": "Unity 공식 매뉴얼 - Shader Graph Polar Coordinates Node",
+      "url": "https://docs.unity3d.com/Packages/com.unity.shadergraph@latest/manual/Polar-Coordinates-Node.html",
+      "format": "공식 문서",
+      "lang": "EN",
+      "source_name": "Unity Technologies",
+      "summary_ko": "극좌표 노드의 정확한 수학 공식(length, atan2, radial/length scale)과 방사형 패턴 생성 스펙을 정의한 공식 문서다.",
+      "game_apply_ko": "웹 Canvas/WebGL에서 원형 마법진 파동 및 블랙홀 회전 왜곡을 구현할 때 정확한 좌표 변환 식 참고.",
+      "verified_fact": "",
+      "tags": [
+        "Unity공식",
+        "PolarCoordinates",
+        "수학스펙"
+      ],
+      "id": "VFX-061"
+    },
+    {
+      "category": "04-shaders-particles-engines",
+      "pillar": "making",
+      "title": "Unity 공식 매뉴얼 - Working with Shader Graph in VFX Graph",
+      "url": "https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@latest/manual/Shader-Graph-Integration.html",
+      "format": "공식 문서",
+      "lang": "EN",
+      "source_name": "Unity Technologies",
+      "summary_ko": "파티클 수명(Lifetime) 곡선과 커스텀 셰이더 파라미터(디졸브 강도, 발광 배율)를 연동하는 표준 아키텍처를 설명한다.",
+      "game_apply_ko": "우리 게임의 파티클 객체에 life(0->1) 커브를 연동해 크기-색상-침식을 단일 타임라인으로 제어하는 구조 참고.",
+      "verified_fact": "",
+      "tags": [
+        "UnityVFXGraph",
+        "Lifetime커브",
+        "파이프라인"
+      ],
+      "id": "VFX-062"
+    },
+    {
+      "category": "04-shaders-particles-engines",
+      "pillar": "making",
+      "title": "Unity 공식 매뉴얼 - URP 2D에서 2D 광원으로 VFX 비추기 (한국어)",
+      "url": "https://docs.unity3d.com/kr/current/Manual/urp/2d-visual-effect-graph-compatibility.html",
+      "format": "공식 문서",
+      "lang": "KO",
+      "source_name": "Unity Technologies",
+      "summary_ko": "2D 게임에서 마법 이펙트 자체가 동적 2D 광원으로 작용해 주변 지형과 몬스터에 빛 반사를 만드는 2D 라이팅 연동 구조를 설명한다.",
+      "game_apply_ko": "파이어볼 비행 시 바닥과 주변 적에게 순간적인 오렌지/시안 광원 글로우를 투사해 배경과 이펙트가 겉돌지 않게 결합.",
+      "verified_fact": "",
+      "tags": [
+        "2D광원",
+        "배경융합",
+        "URP2D"
+      ],
+      "id": "VFX-063"
+    },
+    {
+      "category": "04-shaders-particles-engines",
+      "pillar": "making",
+      "title": "Unity Discussions - Spawn Particles on Dissolving Edges",
+      "url": "https://discussions.unity.com/t/spawn-particles-on-dissolving-edges/941757",
+      "format": "기술 포럼",
+      "lang": "EN",
+      "source_name": "Unity Discussions",
+      "summary_ko": "디졸브되는 경계 영역에서만 스파크/연기 입자를 스폰하는 테크니컬 아트 해법을 공유하는 개발자 토론 스레드다.",
+      "game_apply_ko": "빙결 결정이 깨지거나 화염 구체가 꺼질 때 경계선에서만 반짝이는 잔여 파편 생성 로직 참고.",
+      "verified_fact": "",
+      "tags": [
+        "디졸브엣지",
+        "파티클스폰"
+      ],
+      "id": "VFX-064"
+    },
+    {
+      "category": "04-shaders-particles-engines",
+      "pillar": "making",
+      "title": "Unreal Engine 공식 문서 - Tutorials for Niagara Effects",
+      "url": "https://dev.epicgames.com/documentation/unreal-engine/tutorials-for-niagara-effects-in-unreal-engine",
+      "format": "공식 문서",
+      "lang": "EN",
+      "source_name": "Epic Games",
+      "summary_ko": "언리얼 엔진 나이아가라(Niagara)의 스프라이트, 리본(Ribbon), 메쉬 렌더러 조합과 이미터 계층 설계를 다루는 공식 튜토리얼 모음이다.",
+      "game_apply_ko": "하나의 마법 시스템을 '코어 스프라이트 + 궤적 리본 + 폭발 버스트 + 지면 데칼' 4개 독립 이미터 묶음으로 설계하는 표준 참고.",
+      "verified_fact": "",
+      "tags": [
+        "UnrealNiagara",
+        "리본트레일",
+        "이미터설계"
+      ],
+      "id": "VFX-065"
+    },
+    {
+      "category": "04-shaders-particles-engines",
+      "pillar": "making",
+      "title": "Godot 공식 문서 - GPUParticles2D & Particle Shaders & 2D Lights",
+      "url": "https://docs.godotengine.org/en/stable/classes/class_gpuparticles2d.html",
+      "format": "공식 문서",
+      "lang": "EN",
+      "source_name": "Godot Engine",
+      "summary_ko": "2D 게임에서 수백~수천 개의 마법 파티클을 60fps로 처리하는 GPUParticles2D의 어트랙터(흡인력), 궤도 속도, 컬러 램프 스펙을 제공한다.",
+      "game_apply_ko": "블랙홀 마법의 구심력(Attractor) + 접선 궤도(Orbit Velocity) 물리 식을 JS 파티클 시스템에 그대로 적용 가능.",
+      "verified_fact": "",
+      "tags": [
+        "Godot2D",
+        "GPUParticles2D",
+        "구심력물리"
+      ],
+      "id": "VFX-066"
+    },
+    {
+      "category": "04-shaders-particles-engines",
+      "pillar": "making",
+      "title": "Godot 공식 문서 - 2D Lights and Shadows & Particle Shader Reference",
+      "url": "https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/particle_shader.html",
+      "format": "공식 문서",
+      "lang": "EN",
+      "source_name": "Godot Engine",
+      "summary_ko": "2D 파티클 셰이더의 커스텀 수명 데이터(INSTANCE_CUSTOM)와 2D 라이트 스냅(픽셀 정렬 광원) 구현 원리를 다룬다.",
+      "game_apply_ko": "픽셀 스타일 게임에서 부드러운 원형 블러 광원이 이질적일 때 픽셀 그리드에 스냅된 동심원 라이트로 통일감을 높이는 기법.",
+      "verified_fact": "",
+      "tags": [
+        "GodotShader",
+        "픽셀광원스냅",
+        "2D라이팅"
+      ],
+      "id": "VFX-067"
+    }
+  ]
+}
