@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>대마법사 키우기 — ⚖️ 리밸런스 v2.2</title>
+<title>대마법사 키우기 — ⚖️ 리밸런스 v2.3</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1836'/%3E%3Cpath d='M16 4l3.2 8.8L28 16l-8.8 3.2L16 28l-3.2-8.8L4 16l8.8-3.2z' fill='%23ffd23f'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gothic+A1:wght@500;700;800;900&display=swap" media="print" onload="this.media='all'" />
@@ -2654,12 +2654,130 @@
   .realm-tabs { display: flex; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
   .realm-tabs::-webkit-scrollbar { display: none; }
   .realm-tab { flex: 0 0 auto; min-width: 56px; padding: 0 11px; white-space: nowrap; }
+
+  /* =========================================================
+     REBALANCED v2.3: NON-BLOCKING FEATURE INTRO CARD, SPOTLIGHT & HELP ARCHIVE
+     ========================================================= */
+  .intro-card-wrap {
+    position: absolute; left: 10px; right: 10px; bottom: 174px; z-index: 28;
+    pointer-events: none; display: none;
+  }
+  .intro-card-wrap.show { display: block; animation: popIn .18s ease-out; }
+  .intro-card {
+    pointer-events: auto;
+    border-radius: 16px; padding: 11px 12px 10px;
+    background: linear-gradient(145deg, rgba(16,28,58,0.96), rgba(10,16,34,0.98));
+    border: 1.8px solid rgba(253,224,71,0.82);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.72), 0 0 18px rgba(251,191,36,0.28);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .ic-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .ic-title {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: 'Jua', sans-serif; font-size: 14px; color: #fde047;
+  }
+  .ic-badge {
+    padding: 1px 7px; border-radius: 999px;
+    background: rgba(74,222,128,0.22); border: 1px solid rgba(74,222,128,0.65);
+    color: #86efac; font-size: 9.5px; font-weight: 900;
+  }
+  .ic-desc { font-size: 12px; color: #e2e8f0; line-height: 1.42; font-weight: 700; }
+  .ic-act-line { font-size: 12px; color: #fef08a; line-height: 1.38; font-weight: 900; }
+  .ic-btns { display: grid; grid-template-columns: 1.35fr 0.75fr; gap: 7px; margin-top: 2px; }
+  .ic-go {
+    height: 34px; border-radius: 10px;
+    background: linear-gradient(180deg, #fde047, #f59e0b); color: #241100;
+    font-family: 'Jua', sans-serif; font-size: 13px;
+    box-shadow: 0 2.5px 0 #92400e;
+  }
+  .ic-skip {
+    height: 34px; border-radius: 10px;
+    background: rgba(30,41,59,0.92); border: 1px solid rgba(148,163,184,0.35);
+    color: #cbd5e1; font-family: 'Jua', sans-serif; font-size: 12px;
+  }
+
+  /* Spotlight glowing ring (position-stable: box-shadow pulse only, never shifts target!) */
+  .guide-focus-ring {
+    position: relative;
+    outline: 2.5px solid #fde047 !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 4px rgba(253,224,71,0.35), 0 0 22px rgba(251,191,36,0.92) !important;
+    animation: guideHalo 1.05s ease-in-out infinite !important;
+  }
+  @keyframes guideHalo {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(253,224,71,0.38), 0 0 18px rgba(251,191,36,0.85); }
+    50% { box-shadow: 0 0 0 7px rgba(253,224,71,0.18), 0 0 28px rgba(253,224,71,1); }
+  }
+  .guide-arrow {
+    position: absolute; z-index: 65; pointer-events: none; display: none;
+    padding: 3px 9px; border-radius: 999px;
+    background: linear-gradient(180deg, #fef08a, #f59e0b); border: 1.5px solid #fff;
+    color: #241100; font-family: 'Jua', sans-serif; font-size: 11.5px; white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.65);
+    transform: translate(-50%, -100%);
+    animation: guideArrowBob 0.85s ease-in-out infinite;
+  }
+  .guide-arrow.show { display: inline-flex; align-items: center; gap: 3px; }
+  .guide-arrow.below { transform: translate(-50%, 0%); }
+  @keyframes guideArrowBob {
+    0%, 100% { margin-top: 0px; }
+    50% { margin-top: -5px; }
+  }
+
+  /* Help Archive Modal (?) */
+  .help-sec-lbl {
+    font-family: 'Jua', sans-serif; font-size: 12.5px; color: #93c5fd;
+    margin: 8px 0 6px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .help-list { display: flex; flex-direction: column; gap: 7px; }
+  .help-item {
+    padding: 9px 10px; border-radius: 12px;
+    background: rgba(10,16,34,0.92); border: 1.3px solid rgba(148,195,255,0.28);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .help-item.locked { opacity: 0.62; border-style: dashed; border-color: rgba(148,163,184,0.28); }
+  .help-item-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .help-item-top strong { font-family: 'Jua', sans-serif; font-size: 13px; color: #fde047; }
+  .help-item.locked .help-item-top strong { color: #cbd5e1; }
+  .help-item p { font-size: 11.5px; color: #cbd5e1; line-height: 1.4; }
+  .help-item .help-act { font-size: 11.5px; color: #fef08a; font-weight: 800; }
+  .help-lock-pill {
+    padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 900;
+    background: rgba(30,41,59,0.92); border: 1px solid rgba(148,163,184,0.35); color: #94a3b8;
+  }
+
+  /* Spell detail CP preview & evolution summary list */
+  .dt-c2-cp-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 12px; border-radius: 11px;
+    background: rgba(14,116,144,0.18); border: 1.2px solid rgba(56,189,248,0.42);
+    font-size: 12px; font-weight: 800; color: #e0f2fe;
+  }
+  .dt-c2-cp-row b { font-family: 'Jua', sans-serif; font-size: 14px; color: #fde047; }
+  .dt-evo-preview {
+    padding: 7px 10px; border-radius: 10px;
+    background: rgba(245,158,11,0.12); border: 1px solid rgba(253,224,71,0.36);
+    font-size: 11px; color: #fde68a; line-height: 1.38; text-align: left;
+  }
+  .dt-evo-preview strong { color: #fde047; }
+  .ug-summary-list {
+    margin-top: 8px; max-height: 118px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 4px; text-align: left;
+  }
+  .ug-summary-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 5px 9px; border-radius: 9px; font-size: 11.5px;
+    background: rgba(7,12,26,0.78); border: 1px solid rgba(148,185,255,0.2);
+  }
+  .ug-summary-row b { color: #fde047; font-family: 'Jua', sans-serif; }
+  .sp-lt-2 { font-family: 'Jua', sans-serif; font-size: 7.4px; line-height: 1.05; text-align: center; margin-top: 1px; }
+  .a2-cap.intro-guar { border-color: rgba(56,189,248,0.85); background: rgba(8,47,73,0.82); color: #bae6fd; }
 </style>
   <script type="module" crossorigin src="/archmage-curriculum/assets/hero-paperdoll-D_eejG-V.js"></script>
   <script type="module" crossorigin src="/archmage-curriculum/assets/audio-DEtACTC8.js"></script>
   <script type="module" crossorigin src="/archmage-curriculum/assets/wisp-purple-C19kBo-O.js"></script>
   <script type="module" crossorigin src="/archmage-curriculum/assets/magic-familiar-DmaZzePW.js"></script>
-  <script type="module" crossorigin src="/archmage-curriculum/assets/app-Cio3uu6A.js"></script>
+  <script type="module" crossorigin src="/archmage-curriculum/assets/app-CIEouYQQ.js"></script>
   <link rel="stylesheet" crossorigin href="/archmage-curriculum/assets/app-OjBKGrlP.css">
 </head>
 <body>
@@ -2719,6 +2837,7 @@
       <div class="g-utils">
         <button class="g-ico on" id="btn-speed" data-act="toggle-speed">2×</button>
         <button class="g-ico" id="btn-mute" data-act="toggle-mute" aria-label="음소거"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9.5 9.5 0 0 1 0 14"/></svg></button>
+        <button class="g-ico gold" id="btn-help" data-act="open-help" title="기능 도움말 다시 보기" aria-label="도움말">?</button>
         <button class="g-ico mob-only dev-only" data-act="dev-reset" title="처음부터">↻</button>
       </div>
       <div class="cp-delta" id="cp-delta"></div>
@@ -2875,6 +2994,9 @@
       <div class="modal-bg" id="offline-modal"><div class="modal-card" id="offline-modal-body"></div></div>
       <div class="modal-bg" id="dung-modal"><div class="modal-card" id="dung-modal-body"></div></div>
       <div class="modal-bg" id="defeat-modal"><div class="modal-card" id="defeat-modal-body"></div></div>
+      <div class="modal-bg" id="help-modal"><div class="modal-card" id="help-modal-body"></div></div>
+      <div class="intro-card-wrap" id="intro-card-wrap"><div class="intro-card" id="intro-card"></div></div>
+      <div class="guide-arrow" id="guide-arrow" aria-hidden="true">👇 여기!</div>
       <div class="toast" id="toast"></div>
     </div>
   </div>
@@ -2911,7 +3033,7 @@ function fitMobile() {
 window.addEventListener('resize', fitMobile);
 fitMobile();
 </script>
-<div style="position:fixed;top:8px;left:8px;z-index:99999;padding:4px 10px;border-radius:999px;background:rgba(15,23,42,0.88);border:1px solid rgba(56,189,248,0.55);color:#7dd3fc;font:700 11px/1.2 sans-serif;letter-spacing:0.02em;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,0.45);">⚖️ 리밸런스 v2.2</div>
+<div style="position:fixed;top:8px;left:8px;z-index:99999;padding:4px 10px;border-radius:999px;background:rgba(15,23,42,0.88);border:1px solid rgba(56,189,248,0.55);color:#7dd3fc;font:700 11px/1.2 sans-serif;letter-spacing:0.02em;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,0.45);">⚖️ 리밸런스 v2.3</div>
 <script>window.__ARCHMAGE_BALANCE_PROFILE__ = 'rebalanced';</script>
 </body>
 </html>
