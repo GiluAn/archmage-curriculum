@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>대마법사 키우기 — ⚖️ 리밸런스 v2.3</title>
+<title>대마법사 키우기 — ⚖️ 리밸런스 v2.4</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1836'/%3E%3Cpath d='M16 4l3.2 8.8L28 16l-8.8 3.2L16 28l-3.2-8.8L4 16l8.8-3.2z' fill='%23ffd23f'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gothic+A1:wght@500;700;800;900&display=swap" media="print" onload="this.media='all'" />
@@ -618,6 +618,7 @@
   }
   .o3-qty { font-size: 9.5px; color: #fde047; font-weight: 900; margin-left: 1px; }
   .dev-only { display: none !important; }
+  .dev-mode .side-panel { display: flex !important; }
   .dev-mode .side-btn.dev-only { display: flex !important; }
   @media (max-width: 900px) { .dev-mode .g-ico.mob-only.dev-only { display: flex !important; } }
   .m-toggle {
@@ -2220,12 +2221,12 @@
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-  /* DESKTOP RIGHT COMPANION PANEL */
+  /* DESKTOP RIGHT COMPANION PANEL (hidden for players in v2.4; dev-only tools shown only under ?dev=1) */
   .side-panel {
     width: 322px; padding: 20px; border-radius: 22px;
     background: rgba(15,23,46,0.9); border: 1px solid rgba(148,195,255,0.24);
     box-shadow: 0 22px 54px rgba(0,0,0,0.45);
-    display: flex; flex-direction: column; gap: 13px;
+    display: none; flex-direction: column; gap: 13px;
   }
   .side-panel h2 { font-family: 'Jua', sans-serif; font-size: 18px; color: #fff; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
   .side-badge { padding: 2px 8px; border-radius: 999px; background: rgba(253,224,71,0.2); border: 1px solid rgba(253,224,71,0.5); color: #fde047; font-family: 'Gothic A1', sans-serif; font-size: 11px; font-weight: 800; }
@@ -2785,7 +2786,7 @@
   <script type="module" crossorigin src="/archmage-curriculum/assets/audio-CyLBTTTN.js"></script>
   <script type="module" crossorigin src="/archmage-curriculum/assets/wisp-purple-C19kBo-O.js"></script>
   <script type="module" crossorigin src="/archmage-curriculum/assets/magic-familiar-DmaZzePW.js"></script>
-  <script type="module" crossorigin src="/archmage-curriculum/assets/app-CUDUK3pW.js"></script>
+  <script type="module" crossorigin src="/archmage-curriculum/assets/app-BM8aiRLW.js"></script>
   <link rel="stylesheet" crossorigin href="/archmage-curriculum/assets/app-OjBKGrlP.css">
 </head>
 <body>
@@ -3009,22 +3010,12 @@
     </div>
   </div>
 
-  <!-- DESKTOP COMPANION -->
+  <!-- DEV-ONLY TEST CONTROLS (hidden by default; shown only under ?dev=1) -->
   <aside class="side-panel">
-    <h2>대마법사 키우기 <span class="side-badge">v2.0 마스터 확정</span></h2>
-    <ul class="side-list">
-      <li><b>🪄 4부위 장비 확장 (96종):</b> <b>지팡이 · 마력 반지 [공2]</b> + <b>로브 · 마법 모자 [방2]</b> 24티어(일반~신화, ×3/×2 합성, 전설 T17 상한)를 1탭 일괄 장착·합성합니다.</li>
-      <li><b>🎁 메인 장비 보물함 Lv.1~10 (3분/개 · 골드 승급):</b> 오프라인·온라인 통합 초 단위 누적(12시간 240개 캡) + 골드 승급(5천→85억G) + 팝업 내 <b>[모두 열기] · [100회 대량 개봉 💎2,680]</b>!</li>
-      <li><b>🔮 마법·정령 2배너 뽑기 (공유 소환 Lv.1~10):</b> 찜하기·조각변환 제거, Lv.1~20 각성 통일, 초반 일반 등급 복구(도감 3세트 해금), <b>Lv.6(400회)+ 신화 직뽑(0.12%→1.2% · 200천장)</b>!</li>
-      <li><b>✨ 기본 마법 · 초치명 · 무한 챕터:</b> 하단 <b>[치명·평타]</b> 탭에서 기본 마법 강화 + 3서클 원소(🔥/❄️/⚡) 전환, 치명 100%↑ <b>슈퍼치명(×1.65)</b> · 200%↑ <b>아케인 폭주(×2.5)</b>, <b>보통~천계~무한 정복자(601+)</b> 무한 확장!</li>
-    </ul>
     <button class="side-btn gold dev-only" data-act="dev-reset">🔄 0:00 처음부터 (단계적 해금 테스트)</button>
     <button class="side-btn dev-only" data-act="dev-unlock-all">🔓 전체 메뉴 해금 + 재화 지원 (테스트)</button>
     <button class="side-btn dev-only" data-act="dev-offline">🌙 2시간 오프라인 방치 정산 테스트</button>
     <button class="side-btn dev-only" data-act="dev-defeat-test">💀 보스 패배 진단 모달 테스트</button>
-    <a class="side-btn blue" href="archmage-codex.html" target="_blank">📚 v2.0 통합 도감 백과사전 (156종) ↗</a>
-    <a class="side-btn" href="archmage-balance-sheet.html" target="_blank">📐 통합 밸런스 마스터 시트 v2.0 ↗</a>
-    <a class="side-btn" href="studio-idle-rpg-curriculum.html" target="_blank">🎓 방치형 RPG 개발 커리큘럼 플레이북 ↗</a>
   </aside>
 </div>
 <script>
@@ -3041,7 +3032,7 @@ function fitMobile() {
 window.addEventListener('resize', fitMobile);
 fitMobile();
 </script>
-<div style="position:fixed;top:8px;left:8px;z-index:99999;padding:4px 10px;border-radius:999px;background:rgba(15,23,42,0.88);border:1px solid rgba(56,189,248,0.55);color:#7dd3fc;font:700 11px/1.2 sans-serif;letter-spacing:0.02em;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,0.45);">⚖️ 리밸런스 v2.3</div>
+<div style="position:fixed;top:8px;left:8px;z-index:99999;padding:4px 10px;border-radius:999px;background:rgba(15,23,42,0.88);border:1px solid rgba(56,189,248,0.55);color:#7dd3fc;font:700 11px/1.2 sans-serif;letter-spacing:0.02em;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,0.45);">⚖️ 리밸런스 v2.4</div>
 <script>window.__ARCHMAGE_BALANCE_PROFILE__ = 'rebalanced';</script>
 </body>
 </html>
